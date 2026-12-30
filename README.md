@@ -4,6 +4,8 @@ TOTN Desk is an offline study studio for Windows 10/11 (64-bit). It runs on
 your own PC and uses local GGUF models. Notes, files, and questions stay on
 this computer. Internet is used only for Library search and model download.
 
+![TOTN Desk Ink chat with a local model](TOTN-Study-App/site/images/screenshot-chat.png)
+
 This repository holds source only. Models, runtimes, and installers are large,
 so they are not tracked. The installer is shared on the
 [Releases](https://github.com/Pel-Edam/TOTN-Desk/releases) page.
@@ -22,6 +24,9 @@ before you run the file:
 ```
 certutil -hashfile TOTN-Desk-Setup-1.0.0.exe SHA256
 ```
+
+The installer is not code-signed. Windows SmartScreen may show a warning. If it
+does, select **More info > Run anyway** only after the hash matches.
 
 The full installer with the bundled Qwen3 4B model (about 4.2 GB) is not on
 GitHub Releases, because GitHub limits each release file to 2 GiB. See
@@ -56,13 +61,22 @@ install details and model options.
 - `TOTN-Study-App/RUNTIME-SOURCES.md` – runtime versions, model sources, and
   licences.
 
-## Checks
+`INTEGRATION-STATUS.md` and `RUNTIME-SOURCES.md` are build records with test
+history and evidence. They are not a short guide for new users.
 
+## Development
+
+- Use Node 20 or newer. The app has no `package.json` and no external npm
+  packages. It uses the Node standard library only.
 - From `TOTN-Study-App/`, run `node verify-studio-integration.mjs` for the
   static integration and file-integrity checks. The latest run passed 117 of
   117 checks. The script writes `integration-verification.json`, which is
   local-only and not tracked.
-- Test files are `*.test.mjs` in `TOTN-Study-App/`.
+- Test files are `*.test.mjs` in `TOTN-Study-App/`. Run one with
+  `node --test <name>.test.mjs`. Some browser tests need Microsoft Edge.
+- `TOTN-Study-App/build-release.bat` runs the release test suite and builds the
+  installers with Inno Setup 6. It needs the local `node/`, `llama.cpp*/`, and
+  `image-tool/` folders, which are not tracked.
 
 ## Not tracked
 
@@ -79,3 +93,8 @@ backup, and files the app writes on each PC (`models/runtime.json`,
 clean Windows 10/11 PC. Local checks on the build PC are done and listed in
 `TOTN-Study-App/INTEGRATION-STATUS.md`. They do not replace the clean-PC
 acceptance pass.
+
+## License
+
+All rights reserved. See `LICENSE`. Third-party parts keep their own licences;
+see `TOTN-Study-App/licenses/`.
