@@ -30,6 +30,7 @@
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
+    html { scroll-padding-top: 90px; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
@@ -114,7 +115,7 @@
     }
     .steps h3 { margin: 0 0 6px; font-size: 18px; }
     .steps p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-    .steps img { width: 100%; border-radius: 10px; display: block; border: 1px solid var(--line); }
+    .steps img { width: 100%; height: auto; aspect-ratio: 1440 / 900; border-radius: 10px; display: block; border: 1px solid var(--line); }
     .demo {
       position: relative; width: 100%; max-width: 880px; margin: 0 auto;
       aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
@@ -216,7 +217,7 @@
             <div>
               <h3>Install TOTN Desk</h3>
               <p>Run the installer and follow the prompts. The app-only build is small; bring your own model or download one later.</p>
-              <img src="./images/guide-install.png" alt="TOTN Desk first-run welcome dialog" loading="lazy">
+              <img src="./images/guide-install.png" alt="TOTN Desk first-run welcome dialog" width="1440" height="900" loading="lazy">
             </div>
           </li>
           <li>
@@ -224,7 +225,7 @@
             <div>
               <h3>Load a model</h3>
               <p>Open the Library, pick an installed model, and load it. The default Qwen3 4B is bundled in the full installer.</p>
-              <img src="./images/guide-model.png" alt="TOTN Desk model library" loading="lazy">
+              <img src="./images/guide-model.png" alt="TOTN Desk model library" width="1440" height="900" loading="lazy">
             </div>
           </li>
           <li>
@@ -232,7 +233,7 @@
             <div>
               <h3>Chat in Ink</h3>
               <p>Ask a question. Replies stream in and stay on your page for later review.</p>
-              <img src="./images/guide-chat.png" alt="TOTN Desk chat view" loading="lazy">
+              <img src="./images/guide-chat.png" alt="TOTN Desk chat view" width="1440" height="900" loading="lazy">
             </div>
           </li>
           <li>
@@ -240,7 +241,7 @@
             <div>
               <h3>Make flashcards</h3>
               <p>Click Flashcards on any reply. Review, rate, and track what is due.</p>
-              <img src="./images/guide-flashcards.png" alt="TOTN Desk flashcards dialog" loading="lazy">
+              <img src="./images/guide-flashcards.png" alt="TOTN Desk flashcards dialog" width="1440" height="900" loading="lazy">
             </div>
           </li>
         </ol>
