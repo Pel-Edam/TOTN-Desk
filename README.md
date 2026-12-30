@@ -5,7 +5,27 @@ your own PC and uses local GGUF models. Notes, files, and questions stay on
 this computer. Internet is used only for Library search and model download.
 
 This repository holds source only. Models, runtimes, and installers are large,
-so they are not tracked.
+so they are not tracked. The installer is shared on the
+[Releases](https://github.com/Pel-Edam/TOTN-Desk/releases) page.
+
+## Download
+
+- [TOTN-Desk-Setup-1.0.0.exe](https://github.com/Pel-Edam/TOTN-Desk/releases/download/v1.0.0/TOTN-Desk-Setup-1.0.0.exe)
+  (app only, about 64 MB)
+- Size: `66,793,376` bytes
+- SHA-256: `e6923416c3df7294fd7eb46e92cee8aa92bdca13d215312dcf503d63f5eae3ab`
+
+This installer has the app but no model. After install, open Library to
+download or import a GGUF model (Qwen3 4B is the default). Check the SHA-256
+before you run the file:
+
+```
+certutil -hashfile TOTN-Desk-Setup-1.0.0.exe SHA256
+```
+
+The full installer with the bundled Qwen3 4B model (about 4.2 GB) is not on
+GitHub Releases, because GitHub limits each release file to 2 GiB. See
+`TOTN-Study-App/RELEASE-NOTES.md` for details.
 
 ## What it does
 
