@@ -5,6 +5,10 @@ Release date: 2026-12-20
 TOTN Desk 1.0.0 is the first public build: a local, paper-and-ink workspace
 with Ink chat, reading Guides, and a local GGUF model Library.
 
+Landing page: [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff.site/)
+
+![TOTN Desk Ink chat with a local model](https://totn-desk-gmnrmd.freebuff.site/images/screenshot-chat.png)
+
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
