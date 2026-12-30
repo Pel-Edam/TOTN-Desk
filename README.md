@@ -96,5 +96,5 @@ acceptance pass.
 
 ## License
 
-All rights reserved. See `LICENSE`. Third-party parts keep their own licences;
-see `TOTN-Study-App/licenses/`.
+MIT License. See `LICENSE`. Third-party parts keep their own licences; see
+`TOTN-Study-App/licenses/`.
