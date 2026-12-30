@@ -41,3 +41,9 @@ upload_to_ia.py
 TOTN-Marketing/assets/*.png
 TOTN-Marketing/assets/generated/
 TOTN-Marketing/video/*.webm
+
+# Older static landing page and its deploy files (kept on disk, not in git)
+TOTN-Website/
+TOTN-Website-deploy/
+deploy-netlify.cmd
+TOTN-Website.site-id
