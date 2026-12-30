@@ -8,8 +8,8 @@ with Ink chat, reading Guides, and a local GGUF model Library.
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `66,793,376` bytes (about 64 MB)
-- SHA-256: `e6923416c3df7294fd7eb46e92cee8aa92bdca13d215312dcf503d63f5eae3ab`
+- Size: `66,800,107` bytes (about 64 MB)
+- SHA-256: `677315accd8bf514c8dd4c67b0d34f83fd5389c9427d76e44f8fc1c64638e0a8`
 
 This installer is app only and does not include a model. After install, open
 Library to download or import a GGUF model (for example Qwen3 4B).

@@ -12,8 +12,8 @@ so they are not tracked. The installer is shared on the
 
 - [TOTN-Desk-Setup-1.0.0.exe](https://github.com/Pel-Edam/TOTN-Desk/releases/download/v1.0.0/TOTN-Desk-Setup-1.0.0.exe)
   (app only, about 64 MB)
-- Size: `66,793,376` bytes
-- SHA-256: `e6923416c3df7294fd7eb46e92cee8aa92bdca13d215312dcf503d63f5eae3ab`
+- Size: `66,800,107` bytes
+- SHA-256: `677315accd8bf514c8dd4c67b0d34f83fd5389c9427d76e44f8fc1c64638e0a8`
 
 This installer has the app but no model. After install, open Library to
 download or import a GGUF model (Qwen3 4B is the default). Check the SHA-256
