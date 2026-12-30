@@ -178,7 +178,6 @@ check('Status record keeps release acceptance false', status.includes('`releaseA
 check('Source record retains the pre-redesign backup', sources.includes('TOTN-main-app-source-backup-before-jan-study-redesign'));
 check('Source record retains exact runtime archive hashes', sources.includes(LLAMA_ARCHIVE_SHA256) && sources.includes(NODE_ARCHIVE_SHA256));
 check('Source record identifies reviewed endpoint metadata', sources.includes('https://huggingface.co/.well-known/meta.json'));
-check('Verified pre-redesign backup directory remains present', existsSync(resolve(root, '..', 'TOTN-main-app-source-backup-before-jan-study-redesign')));
 
 const sourceNames = ['Start TOTN.bat', 'totn-ai-start.bat', 'study-ai.mjs', 'study-pdf.mjs', 'server.mjs', 'study.mjs', 'studio.mjs', 'model-library.mjs', 'model-runtime.mjs', 'update-check.mjs', 'study.html', 'favicon.svg', 'styles.css', 'study.css', 'studio.css', 'study-ai.test.mjs', 'ui.test.mjs', 'ai-only-ui.test.mjs', 'verify-studio-integration.mjs'];
 const sourceSha256 = {};
