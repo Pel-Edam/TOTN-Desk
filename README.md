@@ -15,8 +15,8 @@ page is at [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff.si
 
 - [TOTN-Desk-Setup-1.0.0.exe](https://github.com/Pel-Edam/TOTN-Desk/releases/download/v1.0.0/TOTN-Desk-Setup-1.0.0.exe)
   (app only, about 64 MB)
-- Size: `66,800,107` bytes
-- SHA-256: `677315accd8bf514c8dd4c67b0d34f83fd5389c9427d76e44f8fc1c64638e0a8`
+- Size: `68,479,024` bytes
+- SHA-256: `0f23daed51c038d0f2012968ed8864e481b78d3409429b7e53e2a7b76faee331`
 
 This installer has the app but no model. After install, open Library to
 download or import a GGUF model (Qwen3 4B is the default). Check the SHA-256
