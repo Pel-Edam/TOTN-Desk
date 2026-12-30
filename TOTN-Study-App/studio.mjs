@@ -6,22 +6,24 @@ const VALID_PRESETS = ['default', 'concise', 'detailed', 'exam', 'tutor'];
 const THEME_KEY = 'totn-theme-v1';
 const THEME_PALETTES = {
   light: {
-    bg: '#f2efe6', surface: '#fffdf7', surface2: '#f4f1e8', surface3: '#e8e5da', inset: '#f7f4eb', well: '#ece8dc',
-    line: '#d2cfc2', lineSoft: '#e1ddd1', text: '#24332d', textSoft: '#46564d', muted: '#5c675f',
-    primary: '#315f4c', hover: '#244a3b', primaryInk: '#fffdf7', accentLine: '#9aafa0', accentTint: '#e5ebe1', accentText: '#315f4c',
-    secondary: '#9f4c32', warn: '#875c27', warnBg: '#f4ead7', warnLine: '#d5bc8e', bad: '#934c38', badBg: '#f6e7df', badLine: '#dfbcaa',
-    shadow: '#24332d18', rustSoft: '#f1dfd3', dark: false,
+    bg: '#eef3fc', surface: '#ffffff', surface2: '#e4edfb', surface3: '#d6e3f7', inset: '#f6f9ff', well: '#eaf1fc',
+    line: '#c3d2ea', lineSoft: '#d7e1f2', text: '#101a33', textSoft: '#34425f', muted: '#55617e',
+    primary: '#0f766e', hover: '#0b5f59', primaryInk: '#ffffff', accentLine: '#6ec9bd', accentTint: '#d8f3ec', accentText: '#0d6b63',
+    secondary: '#db2777', accent2: '#2563eb', accent3: '#db2777', bg2: '#e2ecfb',
+    warn: '#9a5b06', warnBg: '#fdf0d5', warnLine: '#e0b45f', bad: '#b42345', badBg: '#fde3ea', badLine: '#e79bb0',
+    shadow: '#1b2a4a1f', rustSoft: '#fbe0ee', dark: false,
   },
   dark: {
-    bg: '#111814', surface: '#18221d', surface2: '#1d2923', surface3: '#24322b', inset: '#141d18', well: '#1a251f',
-    line: '#33443a', lineSoft: '#2a3930', text: '#e8efe9', textSoft: '#c2d0c6', muted: '#91a399',
-    primary: '#6fbf9b', hover: '#8fd4b3', primaryInk: '#0d1410', accentLine: '#4d8a6f', accentTint: '#1e3329', accentText: '#9ad8bc',
-    secondary: '#e08a62', warn: '#e6c07a', warnBg: '#33291a', warnLine: '#7b6539', bad: '#f0a58f', badBg: '#38201a', badLine: '#7d4a3c',
-    shadow: '#00000066', rustSoft: '#3a2a24', dark: true,
+    bg: '#0b1220', surface: '#121b30', surface2: '#19243d', surface3: '#223150', inset: '#0e1628', well: '#101a2f',
+    line: '#2a3a5c', lineSoft: '#1f2d4a', text: '#eef2ff', textSoft: '#c9d3f0', muted: '#a7b0cc',
+    primary: '#6ee7b7', hover: '#9df3d0', primaryInk: '#06131f', accentLine: '#35777a', accentTint: '#14303a', accentText: '#8ef0c9',
+    secondary: '#f472b6', accent2: '#60a5fa', accent3: '#f472b6', bg2: '#111a2e',
+    warn: '#fbbf24', warnBg: '#3a2c0f', warnLine: '#8a6a1f', bad: '#fb7185', badBg: '#3d1a27', badLine: '#8f3a52',
+    shadow: '#00000073', rustSoft: '#3a1f33', dark: true,
   },
 };
 const THEME_MODES = ['light', 'dark', 'custom'];
-const THEME_CUSTOM_DEFAULTS = { bg: '#111814', text: '#e8efe9', primary: '#6fbf9b', secondary: '#e08a62' };
+const THEME_CUSTOM_DEFAULTS = { bg: '#0b1220', text: '#eef2ff', primary: '#6ee7b7', secondary: '#f472b6' };
 const FONT_CHOICES = {
   orbitron: '"Orbitron", "Trebuchet MS", "Segoe UI", sans-serif',
   inter: '"Inter", system-ui, "Segoe UI", sans-serif',
@@ -90,6 +92,7 @@ function customThemePalette(custom) {
     primary, hover, primaryInk: themeReadable(primary),
     accentLine: themeMix(primary, bg, 0.48), accentTint: themeMix(primary, bg, dark ? 0.80 : 0.86),
     accentText: themeEnsureContrast(primary, surface, text), secondary,
+    accent2: dark ? '#60a5fa' : '#2563eb', accent3: secondary, bg2: dark ? themeMix(bg, '#60a5fa', 0.10) : themeMix(bg, '#2563eb', 0.08),
     rustSoft: themeMix(secondary, surface, dark ? 0.78 : 0.82), dark,
   };
 }
@@ -97,7 +100,7 @@ function activeThemePalette(state) {
   if (state.mode === 'custom') return customThemePalette(state.custom);
   const base = THEME_PALETTES[state.mode];
   const secondary = state[state.mode].secondary;
-  return { ...base, secondary, rustSoft: themeMix(secondary, base.surface, base.dark ? 0.78 : 0.82) };
+  return { ...base, secondary, accent3: secondary, rustSoft: themeMix(secondary, base.surface, base.dark ? 0.78 : 0.82) };
 }
 function applyTheme(root, state) {
   const palette = activeThemePalette(state);
@@ -112,6 +115,7 @@ function applyTheme(root, state) {
     warn: palette.warn, 'warn-bg': palette.warnBg, 'warn-line': palette.warnLine,
     bad: palette.bad, 'bad-bg': palette.badBg, 'bad-line': palette.badLine,
     shadow: palette.shadow, 'rust-soft': palette.rustSoft,
+    'bg-2': palette.bg2, 'accent-2': palette.accent2, 'accent-3': palette.accent3,
   };
   root.dataset.theme = state.mode;
   for (const [name, value] of Object.entries(values)) root.style.setProperty(`--${name}`, value);
@@ -505,23 +509,135 @@ export function createStudioController({
     $('hub-error').textContent = message;
     show('hub-error', Boolean(message));
   }
-  async function openImageTool() {
-    const statusEl = $('image-tool-status');
+  let imageStudioReady = false;
+  let imageStudioBusy = false;
+  function imageStudioError(message = '') { $('image-studio-error').textContent = message; show('image-studio-error', Boolean(message)); }
+  async function refreshImageStudio() {
+    const info = $('image-studio-info');
+    const button = $('image-studio-generate');
+    if (!info || !button) return;
+    button.disabled = true;
     try {
-      const response = await fetchImpl('/api/image-tool/open', { method: 'POST', headers: managementHeaders() });
-      const data = await responseData(response, 'Could not open image tool.');
-      if (!data.opened) {
-        const message = 'The image tool is missing from the image-tool folder. Put sd-cli.exe there, or download stable-diffusion.cpp: ' + data.downloadUrl;
-        if (statusEl) statusEl.textContent = message;
-        notify(message);
-      } else if (statusEl) {
-        statusEl.textContent = 'Opened ' + (data.path || 'image tool folder') + '.';
-      }
-      if (statusEl) show('image-tool-status', true);
+      const response = await fetchImpl('/api/image-tool/status', { headers: managementHeaders() });
+      const data = await responseData(response, 'Could not check the image tool.');
+      imageStudioReady = Boolean(data.available) && !data.busy;
+      if (data.available) info.textContent = `Ready. Model: ${data.model}. Pictures are made on this PC and can take about a minute.`;
+      else if (!data.tool) info.textContent = 'The bundled image tool is missing from the image-tool folder. Reinstall TOTN Desk to restore it.';
+      else info.textContent = `Add a Stable Diffusion 1.5 GGUF model file to the image-tool folder or to models/hub/second-state/stable-diffusion-v1-5-GGUF, then reopen this window. Download page: ${data.modelUrl || 'https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF'}`;
+      button.disabled = !imageStudioReady || imageStudioBusy;
     } catch (error) {
-      const message = error?.message || 'Could not open image tool.';
-      if (statusEl) { statusEl.textContent = message; show('image-tool-status', true); }
-      notify(message);
+      imageStudioReady = false;
+      info.textContent = 'Could not check the image tool.';
+      imageStudioError(error?.message || 'Could not check the image tool.');
+    }
+  }
+  function openImageStudio() {
+    const dialog = $('image-studio-dialog');
+    if (!dialog) return;
+    imageStudioError('');
+    $('image-studio-status').textContent = '';
+    const statusEl = $('image-tool-status');
+    if (statusEl) statusEl.textContent = '';
+    if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
+    else dialog.hidden = false;
+    void refreshImageStudio();
+    $('image-studio-prompt').focus?.();
+  }
+  function closeImageStudio() {
+    const dialog = $('image-studio-dialog');
+    if (dialog && typeof dialog.close === 'function') dialog.close();
+    else if (dialog) dialog.hidden = true;
+  }
+  async function generateImageStudio() {
+    if (imageStudioBusy) return;
+    const prompt = $('image-studio-prompt').value.trim();
+    if (!prompt) { imageStudioError('Write a short prompt first.'); return; }
+    imageStudioBusy = true;
+    imageStudioError('');
+    const button = $('image-studio-generate');
+    button.disabled = true;
+    show('image-studio-result', false);
+    $('image-studio-status').textContent = 'Making the image on this PC. This can take about a minute…';
+    try {
+      const response = await fetchImpl('/api/image-tool/generate', {
+        method: 'POST', headers: managementHeaders(true),
+        body: JSON.stringify({ prompt, size: Number($('image-studio-size').value) || 512, steps: Number($('image-studio-steps').value) || 8 }),
+        signal: AbortSignal.timeout(660000),
+      });
+      const data = await responseData(response, 'The image could not be made.');
+      const image = $('image-studio-image');
+      image.src = data.image;
+      const save = $('image-studio-save');
+      save.href = data.image;
+      save.download = data.file || 'totn-image.png';
+      show('image-studio-result', true);
+      $('image-studio-status').textContent = `Done in ${data.seconds || '?'} s with ${data.model || 'the image model'}. Select Save image to keep the picture.`;
+    } catch (error) {
+      $('image-studio-status').textContent = '';
+      imageStudioError(error?.message || 'The image could not be made.');
+    } finally {
+      imageStudioBusy = false;
+      if (button) button.disabled = !imageStudioReady;
+    }
+  }
+  let modelSwitchBusy = false;
+  function switchableModels() {
+    return (Array.isArray(status.library) ? status.library : []).filter(model => model && model.available !== false && !model.projector);
+  }
+  function renderModelSwitch() {
+    const list = $('model-switch-list');
+    if (!list) return;
+    list.replaceChildren();
+    const models = switchableModels();
+    if (!models.length) {
+      list.append(element('p', 'hub-muted', 'No model file is on this PC yet. Open Library to download the default Qwen3 4B model or import a .gguf file.'));
+    }
+    for (const model of models) {
+      const active = model.id === status.activeId;
+      const row = element('div', `model-switch-row${active ? ' active' : ''}`);
+      const identity = element('div', 'model-switch-identity');
+      identity.append(element('strong', '', model.name || model.alias), element('span', '', `${model.alias || ''}${model.vision ? ' · reads pictures' : ''}`));
+      const use = element('button', 'studio-button primary small', active && status.available ? 'Active' : active && status.runtime?.state === 'loading' ? 'Loading…' : 'Use');
+      use.type = 'button';
+      use.disabled = modelSwitchBusy || hubBusy || !model.available || (active && status.available) || Boolean(status.runtime?.transitioning);
+      use.addEventListener('click', () => { void switchModelFromInk(model.id); });
+      row.append(identity, use);
+      list.append(row);
+    }
+    $('model-switch-status').textContent = modelSwitchBusy || hubBusy ? 'Loading the selected model. Wait until it is ready…' : '';
+  }
+  function openModelSwitch() {
+    const dialog = $('model-switch-dialog');
+    if (!dialog) return;
+    $('model-switch-error').textContent = ''; show('model-switch-error', false);
+    renderModelSwitch();
+    if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
+    else dialog.hidden = false;
+  }
+  function closeModelSwitch() {
+    const dialog = $('model-switch-dialog');
+    if (dialog && typeof dialog.close === 'function') dialog.close();
+    else if (dialog) dialog.hidden = true;
+  }
+  async function switchModelFromInk(id) {
+    if (modelSwitchBusy || hubBusy || !id) return;
+    const model = switchableModels().find(item => item.id === id);
+    if (!model) return;
+    if (id === status.activeId && status.available) { closeModelSwitch(); return; }
+    modelSwitchBusy = true;
+    $('model-switch-error').textContent = ''; show('model-switch-error', false);
+    renderModelSwitch();
+    try {
+      const ok = await activateModel(id, { quiet: true });
+      if (destroyed) return;
+      if (!ok) throw new Error($('hub-error').textContent || 'The model could not be loaded. Try again from Library.');
+      closeModelSwitch();
+      notify(`${status.activeModel} is now the Ink model.`);
+    } catch (error) {
+      if (!destroyed) { $('model-switch-error').textContent = error?.message || 'The model could not be loaded.'; show('model-switch-error', true); }
+    } finally {
+      modelSwitchBusy = false;
+      if (!destroyed) { renderModelSwitch(); renderChat(); }
     }
   }
   function visionCandidates() {
@@ -844,6 +960,7 @@ export function createStudioController({
     const source = status.runtime?.contextSource === 'recorded-fallback' ? 'recorded 8192 fallback' : '16384 first choice';
     $('hub-context').textContent = context ? `Memory length: ${context} tokens · ${source}` : 'Memory length: unavailable';
     $('hub-retry-model').disabled = hubBusy || !status.activeId || state === 'loading' || Boolean(status.runtime?.transitioning);
+    renderModelSwitch();
   }
 
   function syncComposer() {
@@ -2674,13 +2791,18 @@ export function createStudioController({
     bind('studio-model-choice-import', 'click', chooseModelImport);
     bind('studio-model-choice-later', 'click', chooseModelLater);
     bind('studio-model-choice', 'cancel', event => { event.preventDefault(); chooseModelLater(); });
-    let tutorialSeen = false;
-    try { tutorialSeen = store?.getItem('totn-tutorial-seen-v1') === '1'; } catch { tutorialSeen = false; }
-    if (!tutorialSeen) openTutorial();
+    // The quick-start card is the first thing on screen every time the app opens.
+    openTutorial();
+    bind('model-switch-close', 'click', closeModelSwitch);
+    bind('model-switch-library', 'click', () => { closeModelSwitch(); navigate('models'); });
+    bind('model-switch-dialog', 'cancel', event => { event.preventDefault(); closeModelSwitch(); });
+    bind('image-studio-close', 'click', closeImageStudio);
+    bind('image-studio-generate', 'click', () => { void generateImageStudio(); });
+    bind('image-studio-dialog', 'cancel', event => { event.preventDefault(); closeImageStudio(); });
     bind('studio-new-chat', 'click', newConversation);
     bind('nav-chat', 'click', () => navigate('chat'));
     bind('nav-models', 'click', () => navigate('models'));
-    bind('studio-model-chip', 'click', () => navigate('models'));
+    bind('studio-model-chip', 'click', openModelSwitch);
     bind('studio-menu', 'click', () => {
       const open = $('studio-sidebar').classList.toggle('open');
       $('studio-menu').setAttribute('aria-expanded', String(open));
@@ -2701,8 +2823,8 @@ export function createStudioController({
       ['studio-prompt-quiz', 'Test my recall one question at a time on: '],
     ]) bind(id, 'click', () => { $('studio-chat-input').value = text; syncComposer(); $('studio-chat-input').focus(); });
     bind('hub-refresh', 'click', () => { hubError(); void refreshStatus(); });
-    bind('image-tool-open', 'click', () => { void openImageTool(); });
-    bind('image-tool-open-bar', 'click', () => { void openImageTool(); });
+    bind('image-tool-open', 'click', openImageStudio);
+    bind('image-tool-open-bar', 'click', openImageStudio);
     bind('hub-vision-load', 'click', () => {
       const select = $('hub-vision-model');
       if (select && select.value) void activateVisionModel(select.value);

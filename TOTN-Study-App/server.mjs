@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import zlib from 'node:zlib';
 import { tmpdir, networkInterfaces } from 'node:os';
 import { join } from 'node:path';
@@ -141,6 +141,7 @@ const files = new Map([
   ['/icon-512.png', ['icon-512.png', 'image/png']],
   ['/TOTN-logo.svg', ['TOTN-logo.svg', 'image/svg+xml']],
   ['/theme.css', ['theme.css', 'text/css; charset=utf-8']],
+  ['/look.css', ['look.css', 'text/css; charset=utf-8']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json; charset=utf-8']],
   ['/sw.js', ['sw.js', 'text/javascript; charset=utf-8']],
   ['/fonts/orbitron-latin-400-700.woff2', ['fonts/orbitron-latin-400-700.woff2', 'font/woff2']],
@@ -310,6 +311,34 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
       if (existsSync(join(dir, 'sd-cli.exe'))) return dir;
     }
     return null;
+  }
+  // The Stable Diffusion 1.5 GGUF file is not bundled. Look in the image-tool folder, a few model folders,
+  // and an optional TOTN_SD_MODEL path; the first Stable Diffusion named file wins.
+  const SD_NAME = /(?:stable[-_ ]?diffusion|sd[-_ ]?1\.?5|sd15)/i;
+  const IMAGE_OUTPUT_DIR = join(appRoot, 'image-output');
+  let imageToolBusy = false;
+  function ggufFilesIn(dir) {
+    try { return readdirSync(dir).filter(name => /\.gguf$/i.test(name)).sort().map(name => ({ name, path: join(dir, name) })); }
+    catch { return []; }
+  }
+  function findImageModel() {
+    const found = [];
+    const envModel = process.env.TOTN_SD_MODEL || '';
+    if (envModel) found.push({ name: envModel.split(/[\\/]/).pop(), path: envModel });
+    for (const dir of [join(appRoot, 'image-tool'), join(appRoot, 'models', 'hub', 'second-state', 'stable-diffusion-v1-5-GGUF')]) {
+      for (const file of ggufFilesIn(dir)) if (SD_NAME.test(file.name) || dir.includes('stable-diffusion-v1-5-GGUF')) found.push(file);
+    }
+    for (const file of ggufFilesIn(join(appRoot, 'models'))) if (SD_NAME.test(file.name)) found.push(file);
+    try {
+      const hub = join(appRoot, 'models', 'hub');
+      for (const owner of readdirSync(hub, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
+        const ownerDir = join(hub, owner.name);
+        for (const repo of readdirSync(ownerDir, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
+          for (const file of ggufFilesIn(join(ownerDir, repo.name))) if (SD_NAME.test(file.name) || SD_NAME.test(repo.name)) found.push(file);
+        }
+      }
+    } catch { /* No downloaded model folders yet. */ }
+    return found.find(file => existsSync(file.path)) || null;
   }
   // Only real problems (server errors and failed model starts) go to the local log file. User mistakes stay on screen only.
   const logProblem = (title, error, details = '') => {
@@ -794,17 +823,72 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
         return response.end(pdf);
         } finally { pdfActive = false; }
       }
-      // Image tool (stable-diffusion.cpp) is an external program bundled in image-tool/. This endpoint
-      // checks for sd-cli.exe and opens its folder; it does not download or run anything.
-      if (pathname === '/api/image-tool/open' && request.method === 'POST') {
+      // Image tool: stable-diffusion.cpp (sd-cli.exe) is bundled in image-tool/. The model GGUF file is not.
+      const SD_MODEL_URL = 'https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF';
+      if (pathname === '/api/image-tool/status' && request.method === 'GET') {
+        if (request.headers['x-totn-local'] !== '1') return json(response, 403, { error: 'Open TOTN locally to use this.' });
+        const tool = Boolean(findImageToolDir());
+        const model = findImageModel();
+        return json(response, 200, { available: Boolean(tool && model), tool, model: model ? model.name : null, busy: imageToolBusy, modelUrl: SD_MODEL_URL });
+      }
+      if (pathname === '/api/image-tool/generate' && request.method === 'POST') {
         if (request.headers['x-totn-local'] !== '1' || request.headers.origin !== `http://${request.headers.host}`) return json(response, 403, { error: 'Open TOTN locally to use this.' });
-        const found = findImageToolDir();
-        if (!found) return json(response, 200, { opened: false, downloadUrl: 'https://github.com/leejet/stable-diffusion.cpp/releases' });
+        if (!jsonBodyAllowed()) return response;
+        const body = await readJson(request, 16 * 1024);
+        const prompt = typeof body?.prompt === 'string' ? body.prompt.trim().replace(/[\t\r\n]+/g, ' ') : '';
+        if (!readable(prompt) || prompt.length > 500 || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(prompt)) return json(response, 400, { error: 'Write a short prompt first (up to 500 characters).' });
+        const negative = typeof body?.negative === 'string' ? body.negative.trim().replace(/[\t\r\n]+/g, ' ').slice(0, 300) : '';
+        const size = Number.isInteger(body?.size) && [256, 384, 512, 640, 768].includes(body.size) ? body.size : 512;
+        const steps = Number.isInteger(body?.steps) ? body.steps : 8;
+        if (steps < 1 || steps > 30) return json(response, 400, { error: 'Steps must be between 1 and 30.' });
+        const seed = Number.isInteger(body?.seed) && body.seed >= 0 && body.seed <= 2147483647 ? body.seed : -1;
+        const toolDir = findImageToolDir();
+        if (!toolDir) return json(response, 503, { error: 'The image tool is missing from the image-tool folder. Reinstall TOTN Desk to restore sd-cli.exe.' });
+        const model = findImageModel();
+        if (!model) return json(response, 503, { error: 'Add a Stable Diffusion 1.5 GGUF model file, then try again.', needsModel: true, modelUrl: SD_MODEL_URL });
+        if (imageToolBusy) return json(response, 409, { error: 'An image is already being made. Wait for it to finish.' });
+        imageToolBusy = true;
         try {
-          const child = (spawnImpl || spawn)('explorer.exe', [found], { windowsHide: true, stdio: 'ignore', detached: true });
-          if (child && typeof child.unref === 'function') child.unref();
-        } catch (error) { logProblem('Could not open image tool folder', error); }
-        return json(response, 200, { opened: true, path: found });
+          mkdirSync(IMAGE_OUTPUT_DIR, { recursive: true });
+          const file = `totn-image-${Date.now()}-${randomUUID().slice(0, 8)}.png`;
+          const output = join(IMAGE_OUTPUT_DIR, file);
+          const args = ['-m', model.path, '-p', prompt, '-n', negative, '-o', output, '--steps', String(steps), '-W', String(size), '-H', String(size), '-s', String(seed), '--vae-tiling', '--max-ram', '8', '--mmap'];
+          const started = Date.now();
+          const runner = spawnImpl || spawn;
+          const outcome = await new Promise(resolvePromise => {
+            let tail = '';
+            let child;
+            try { child = runner(join(toolDir, 'sd-cli.exe'), args, { cwd: toolDir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); }
+            catch (error) { resolvePromise({ error: `The image tool could not start: ${error.message}` }); return; }
+            const collect = chunk => { tail = (tail + String(chunk)).slice(-1500); };
+            child.stdout?.on?.('data', collect);
+            child.stderr?.on?.('data', collect);
+            const timer = setTimeout(() => { try { child.kill?.(); } catch { /* Already gone. */ } resolvePromise({ error: 'The image took too long and was stopped. Try fewer steps or a smaller size.' }); }, 10 * 60 * 1000);
+            child.once?.('error', error => { clearTimeout(timer); resolvePromise({ error: `The image tool could not start: ${error.message}` }); });
+            child.once?.('close', code => {
+              clearTimeout(timer);
+              if (code === 0) resolvePromise({ code });
+              else resolvePromise({ error: 'The image tool could not make this image. Close other apps to free memory, then try again with fewer steps or a smaller size.', tail });
+            });
+          });
+          if (outcome.error) {
+            logProblem('Image generation failed', new Error(outcome.error), outcome.tail || '');
+            return json(response, 500, { error: outcome.error });
+          }
+          if (!existsSync(output) || statSync(output).size < 100) return json(response, 500, { error: 'The image tool finished without a picture. Try again.' });
+          return json(response, 200, { image: `/api/image-tool/output/${file}`, file, seconds: Math.round((Date.now() - started) / 100) / 10, model: model.name });
+        } catch (error) {
+          logProblem('Image generation failed', error);
+          return json(response, 500, { error: 'The image could not be made. Try again.' });
+        } finally { imageToolBusy = false; }
+      }
+      if (request.method === 'GET' && /^\/api\/image-tool\/output\/[a-z0-9-]+\.png$/.test(pathname)) {
+        const file = pathname.split('/').pop();
+        const target = join(IMAGE_OUTPUT_DIR, file);
+        if (!existsSync(target)) return json(response, 404, { error: 'Not found.' });
+        const content = await readFile(target);
+        response.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': content.length, 'Cache-Control': 'no-store' });
+        return response.end(content);
       }
       const asset = files.get(pathname);
       if ((request.method === 'GET' || request.method === 'HEAD') && asset) {

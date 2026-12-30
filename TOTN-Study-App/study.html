@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./study.css">
   <link rel="stylesheet" href="./studio.css">
   <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./look.css">
   <script type="module" src="./studio.mjs"></script>
   <script type="module" src="./study.mjs"></script>
   <script>
@@ -159,7 +160,7 @@
       <div class="studio-sidebar-foot"><svg class="icon"><use href="#i-lock"/></svg><span>On this computer<br><small>Runs on this PC only</small></span></div>
     </aside>
     <div class="studio-content">
-      <header class="studio-topbar"><button class="studio-menu" id="studio-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><div class="studio-topbar-note"><span class="studio-status-dot" id="studio-status-dot"></span><span id="studio-connection-text">Checking AI model…</span></div><button class="studio-theme-button" id="theme-button" type="button" title="Theme, colours, and fonts" aria-haspopup="dialog">Theme</button><button class="studio-theme-button" id="image-tool-open-bar" type="button" title="Open the external image generation tool">Image tool</button><button class="studio-text-button" id="studio-search" type="button" title="Search saved pages">Search</button><button class="studio-model-chip" id="studio-model-chip" type="button" title="Open Library"><svg class="icon"><use href="#i-model"/></svg><span id="studio-model-name">No AI model selected</span><span aria-hidden="true">⌄</span></button></header><div id="studio-update-notice" class="studio-update-notice" hidden></div>
+      <header class="studio-topbar"><button class="studio-menu" id="studio-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><div class="studio-topbar-note"><span class="studio-status-dot" id="studio-status-dot"></span><span id="studio-connection-text">Checking AI model…</span></div><button class="studio-theme-button" id="theme-button" type="button" title="Theme, colours, and fonts" aria-haspopup="dialog">Theme</button><button class="studio-theme-button" id="image-tool-open-bar" type="button" title="Open the image studio">Image tool</button><button class="studio-text-button" id="studio-search" type="button" title="Search saved pages">Search</button><button class="studio-model-chip" id="studio-model-chip" type="button" title="Switch the AI model for Ink"><svg class="icon"><use href="#i-model"/></svg><span id="studio-model-name">No AI model selected</span><span aria-hidden="true">⌄</span></button></header><div id="studio-update-notice" class="studio-update-notice" hidden></div>
       <main id="chat-view" class="studio-view studio-chat-view">
         <div id="studio-chat-column" class="studio-chat-column">
           <header class="studio-chat-heading"><p class="studio-eyebrow">INK · CHAT, PICTURES, AND SLIDES</p><h1 id="studio-chat-title">What do you want to work on?</h1><p id="studio-chat-subtitle">Ask a question, add a picture, or open slides. TOTN uses the AI model on this PC.</p></header>
@@ -279,7 +280,7 @@
     <h3>Library: models on this PC</h3><ul>
       <li><strong>Model types:</strong> text models answer questions and write text. <strong>Native multimodal models</strong> read text and pictures with one model. Vision models read pictures, and OCR models pull text from documents and slides. Vision, OCR, and native multimodal models need a matching image-reader (mmproj) file in the same folder.</li>
       <li><strong>Native multimodal model (short tutorial):</strong> in Library, search <code>ggml-org/Qwen2.5-VL-3B-Instruct-GGUF</code> under Find a model file. Download <code>Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf</code> and <code>mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf</code> from the same page, then choose <strong>Load</strong> beside Qwen2.5-VL 3B Instruct in Model files. The active model then reads pictures itself, so the second image engine is not needed. Other native multimodal choices are in Other model options, including Qwen2.5-VL 7B and Gemma 3 4B.</li>
-      <li><strong>Image generation:</strong> not built in to TOTN. For CPU image generation, both installers bundle the stable-diffusion.cpp program in the image-tool folder. You still need a Stable Diffusion 1.5 GGUF model file. Open Library and use the Open image tool button, or see README.</li>
+      <li><strong>Image generation:</strong> TOTN can make pictures with the image tool. Both installers bundle the stable-diffusion.cpp program in the image-tool folder. You still need a Stable Diffusion 1.5 GGUF model file. Click Image tool at the top of Ink or Open image studio in Library, write a prompt, and select Generate image. The picture is saved in the image-output folder next to TOTN.</li>
       <li><strong>Model files:</strong> <strong>Load</strong> a file, or <strong>Retry active model</strong>. Loading rechecks size, hash, path, and memory length. Non-default models can be removed only when they are not active. Fit labels are rough guesses only.</li>
       <li><strong>Second model for images (optional):</strong> load a picture-reading model into a second engine on port 4319. Pictures use it while the text model stays loaded. It starts empty. Skip it when the active model is a native multimodal model.</li>
       <li><strong>Find a model file:</strong> search Hugging Face only when you choose. Downloads need a stated size and SHA-256, enough free space, a valid GGUF header, and a final hash match. Watch progress in the Library, Cancel a download, or Resume a stopped one.</li>
@@ -359,8 +360,8 @@
               </ul></div>
             </div>
           </section>
-          <section class="hub-card" aria-labelledby="hub-image-tool-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">IMAGE GENERATION (EXTERNAL TOOL)</p><h2 id="hub-image-tool-heading">Image generation</h2></div><span class="hub-local-badge">NOT BUILT IN</span></div><p class="hub-help">TOTN's AI engine cannot make images. Use Stable Diffusion 1.5 with the stable-diffusion.cpp program, which is bundled in the <code>image-tool</code> folder next to TOTN. Add a Stable Diffusion 1.5 GGUF model file, then click the button. If sd-cli.exe is missing from that folder, the button shows download links.</p>
-            <div class="hub-button-row"><button id="image-tool-open" class="studio-button secondary small" type="button">Open image tool</button></div>
+          <section class="hub-card" aria-labelledby="hub-image-tool-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">IMAGE GENERATION (BUNDLED TOOL)</p><h2 id="hub-image-tool-heading">Image generation</h2></div><span class="hub-local-badge">STABLE DIFFUSION · ON THIS PC</span></div><p class="hub-help">TOTN's chat AI cannot make images. The bundled stable-diffusion.cpp program in the <code>image-tool</code> folder makes pictures on this PC with a Stable Diffusion 1.5 GGUF model file. Put the model file in the <code>image-tool</code> folder or in <code>models/hub/second-state/stable-diffusion-v1-5-GGUF</code>, then click the button and write a prompt. The picture is saved in the <code>image-output</code> folder next to TOTN.</p>
+            <div class="hub-button-row"><button id="image-tool-open" class="studio-button primary small" type="button">Open image studio</button></div>
             <p id="image-tool-status" class="hub-muted" role="status"></p>
           </section>
           <p class="studio-privacy"><svg class="icon"><use href="#i-lock"/></svg>Catalog searches and downloads use the internet only after you ask. Ink and Guide always run on this computer. The suggested default cannot be removed here.</p>
@@ -371,20 +372,14 @@
   </div>
   <dialog id="studio-tutorial" class="studio-tutorial-dialog" aria-labelledby="studio-tutorial-heading">
     <div class="studio-tutorial-panel">
-      <div class="studio-tutorial-eyebrow">WELCOME TO TOTN DESK</div>
-      <h2 id="studio-tutorial-heading">Study on your computer.</h2>
-      <p class="studio-tutorial-lead">A quick tour of every feature before you start. Everything runs on this PC.</p>
+      <div class="studio-tutorial-eyebrow">QUICK START · TOTN DESK</div>
+      <h2 id="studio-tutorial-heading">Run TOTN in four steps.</h2>
+      <p class="studio-tutorial-lead">This short card opens each time you start TOTN. Everything runs on this PC.</p>
       <ol class="studio-tutorial-steps">
-        <li><strong>Ink</strong><span>Chat with text: type a question and select Send to Ink. Use the starter prompts (Untangle an idea, Plan the next step, Test my recall), Stop, Edit, Retry, and Clear page. Replies stream from the AI on this PC.</span></li>
-        <li><strong>Pictures</strong><span>Add an image, paste one, or drop it on Ink. A native multimodal model reads text and pictures by itself; other vision or OCR models need an image-reader file. If the active model reads only text, Ink switches to the image model you pick in the attachment bar. Ask about last image follows up on the same picture.</span></li>
-        <li><strong>Files &amp; text</strong><span>Attach a PDF, DOCX, or text file. Clip adds copied text. Voice types your speech. Read aloud speaks a reply.</span></li>
-        <li><strong>Study tools</strong><span>Flashcards make a review deck from a reply. Compare models asks two models the same question.</span></li>
-        <li><strong>Pages</strong><span>Ink pages are saved in this browser. Use New page, search, rename, delete, Copy page, and Export page. Export all and Import pages move all pages. Backup data saves all your TOTN data; Restore data loads it back.</span></li>
-        <li><strong>Guide</strong><span>Choose Slides or drop a .pptx (up to 25 MB, 100 slides), or open the sample deck. New guide, Open guide, and Save guide keep your work. Draft explanation, Accept draft, and Discard draft build each section; Ask in Ink or Quick question asks about it. Download PDF needs a current AI explanation and receipt for every section.</span></li>
-        <li><strong>Library</strong><span>Load, Retry active model, or Remove a model. Download a checked model file and Resume a stopped one, or import a local GGUF up to 64 GiB. One model is active at a time; a second engine on port 4319 can hold a vision model for pictures. Other model options lists a recommended native multimodal model (Qwen2.5-VL 3B) that reads text and pictures in one model.</span></li>
-        <li><strong>Settings</strong><span>Set reply length, temperature, study preset, Use saved notes as context, Enable simple tools, and a PIN lock. Usage stats shows your local counts.</span></li>
-        <li><strong>Look &amp; updates</strong><span>Theme sets Light, Dark, or Custom colours and the text and heading fonts. An update banner shows release notes and a Download update link when a newer version is offered.</span></li>
-        <li><strong>Phone &amp; privacy</strong><span>Share on network opens TOTN on your phone. No account and no cloud. Pages stay in this browser. Internet is used only for searches and downloads you start. Uninstall asks whether to remove your data.</span></li>
+        <li><strong>Pick a model</strong><span>Open Library and choose Load beside an installed model. The full installer includes Qwen3 4B. The app-only installer downloads it in Library.</span></li>
+        <li><strong>Ask in Ink</strong><span>Type a question and press Send to Ink. Change the model any time with the model button at the top of the page.</span></li>
+        <li><strong>Read slides</strong><span>Click Slides or drop a .pptx file. The Guide inside Ink explains each section and makes a PDF.</span></li>
+        <li><strong>Make pictures</strong><span>Click Image to add a picture for the AI to read. Click Image tool to make a new picture with Stable Diffusion on this PC.</span></li>
       </ol>
       <button id="studio-tutorial-start" class="studio-button primary" type="button">Start using TOTN</button>
       <p class="studio-tutorial-hint">Open Help (?) at any time to read about every feature.</p>
@@ -403,6 +398,35 @@
         <button id="studio-model-choice-later" class="studio-button secondary" type="button">Later</button>
         <p class="studio-model-choice-note">You can load a model at any time in Library.</p>
       </div>
+    </div>
+  </dialog>
+  <dialog id="model-switch-dialog" class="studio-tutorial-dialog studio-model-switch-dialog" aria-labelledby="model-switch-heading">
+    <div class="studio-tutorial-panel">
+      <div class="studio-tutorial-eyebrow">MODEL FOR INK</div>
+      <h2 id="model-switch-heading">Switch the local model.</h2>
+      <p class="studio-tutorial-lead">Pick a model file that is already on this PC. Ink and Guide use the active model.</p>
+      <div id="model-switch-list" class="model-switch-list"></div>
+      <p id="model-switch-status" class="studio-chat-status" role="status"></p>
+      <p id="model-switch-error" class="studio-error" role="alert" hidden></p>
+      <div class="model-switch-actions"><button id="model-switch-library" class="studio-button secondary small" type="button">Open Library</button><button id="model-switch-close" class="studio-button primary small" type="button">Close</button></div>
+    </div>
+  </dialog>
+  <dialog id="image-studio-dialog" class="studio-tutorial-dialog image-studio-dialog" aria-labelledby="image-studio-heading">
+    <div class="studio-tutorial-panel">
+      <div class="studio-tutorial-eyebrow">IMAGE TOOL · STABLE DIFFUSION ON THIS PC</div>
+      <h2 id="image-studio-heading">Make an image.</h2>
+      <p id="image-studio-info" class="studio-tutorial-lead">Checking the bundled image tool…</p>
+      <label class="studio-settings-field" for="image-studio-prompt">Prompt</label>
+      <textarea id="image-studio-prompt" rows="3" maxlength="500" placeholder="Describe the image you want, for example: a watercolour chart of the water cycle"></textarea>
+      <div class="image-studio-row">
+        <label class="studio-settings-field" for="image-studio-size">Size<select id="image-studio-size"><option value="512" selected>512 × 512</option><option value="384">384 × 384</option><option value="256">256 × 256 (fastest)</option><option value="640">640 × 640</option><option value="768">768 × 768 (slow)</option></select></label>
+        <label class="studio-settings-field" for="image-studio-steps">Steps<select id="image-studio-steps"><option value="4">4 (fastest)</option><option value="8" selected>8</option><option value="12">12</option><option value="20">20 (slow)</option></select></label>
+      </div>
+      <p id="image-studio-status" class="studio-chat-status" role="status"></p>
+      <p id="image-studio-error" class="studio-error" role="alert" hidden></p>
+      <div id="image-studio-result" class="image-studio-result" hidden><img id="image-studio-image" alt="Image made by the image tool" width="512" height="512"><a id="image-studio-save" class="studio-button secondary small" download>Save image</a></div>
+      <div class="image-studio-actions"><button id="image-studio-generate" class="studio-button primary" type="button" disabled>Generate image</button><button id="image-studio-close" class="studio-button secondary" type="button">Close</button></div>
+      <p class="studio-tutorial-hint">CPU image generation can take about a minute. Each picture is saved in the <code>image-output</code> folder next to TOTN.</p>
     </div>
   </dialog>
   <dialog id="theme-dialog" class="theme-dialog" aria-labelledby="theme-heading">
