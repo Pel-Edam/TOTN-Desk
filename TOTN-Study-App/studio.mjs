@@ -511,7 +511,7 @@ export function createStudioController({
       const response = await fetchImpl('/api/image-tool/open', { method: 'POST', headers: managementHeaders() });
       const data = await responseData(response, 'Could not open image tool.');
       if (!data.opened) {
-        const message = 'Image tool is not installed. Download stable-diffusion.cpp and put sd-cli.exe in the image-tool folder: ' + data.downloadUrl;
+        const message = 'The image tool is missing from the image-tool folder. Put sd-cli.exe there, or download stable-diffusion.cpp: ' + data.downloadUrl;
         if (statusEl) statusEl.textContent = message;
         notify(message);
       } else if (statusEl) {

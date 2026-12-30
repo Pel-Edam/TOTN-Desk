@@ -86,9 +86,9 @@ installer again.
   - Restored bundled OCR model: the full installer includes the Qwen2-VL 2B OCR
     files (about 1.6 GB) as the `ocr` component. Qwen2.5-VL 3B remains the
     recommended Library download for reading pictures.
-  - Image generation is not built in. README notes that CPU image generation can
-    use Stable Diffusion 1.5 with the separate stable-diffusion.cpp program (not
-    bundled).
+  - Image generation is not built in to TOTN. Both installers bundle the
+    stable-diffusion.cpp program (about 53 MB) in the `image-tool` folder; add a
+    Stable Diffusion 1.5 GGUF model file to use it.
   - Native multimodal models: **Other model options** now has a Native
     multimodal models group with the recommended Qwen2.5-VL 3B Instruct
     (about 2.8 GB with its image-reader file, works with the bundled llama.cpp

@@ -794,8 +794,8 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
         return response.end(pdf);
         } finally { pdfActive = false; }
       }
-      // Image tool (stable-diffusion.cpp) is an external program, not bundled. This endpoint checks for
-      // it and opens its folder; it does not download or run anything.
+      // Image tool (stable-diffusion.cpp) is an external program bundled in image-tool/. This endpoint
+      // checks for sd-cli.exe and opens its folder; it does not download or run anything.
       if (pathname === '/api/image-tool/open' && request.method === 'POST') {
         if (request.headers['x-totn-local'] !== '1' || request.headers.origin !== `http://${request.headers.host}`) return json(response, 403, { error: 'Open TOTN locally to use this.' });
         const found = findImageToolDir();

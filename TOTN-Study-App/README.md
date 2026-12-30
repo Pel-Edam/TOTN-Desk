@@ -62,7 +62,7 @@ The full installer also bundles the Qwen2-VL 2B OCR model (about 1.6 GB) via the
   More space is needed for extra models.
 - Google Chrome for the app window (Microsoft Edge is used when Chrome is not
   installed). Microsoft Edge is also needed for PDF export.
-- The installer now also bundles the optional stable-diffusion.cpp image tool
+- Both installers bundle the optional stable-diffusion.cpp image tool
   (about 53 MB) in the `image-tool` folder, so image generation works offline.
 - Internet is optional. It is needed only for Library search and model download.
 
@@ -135,9 +135,9 @@ links, and licence text are in `RUNTIME-SOURCES.md` and
 ## Image generation
 
 TOTN's bundled AI engine cannot make images. For CPU image generation, use
-Stable Diffusion 1.5 with the stable-diffusion.cpp program. The full installer
-now bundles this tool in the `image-tool` folder (about 53 MB), so it works
-offline after install. Open Library in TOTN and use the "Open image tool"
+Stable Diffusion 1.5 with the stable-diffusion.cpp program. Both installers
+bundle this tool in the `image-tool` folder (about 53 MB), so it works
+offline after install. You still need a Stable Diffusion 1.5 GGUF model file. Open Library in TOTN and use the "Open image tool"
 button, or see `RUNTIME-SOURCES.md` and the `image-tool` folder.
 
 ## Pin TOTN Desk to the taskbar

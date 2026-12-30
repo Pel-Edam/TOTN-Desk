@@ -261,10 +261,10 @@ Native multimodal models (short tutorial)
     * Other model options in Library has all these links.
 
 Image generation
-  TOTN's bundled AI engine cannot make images. For CPU image generation, use
-  Stable Diffusion 1.5 with the separate stable-diffusion.cpp program (not
-  bundled). Open Library and use the "Open image tool" button, or see
-  README and RUNTIME-SOURCES.md.
+  TOTN's bundled AI engine cannot make images. For CPU image generation, both
+  installers bundle the stable-diffusion.cpp program in the image-tool folder.
+  You still need a Stable Diffusion 1.5 GGUF model file. Open Library and use
+  the "Open image tool" button, or see README and RUNTIME-SOURCES.md.
 
 Second model for images (optional)
   Library can load a picture-reading model into a second engine on port 4319.

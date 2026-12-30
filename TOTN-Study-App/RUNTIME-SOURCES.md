@@ -46,7 +46,8 @@ https://github.com/leejet/stable-diffusion.cpp. The stable-diffusion.cpp CPU x64
 files (master-1307-0a45f1e, including `sd-cli.exe` and its DLLs) are bundled in
 the `image-tool/` folder of both installers (about 53 MB). The model GGUF file is
 not bundled; put it where stable-diffusion.cpp expects it. The Library help
-text in `study.html` still says the tool is "not bundled"; that text is stale.
+text in `study.html`, `How to use.txt`, and `README.md` now say the tool is
+bundled in both installers.
 
 ## Release installers
 
