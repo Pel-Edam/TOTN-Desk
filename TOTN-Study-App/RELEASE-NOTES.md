@@ -17,11 +17,11 @@ Library to download or import a GGUF model (for example Qwen3 4B).
 The full installer is `release\TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files
 (`release\TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`):
 
-- Total size: `4,478,606,076` bytes (about 4.2 GB)
-- `TOTN-Desk-Setup-1.0.0.exe` SHA-256: `e70b64d0ae90fe9be242ede5840aede59d1262ee38df58e683df8e4cfeb17519`
-- `TOTN-Desk-Setup-1.0.0-1.bin` SHA-256: `545635a87a188706be8639f5f06efe695f31322af6e4dac6991ea21145d79041`
-- `TOTN-Desk-Setup-1.0.0-2.bin` SHA-256: `bacecd89af02b2ca99d23b0ecd20bdf63ca2037e74303862d13e94e49eb7cdd9`
-- `TOTN-Desk-Setup-1.0.0-3.bin` SHA-256: `1d59a49a6f14db1a09fa85a95762342afdcdebf7b8e5b13e4af3a3e006141c3d`
+- Total size: `4,478,628,996` bytes (about 4.2 GB)
+- `TOTN-Desk-Setup-1.0.0.exe` (2,059,851 bytes) SHA-256: `e70b64d0ae90fe9be242ede5840aede59d1262ee38df58e683df8e4cfeb17519`
+- `TOTN-Desk-Setup-1.0.0-1.bin` (2,145,423,360 bytes) SHA-256: `545635a87a188706be8639f5f06efe695f31322af6e4dac6991ea21145d79041`
+- `TOTN-Desk-Setup-1.0.0-2.bin` (2,147,483,648 bytes) SHA-256: `bacecd89af02b2ca99d23b0ecd20bdf63ca2037e74303862d13e94e49eb7cdd9`
+- `TOTN-Desk-Setup-1.0.0-3.bin` (183,662,137 bytes) SHA-256: `1d59a49a6f14db1a09fa85a95762342afdcdebf7b8e5b13e4af3a3e006141c3d`
 
 It includes one bundled model: the Qwen3 4B text model (about 2.4 GB). The
 model file is an optional component, so you can clear it for a smaller install.
