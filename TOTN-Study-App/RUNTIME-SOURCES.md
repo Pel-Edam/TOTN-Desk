@@ -37,18 +37,23 @@ The Qwen2-VL 2B OCR model and its image-reader file are bundled again. Main file
 - Compatibility: Qwen3-VL support in llama.cpp landed in b6887 (2025-10-30, PR #16780). TOTN upgraded the bundled engine from b6096 to b13728 on 2026-12-27, so Qwen3-VL GGUF models can load with this build.
 - Other native multimodal options supported by the bundled engine: Qwen2.5-VL-7B-Instruct (Apache 2.0; `Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf` `4,683,072,032` bytes, SHA-256 `9258bf05b12686d097ff3b6b18d968ab393649780aa2b3cd67fec43d50554392`; `mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf` `853,119,712` bytes, SHA-256 `2ddb555391bae966e412deab9e07b58afa18bcc06930ba0f1c78a3695ab9e506`), Gemma 3 4B IT (Gemma licence, Hugging Face gate; `gemma-3-4b-it-Q4_K_M.gguf` `2,489,757,856` bytes, SHA-256 `882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863`; `mmproj-model-f16.gguf` `851,251,104` bytes, SHA-256 `8c0fb064b019a6972856aaae2c7e4792858af3ca4561be2dbf649123ba6c40cb`), and InternVL3-2B-Instruct (Apache 2.0; `InternVL3-2B-Instruct-Q4_K_M.gguf` `1,116,758,816` bytes, SHA-256 `dc36eddc05ff1db5e11e0aa38efe7a5063b045aa5350c3b1a2510f3ff9107179`; `mmproj-InternVL3-2B-Instruct-Q8_0.gguf` `337,012,000` bytes, SHA-256 `a91c525291f65b0469f82544e82f202c4df1c093268f0ce27deec10664078a0c`).
 
-## Image generation (not built in)
+## Image generation (external tool, bundled in the installers)
 
-TOTN's bundled AI engine cannot make images. For CPU image generation, use
-Stable Diffusion 1.5 with the separate stable-diffusion.cpp program (not
-bundled): https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF
-and https://github.com/leejet/stable-diffusion.cpp.
+TOTN's bundled AI engine cannot make images. For CPU image generation, TOTN uses
+Stable Diffusion 1.5 with the separate stable-diffusion.cpp program:
+https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF and
+https://github.com/leejet/stable-diffusion.cpp. The stable-diffusion.cpp CPU x64
+files (master-1307-0a45f1e, including `sd-cli.exe` and its DLLs) are bundled in
+the `image-tool/` folder of both installers (about 53 MB). The model GGUF file is
+not bundled; put it where stable-diffusion.cpp expects it. The Library help
+text in `study.html` still says the tool is "not bundled"; that text is stale.
 
 ## Release installers
 
 - App-only installer: `release-apponly/TOTN-Desk-Setup-1.0.0.exe`, `66,800,107` bytes (about 64 MB), SHA-256 `677315accd8bf514c8dd4c67b0d34f83fd5389c9427d76e44f8fc1c64638e0a8`. `README.md` and `RELEASE-NOTES.md` record this hash; `update-release-hashes.mjs` rewrites only those app-only hash lines. This file is on the GitHub Release `v1.0.0`.
-- Full installer: `release/TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files (`TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`), total `4,478,628,996` bytes (about 4.2 GB). `TOTN-Desk-Setup-1.0.0.exe` is `2,059,851` bytes, SHA-256 `e70b64d0ae90fe9be242ede5840aede59d1262ee38df58e683df8e4cfeb17519`; `-1.bin` is `2,145,423,360` bytes, SHA-256 `545635a87a188706be8639f5f06efe695f31322af6e4dac6991ea21145d79041`; `-2.bin` is `2,147,483,648` bytes, SHA-256 `bacecd89af02b2ca99d23b0ecd20bdf63ca2037e74303862d13e94e49eb7cdd9`; `-3.bin` is `183,662,137` bytes, SHA-256 `1d59a49a6f14db1a09fa85a95762342afdcdebf7b8e5b13e4af3a3e006141c3d`. It contains the Qwen3 4B model and the Qwen2-VL 2B OCR files (see the OCR note above). It is not on GitHub Releases, because GitHub limits each release file to 2 GiB.
-- Build staging check on 2026-12-27: the rebuild used a clean staging copy. Its `models/library.json` held only the one bundled Qwen3 4B record. The OCR files, Qwen2.5-VL local records and files, runtime state files, and catalog cache were left out. The rebuilt installers were not installed or launched after this build. An earlier install check on 2026-12-26 covered the older full installer with the OCR component.
+- Full installer: `release/TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files (`TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`), total `4,478,628,996` bytes (about 4.2 GB). `TOTN-Desk-Setup-1.0.0.exe` is `2,059,851` bytes, SHA-256 `e70b64d0ae90fe9be242ede5840aede59d1262ee38df58e683df8e4cfeb17519`; `-1.bin` is `2,145,423,360` bytes, SHA-256 `545635a87a188706be8639f5f06efe695f31322af6e4dac6991ea21145d79041`; `-2.bin` is `2,147,483,648` bytes, SHA-256 `bacecd89af02b2ca99d23b0ecd20bdf63ca2037e74303862d13e94e49eb7cdd9`; `-3.bin` is `183,662,137` bytes, SHA-256 `1d59a49a6f14db1a09fa85a95762342afdcdebf7b8e5b13e4af3a3e006141c3d`. It contains the Qwen3 4B model and the Qwen2-VL 2B OCR files (see the OCR note above). It is not on GitHub Releases, because GitHub limits each release file to 2 GiB. Both installers include `llama.cpp-vulkan/` (GPU support) and `image-tool/` (stable-diffusion.cpp); the app-only installer has no `.gguf` files.
+- Current build staging check (2026-12-30): the app-only installer was rebuilt from a clean staging copy (`git archive HEAD TOTN-Study-App` plus the local `node/`, `llama.cpp/`, `llama.cpp-vulkan/`, and `image-tool/` folders). Its `models/library.json` held only the one default Qwen3 4B record. The full installer files on disk are dated 2026-12-30. The rebuilt installers were not installed or launched after this build.
+- Earlier build staging check (2026-12-27; historical): the rebuild used a clean staging copy. Its `models/library.json` held only the one bundled Qwen3 4B record. The OCR files, Qwen2.5-VL local records and files, runtime state files, and catalog cache were left out. An earlier install check on 2026-12-26 covered an older full installer with the OCR component.
 
 ## llama.cpp runtime
 
@@ -81,11 +86,11 @@ The metadata and official guidance were reviewed on 2026-12-18. `model-library.m
 
 - ModelScope mirror (optional download source, reviewed 2026-12-26): `https://modelscope.cn/models/<owner>/<repo>/resolve/master/<file>` redirects to `https://cdn-lfs-cn-1.modelscope.cn/...`. `model-library.mjs` allows only these two exact HTTPS hosts for the mirror source (`MODELSCOPE_DOWNLOAD_HOSTS`). The mirror supplies bytes only: expected size and SHA-256 still come from the Hugging Face catalog tree, and the mirror path uses four parallel ranged connections with the same free-space, GGUF header, complete-write, size, and final SHA-256 checks.
 
-Every download still requires repository size and SHA-256 metadata, a free-space check, a GGUF v2/v3 header, exact byte count, and a final hash match. No credentials are sent to storage redirects. Fixtures cover an official-style Xet bridge, an exact metadata S3 host, arbitrary-subdomain refusal, cancellation, hash/size failures, and metadata-write rollback. **No real Hugging Face download or redirect chain has been run for this source.**
+Every download still requires repository size and SHA-256 metadata, a free-space check, a GGUF v2/v3 header, exact byte count, and a final hash match. No credentials are sent to storage redirects. Fixtures cover an official-style Xet bridge, an exact metadata S3 host, arbitrary-subdomain refusal, cancellation, hash/size failures, and metadata-write rollback. Real catalog search and a real download from Hugging Face were run on the build PC on 2026-12-27 (see `INTEGRATION-STATUS.md`), and a real ModelScope mirror download completed on the same day.
 
 ## Model-file and runtime lifecycle contracts
 
-- Streamed download/import chunks use a full-write loop; a short `FileHandle.write()` cannot be counted as a complete source chunk. New destinations are installed with a same-directory hard link that atomically fails on `EEXIST`, so a collision is not overwritten and rollback cannot delete the pre-existing file. Real Windows filesystem/hard-link behavior remains `NOT_RUN`.
+- Streamed download/import chunks use a full-write loop; a short `FileHandle.write()` cannot be counted as a complete source chunk. New destinations are installed with a same-directory hard link that atomically fails on `EEXIST`, so a collision is not overwritten and rollback cannot delete the pre-existing file. Real downloads and removal on the build PC used this install path on Windows (see `INTEGRATION-STATUS.md`); collision and hard-link failure cases are covered by fixtures only.
 - `absolutePath()` revalidates both size and recorded SHA-256 on explicit model load, including same-size replacement. Frequent status polls only report whether the directory entry is present and do not repeatedly hash multi-gigabyte files. This is a load-time check, not continuous protection against an external writer.
 - Unknown model ids and failed preflight checks leave the current active identity/process unchanged. Child `error`, `exit`, and log handlers accept events only from the currently owned child, preventing a retired process from poisoning its replacement. Shutdown during preflight cancels before spawning a replacement.
 - Runtime state temporary files are removed after successful or failed persistence. JSON routes accept only the exact `application/json` media type with valid parameters and UTF-8; suffix media types, malformed parameters, and other charsets are refused.
@@ -113,7 +118,7 @@ Every download still requires repository size and SHA-256 metadata, a free-space
 ## Service worker and page-upgrade lifecycle
 
 - `study.html` registers `./sw.js` and then calls `registration.update()`. `register()` alone can leave an old worker active; `update()` fetches `sw.js` even when the browser holds an old copy.
-- `sw.js` has no `fetch` listener. Requests go directly to the local server; nothing is cached or served from Cache Storage.
+- `sw.js` has a pass-through `fetch` listener that never responds. Requests still go directly to the local server; nothing is cached or served from Cache Storage.
 - `install` calls `self.skipWaiting()` so a waiting old worker is replaced at once.
 - `activate` deletes every Cache Storage entry, calls `self.clients.claim()`, then calls `client.navigate(client.url)` for each window client and catches its rejection. It does not await `navigate()`: that promise settles only after activation ends, and awaiting it would stall activation and freeze the page.
 - Result: a window controlled by an old cache-first worker loads the cached old page, installs the new worker, clears the old cache, and reloads itself once. Each open window reloads once, with no manual refresh and no reload loop. Later loads are not reloaded because the new worker only runs this work once, on activation.
@@ -121,15 +126,15 @@ Every download still requires repository size and SHA-256 metadata, a free-space
 
 ## Validation and delivery boundary
 
-Current post-identity evidence (2026-12-26, after the OCR work) is **729 portable tests (729 passed, 0 failed, 0 skipped) across 18 test files**, **116/116 integrity checks**, **29/29 syntax modules**, **11/11 focused static UI checks**, and a static style/contrast audit PASS. See `INTEGRATION-STATUS.md`. The static style audit performed no rendering.
+Checks recorded on 2026-12-30: **117/117 integrity checks** (`verify-studio-integration.mjs`) and **39/39 root `.mjs` syntax checks**. Earlier dated records (all in `INTEGRATION-STATUS.md`): 2026-12-26 **729 portable tests passed across 18 test files**, 29/29 syntax modules, 11/11 focused static UI checks, and a static style/contrast audit PASS; 2026-12-27 focused suites and a real Edge harness PASS (`realEdgeStatus: PASS`). The static style audit performed no rendering. The old 2026-12-26 record said the Edge harness was `NOT_RUN` because `msedge.exe` was unavailable; that changed on 2026-12-27.
 
-Portable fixtures, fake DOM execution, static checks, contrast calculations, and file hashes do not establish real Windows/BAT behavior, real downloads, GGUF inference, answer quality, target-hardware speed/RAM, Edge UI, native PDF output, or model compatibility. Those checks remain explicitly pending and `releaseAccepted` is `false`. The managed Edge harness uses injected AI, self-relaunches Node 20 with `--experimental-websocket` when necessary, and records `.test-output/studio-ui-last-run.json`; its post-identity controlled result is `NOT_RUN` because `msedge.exe` is unavailable (`.test-output/totn-desk-studio-ui-edge.log`). No CDP connection or native PDF structure check occurred. A future harness PASS would not by itself validate real inference, downloads, Windows runtime management, visual PDF quality, or release acceptance; its PDF header/EOF result is only a structural download check.
+Portable fixtures, fake DOM execution, static checks, contrast calculations, and file hashes do not establish clean-PC behavior. The build-PC results (real install, Edge UI, downloads, inference, PDF export) are listed in `INTEGRATION-STATUS.md`, but `releaseAccepted` is `false` until `ACCEPTANCE.md` passes on a clean Windows 10/11 PC. The managed Edge harness uses injected AI, self-relaunches Node 20 with `--experimental-websocket` when necessary, and records `.test-output/studio-ui-last-run.json`; its PDF header/EOF result is only a structural download check, not visual PDF review or release acceptance.
 
 No redesign ZIP, new Drive upload, permission change, or production handout has been produced. Older ZIP/Drive artifacts are historical delivery only and must not be represented as this version.
 
 ## GPU acceleration (Vulkan)
 
 - Vulkan build: llama.cpp b13728 Windows x64 Vulkan (`llama-b13728-bin-win-vulkan-x64.zip`), SHA-256 `9b0bebed85db1b713fcd82ebb3fa97247a74fe83b30001db1e209c2c9dc03b9b`.
-- Extracted to `llama.cpp-vulkan/`. The CPU build remains in `llama.cpp/`.
+- Extracted to `llama.cpp-vulkan/`. The CPU build remains in `llama.cpp/`. Both folders are included in both installers (`TOTN-Desk-common.iss` includes `*` and does not exclude them).
 - At runtime, TOTN checks for `vulkan-1.dll` in System32 and the presence of `llama.cpp-vulkan/llama-server.exe`. When both are found, it uses the Vulkan build with `--n-gpu-layers 99` (all layers offloaded to GPU). Otherwise it falls back to the CPU build with 0 GPU layers.
 - `TOTN_USE_GPU=0` disables GPU and forces the CPU build. `TOTN_GPU_LAYERS=N` overrides the layer count.
