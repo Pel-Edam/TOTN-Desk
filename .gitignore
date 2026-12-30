@@ -19,6 +19,10 @@ TOTN-Study-App/release-apponly/
 *.msi
 
 # Local state and temp files
+TOTN-Study-App/models/runtime.json
+TOTN-Study-App/models/vision-runtime.json
+TOTN-Study-App/models/library.json
+TOTN-Study-App/integration-verification.json
 TOTN-Study-App/.chrome-app-profile/
 TOTN-Study-App/.edge-app-profile/
 TOTN-Study-App/.test-output/
