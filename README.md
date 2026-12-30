@@ -9,7 +9,7 @@ this computer. Internet is used only for Library search and model download.
 This repository holds source only. Models, runtimes, and installers are large,
 so they are not tracked. The installer is shared on the
 [Releases](https://github.com/Pel-Edam/TOTN-Desk/releases) page. The landing
-page is at [pel-edam.github.io/TOTN-Desk](https://pel-edam.github.io/TOTN-Desk/).
+page is at [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff.site/).
 
 ## Download
 
@@ -56,9 +56,9 @@ install details and model options.
 
 - `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the
   landing page in `site/`. The landing page is published at
-  <https://pel-edam.github.io/TOTN-Desk/> from the `gh-pages` branch. To update
-  it, copy `site/index.html`, `site/favicon.svg`, and `site/images/` to the
-  `gh-pages` branch root (do not include the `.exe`). See
+  <https://totn-desk-gmnrmd.freebuff.site/> with Freebuff Sites. To update it,
+  run `node TOTN-Study-App/build-site.mjs`, then deploy the manifest
+  `deploy.json`. The local `.exe` in `site/` is not published. See
   `TOTN-Study-App/README.md`.
 - `ACCEPTANCE.md` – the clean-PC acceptance checklist.
 - `TOTN-Study-App/INTEGRATION-STATUS.md` – local validation results and the

@@ -40,3 +40,6 @@ TOTN-main-app-source-backup-before-jan-study-redesign/
 
 # Local upload script with credentials
 upload_to_ia.py
+
+# Generated landing-page staging for Sites (built by TOTN-Study-App/build-site.mjs)
+TOTN-Study-App/site-dist/

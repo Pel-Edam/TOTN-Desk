@@ -1,0 +1,8 @@
+{
+  "entrypoint": "worker.mjs",
+  "compatibilityDate": "2026-12-30",
+  "modules": [
+    { "name": "worker.mjs", "type": "esm", "path": "TOTN-Study-App/site-worker.mjs" }
+  ],
+  "assetsDirectory": "TOTN-Study-App/site-dist/assets"
+}
