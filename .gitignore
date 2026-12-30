@@ -36,3 +36,8 @@ TOTN-main-app-source-backup-before-jan-study-redesign/
 
 # Local upload script with credentials
 upload_to_ia.py
+
+# Generated marketing media (kept on disk, not in git)
+TOTN-Marketing/assets/*.png
+TOTN-Marketing/assets/generated/
+TOTN-Marketing/video/*.webm

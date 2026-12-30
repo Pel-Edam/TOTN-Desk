@@ -11,7 +11,8 @@ tracked because they are large.
 
 - `TOTN-Study-App/` - the Windows app source, tests, installer scripts, and the
   landing page in `site/`. See `TOTN-Study-App/README.md`.
-- `TOTN-Marketing/` - launch screenshots, title cards, and videos.
+- `TOTN-Marketing/` - marketing scripts and title-card sources. The rendered
+  screenshots, title cards, and videos stay on the build PC only.
 - `TOTN-Website/` - the older static landing page.
 - `TOTN-Website-deploy/` - worker files for the static landing page.
 - `ACCEPTANCE.md` - the clean-PC acceptance checklist.
@@ -20,7 +21,8 @@ tracked because they are large.
 
 The `.gitignore` excludes local runtimes (`node/`, `llama.cpp*/`, `image-tool/`),
 models (`*.gguf`), installers (`release*/`, `*.exe`, `*.bin`), browser
-profiles, logs, Netlify cache, and the old source backup.
+profiles, logs, Netlify cache, the old source backup, and the generated
+marketing media (`TOTN-Marketing/assets/` images and `TOTN-Marketing/video/*.webm`).
 
 ## Release status
 
