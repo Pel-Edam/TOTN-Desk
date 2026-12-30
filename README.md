@@ -1,25 +1,61 @@
 # TOTN Desk
 
-TOTN Desk is an offline study studio for Windows. It turns slides, PDFs,
-Markdown, and text into reading guides. It uses local GGUF models and keeps
-notes on your PC.
+TOTN Desk is an offline study studio for Windows 10/11 (64-bit). It runs on
+your own PC and uses local GGUF models. Notes, files, and questions stay on
+this computer. Internet is used only for Library search and model download.
 
-This repository holds source only. Models, runtimes, and installers are not
-tracked because they are large.
+This repository holds source only. Models, runtimes, and installers are large,
+so they are not tracked.
+
+## What it does
+
+- **Ink** – chat with a local model. Send text, images, PDFs, DOCX, or text
+  files. Pages are saved in the browser. Compare two installed models side by
+  side. A vision model can read images for a text-only model.
+- **Guide** – open a `.pptx`, `.md`, `.txt`, or `.pdf` and get a reading guide
+  from the local model. Edit the sections, export a PDF with Edge, and make
+  flashcards.
+- **Library** – download, import, and switch local GGUF models. Downloads check
+  size and SHA-256. You can download from Hugging Face or the ModelScope
+  mirror. The default model is Qwen3 4B. Search results are saved for 30 days
+  so you can browse them offline.
+- **Settings** – reply length, theme and fonts, and an opt-in anonymous error
+  report.
+
+The app needs Windows 10/11 x64, 8 GB RAM or more, and Google Chrome (Microsoft
+Edge is used when Chrome is not installed). See `TOTN-Study-App/README.md` for
+install details and model options.
 
 ## Folders
 
-- `TOTN-Study-App/` - the Windows app source, tests, installer scripts, and the
+- `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the
   landing page in `site/`. See `TOTN-Study-App/README.md`.
-- `ACCEPTANCE.md` - the clean-PC acceptance checklist.
+- `ACCEPTANCE.md` – the clean-PC acceptance checklist.
+- `TOTN-Study-App/INTEGRATION-STATUS.md` – local validation results and the
+  current source record.
+- `TOTN-Study-App/RUNTIME-SOURCES.md` – runtime versions, model sources, and
+  licences.
+
+## Checks
+
+- From `TOTN-Study-App/`, run `node verify-studio-integration.mjs` for the
+  static integration and file-integrity checks. The latest run passed 117 of
+  117 checks. The script writes `integration-verification.json`, which is
+  local-only and not tracked.
+- Test files are `*.test.mjs` in `TOTN-Study-App/`.
 
 ## Not tracked
 
-The `.gitignore` excludes local runtimes (`node/`, `llama.cpp*/`, `image-tool/`),
-models (`*.gguf`), installers (`release*/`, `*.exe`, `*.bin`), browser
-profiles, logs, Netlify cache, and the old source backup.
+The `.gitignore` excludes large items and local state: runtimes (`node/`,
+`llama.cpp*/`, `image-tool/`), models (`*.gguf`), installers (`release*/`,
+`*.exe`, `*.bin`), browser profiles, logs, Netlify cache, the old source
+backup, and files the app writes on each PC (`models/runtime.json`,
+`models/vision-runtime.json`, `models/library.json`) plus the local
+`integration-verification.json` report.
 
 ## Release status
 
-`releaseAccepted` stays false until a human completes `ACCEPTANCE.md` on a
-clean Windows 10/11 PC.
+`releaseAccepted` stays false until a person completes `ACCEPTANCE.md` on a
+clean Windows 10/11 PC. Local checks on the build PC are done and listed in
+`TOTN-Study-App/INTEGRATION-STATUS.md`. They do not replace the clean-PC
+acceptance pass.
