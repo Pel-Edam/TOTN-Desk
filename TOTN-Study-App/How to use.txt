@@ -1,0 +1,489 @@
+TOTN DESK - LOCAL GGUF INK AND AI-PREPARED READING GUIDES
+===================================================================
+
+VALIDATION BUILD - NOT AN ACCEPTED RELEASE
+------------------------------------------
+The source has fixture coverage for the TOTN Desk shell, local model Library and
+runtime manager, active-model authorization, cancellation, concurrency, guide
+editing, and PDF receipts. Local Windows checks on the build PC covered real
+inference, model switching, and PDF visual quality. Target-PC validation, real
+model downloads, answer quality, speed, peak RAM, and model compatibility have
+NOT been validated on the target PC. Do not treat this configuration as
+accepted.
+
+Bundled components and model choices
+------------------------------------
+- Protected default candidate: Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+  Size: 2,497,280,736 bytes
+  SHA-256: 2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e
+- AI runtime: official llama-b13728-bin-win-cpu-x64.zip
+  ZIP SHA-256: 3e924e1cdf2bbcd260e8e3083f9f16cffe32e405c8a1c4cbbb6e6231cf2df139
+- App runtime: official node-v20.20.2-win-x64.zip
+  ZIP SHA-256: dc3700fdd57a63eedb8fd7e3c7baaa32e6a740a1b904167ff4204bc68ed8bf77
+
+The protected default is a candidate, not the only permitted model. Library
+can load other downloaded or imported local GGUF files. Keep llama-server.exe
+and its DLLs in llama.cpp, and node.exe in the node folder. A missing default
+file does not prevent another installed local model from being loaded.
+
+Installer model options
+-----------------------
+The full installer offers one model component:
+- Bundled default model (Qwen3 4B, about 2.4 GB) - text chat and guides.
+It is selected by the "Full installation" type. The "App only" type and a
+custom install with the model box cleared install no model (much smaller). TOTN
+then shows "No local model selected" until you open Library and download a
+GGUF, or load another installed model. A missing default model never blocks
+another installed local model. The installer also bundles the Qwen2-VL 2B OCR model as the `ocr`
+component (about 1.6 GB) for picture reading; clear it for a smaller install.
+
+Update check (optional)
+-----------------------
+TOTN does not check for updates unless the TOTN_UPDATE_URL environment variable
+is set to the address of a small JSON manifest. The manifest format is:
+  { "version": "1.0.1", "url": "https://...", "notes": "What changed." }
+On startup TOTN fetches the manifest once, compares "version" with this build
+(1.0.0), and only logs "TOTN update available" when the manifest is newer.
+When it is newer, a banner at the top of the app shows the version, the
+release notes, and a Download update link. It never downloads or installs
+anything by itself.
+
+First-run tutorial
+------------------
+The first time you open TOTN, a welcome tour explains every feature: Ink chat,
+pictures, files, Clip, Voice, Read aloud, Flashcards, Compare models, Ink
+pages, Backup and Restore, Guide, Library, Settings and PIN, Theme, and
+phone sharing. Click "Start using TOTN" (or press Escape) to close it. The
+tour is saved in the browser and does not show again. Clear the browser
+storage to see it again. The ? button opens the Help and feature guide at
+any time.
+
+After the tour, if no usable model is on this PC, a short model choice asks
+how to start. "Download the default model" opens Library and starts the
+Qwen3 4B download. "Import my own file" opens Library and the .gguf file
+picker. "Later" or Escape closes the choice and leaves you in Ink; you can
+load a model in Library at any time. This choice is saved in the browser as
+totn-model-choice-seen-v1 and does not show again. If a usable model is
+already installed (for example from the full installer), the choice is
+skipped.
+
+Starting TOTN
+-------------
+1. Copy the complete folder to the Windows PC. Plug in the laptop and close
+   unnecessary applications. Keep the runtime and model files together.
+2. Double-click "Start TOTN.bat". One window manages both the app and the
+   selected local model; it does not start a competing fixed-4B server.
+3. If the browser does not open, go to http://127.0.0.1:4317/study. The root
+   address redirects there. The --open option reuses an existing process only
+   when its health response identifies the current TOTN Desk app.
+4. Open Library and choose Load beside an available GGUF. Wait until the
+   active alias is shown as ready. Loading revalidates the file's size and
+   recorded SHA-256 (including same-size changes), then checks the served alias,
+   full local model path, and context setting. Ink and Guide requests accept
+   only that active local GGUF alias; there is no cloud or remote inference
+   fallback.
+5. "totn-ai-start.bat" is only a compatibility shortcut. It delegates to
+   "Start TOTN.bat" instead of launching a separate exact-4B server.
+6. When finished, close the TOTN window so the app and model runtime stop.
+   If a runtime cannot be stopped, close its process explicitly before retrying.
+
+Pinning to the taskbar
+----------------------
+TOTN opens in a Chrome app window (Microsoft Edge when Chrome is not
+installed). Windows shows the browser icon on a pinned app window until TOTN
+is installed as an app in that browser profile:
+1. Select "Install app" on the banner at the bottom of the TOTN window. If
+   the banner is closed, open the browser menu (three dots) and choose
+   "Install TOTN Desk" (in some versions under "Cast, save and share").
+2. Close TOTN and open "TOTN Desk" again from the Start menu. TOTN now
+   starts as the installed app window.
+3. Right-click the TOTN taskbar button and choose "Pin to taskbar". The
+   pinned button keeps the TOTN icon.
+
+Context window, threads, and memory
+-----------------------------------
+The first context choice is 16384 tokens, with at most eight runtime threads.
+If it is too slow or heavy, close TOTN, record the result, open cmd in this
+folder, and run:
+    set TOTN_CTX_SIZE=8192
+    "Start TOTN.bat"
+
+Use 8192 only as the recorded slow/heavy fallback. Other values are refused.
+Fit labels are conservative estimates, not compatibility, quality, speed, or
+peak-RAM guarantees. A smaller context can omit older chat history or reduce
+the source available for an explanation.
+
+Persistent Ink pages
+--------------------
+- Ink is the default view and the single chat surface. The sidebar has only Ink
+  and Library. Text, images, and slides all start from Ink, and the method used
+  depends on the input:
+    * Text: type a question and select Send to Ink (or press Enter) to ask the
+      active local GGUF. The starter
+      prompts "Untangle an idea", "Plan the next step", and "Test my recall"
+      fill the box to help you begin.
+    * Image: choose Image, paste an image (Ctrl+V), or drag and drop an image
+      file on the Ink area. Ink shows an attachment chip with the file name.
+      By default, two models work on the same question: a vision model reads
+      the picture and the active text model writes the answer. Ink shows the
+      vision reading under the answer, in an expandable block.
+    * Slides: choose Slides, or drop a .pptx file on the Ink area. The Guide
+      opens inside Ink with a file picker, and the normal chat hides until you
+      close the Guide. The chosen .pptx imports directly into the Guide.
+    * File: choose File to attach a PDF, DOCX, or text file. Ink extracts its
+      text on this computer and sends it with your question to the active local
+      model. The chat request body stays {model, message, history}.
+    * Clip: turns text copied to the clipboard into an attachment.
+    * Voice: uses the browser's speech-to-text (when the browser supports it)
+      to type your question. Read aloud speaks the latest reply.
+
+- Image attachment details:
+    * A native multimodal model loaded as the active model reads the image
+      itself, so Ink does not need the second image engine. If the active model
+      cannot read images, Ink uses two models by default. If the second image
+      engine is loaded, the vision model reads the image there while the text
+      model stays loaded. If the second engine is not loaded, Ink loads the
+      chosen installed vision model for the reading, then reloads the original
+      text model and sends the reading with your question. The vision model
+      does not create pictures; it reads them for the answer.
+    * Use the "Image model" list in the attachment bar to pick a different
+      installed vision model. Ink remembers that choice in this browser.
+    * In Ink Settings, clear "Use two models for pictures" to use one model
+      again: Ink then switches the active model to the vision model and keeps
+      it active after the answer. This checkbox is on by default.
+    * Ink reads the question to choose the image task (for example describe,
+      read text, chart, or diagram). You can also add your own question about
+      the image.
+    * Remove the chip to cancel an attached image before sending. Sending
+      clears the attachment so you can choose the same image again.
+    * An image question needs an installed local vision model. Without one,
+      Ink shows a clear message and does not send.
+- Replies stream as they arrive. The pending reply shows the growing text
+  while the local model works. Stop cancels the local request and keeps the
+  question on the page. Replies show simple Markdown: titles, bold, inline
+  code, lists, and code blocks. Raw HTML stays plain text.
+- Use Edit on the last question to change it and ask again. Use Retry on the
+  last reply to send the same question again.
+- Flashcards turns the latest reply into a review deck. Flip a card, move Prev
+  or Next, and mark Again or Good. Compare models lets you type a question,
+  asks two installed models the same question, shows both replies side by side
+  with reply time, then reloads your original model. Image-reader files are not
+  offered.
+- After an image answer, choose "Ask about last image" to ask another question
+  about that same image without attaching it again. The last image stays in
+  memory for this page only and is never saved to browser storage.
+- Messages go only to local GGUF models. No notes are attached. No web search
+  is used.
+- Ink pages are saved only in this browser's local storage. The latest page
+  reopens automatically after a reload. The store is bounded to 20 pages, 60
+  messages per page, and approximately one million characters; old non-current
+  pages can be trimmed. Clear the current page or clear browser data when you
+  no longer want it.
+- Rename or Delete an Ink page with the small buttons beside it in the sidebar.
+  Delete asks for confirmation and cannot be undone.
+- The page search box filters Ink pages by title and message text.
+- Export all downloads every Ink page as one totn-ink-pages.json file.
+- Ink settings (Settings button) choose reply length, temperature, and a study
+  preset (default, concise, detailed, exam, tutor), plus "Use saved notes as
+  context" and "Enable simple tools". Settings stay in this browser.
+- Import pages reads the Export all file back (up to 5 MB) and merges pages
+  by id.
+- Settings also has Set or clear PIN (locks Ink with a short PIN), Backup data
+  (downloads all TOTN browser data as totn-backup.json), Restore data (loads
+  a backup back; reload to apply everything), and Usage stats (local counts
+  such as chats sent, pages exported, and backups made).
+- Copy page copies the current page as plain text when the browser allows
+  clipboard access. Export page downloads the current page as a .txt file.
+- Replies keep the model alias with which they were generated. Switching models
+  does not rewrite older attribution. New replies use the newly active model.
+- Only the two most recent complete user/assistant exchanges are sent as
+  follow-up history. Stopped questions and overlong earlier answers are not
+  allowed to break role order or exceed the public request limits.
+- Clear removes the current page's messages after confirmation.
+- The smaller "Quick question" dialog inside Guide is a separate, slide-free
+  session chat. It lasts only for that page session and is not the persistent
+  Ink store. Neither chat is added to a guide or PDF.
+- AI uses built-in knowledge and can be wrong or out of date. Verify important
+  facts, numbers, units, and examples against reliable course materials.
+
+Library - installed models, downloads, and imports
+---------------------------------------------------
+Model types
+  Text models answer questions and write text. Native multimodal models read
+  text and pictures with one model: they hold a full conversation and also
+  read charts, photos, and printed pages. Vision models also read pictures,
+  charts, and photos. OCR models pull text from documents and slides. Vision,
+  OCR, and native multimodal models need a matching image-reader file in the
+  same folder. The full installer includes only the Qwen3 4B model. Use
+  Library to add a model for reading pictures.
+
+Native multimodal models (short tutorial)
+  A native multimodal model does the job of a text model and a vision model in
+  one model. Load it as the active model on the main engine and Ink uses it
+  for text, questions, and pictures. The second image engine is then not
+  needed.
+  The recommended model for this build is Qwen2.5-VL 3B Instruct. It works
+  with the bundled AI engine (llama.cpp b13728), fits a CPU-only 8 GB PC, and
+  uses about 2.8 GB of disk with its image-reader file.
+  1. Open Library and use Find a model file. Search for:
+       ggml-org/Qwen2.5-VL-3B-Instruct-GGUF
+     Or open this link in your browser and download both files from it:
+       https://huggingface.co/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF
+  2. Download these two files from the same page, or import both files into
+     the same folder:
+       Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf
+         size 1,929,901,056 bytes
+         SHA-256 d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12
+       mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf
+         size 844,757,728 bytes
+         SHA-256 980c9b2f78c04e6cff93d277ada09e768394f112d75db3b4e9dea8a69f9fb904
+  3. In Model files, choose Load beside Qwen2.5-VL 3B Instruct. TOTN finds the
+     image-reader file in the same folder and marks the model "Can read
+     images". Wait until it is ready.
+  4. Open Ink and attach a picture as usual. The active model reads it; there
+     is no switch to a second engine.
+  Notes and other choices:
+    * Qwen2.5-VL 3B Instruct licence: Qwen Research License Agreement,
+      non-commercial use only. Original model:
+      https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct
+      This model is not bundled in either installer.
+    * Qwen2.5-VL 7B Instruct is stronger for charts and detailed images.
+      Apache 2.0 licence. About 5.5 GB with its image-reader file; needs more
+      RAM: https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF
+    * Gemma 3 4B IT reads text and pictures with 128k context. Gemma licence;
+      Hugging Face asks you to sign in and accept it before download. About
+      3.3 GB with its image-reader file:
+      https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF
+    * InternVL3 2B Instruct is a small Apache 2.0 option, about 1.5 GB with
+      its image-reader file:
+      https://huggingface.co/ggml-org/InternVL3-2B-Instruct-GGUF
+    * Qwen3-VL models load with the bundled llama.cpp b13728.
+    * Other model options in Library has all these links.
+
+Image generation
+  TOTN's bundled AI engine cannot make images. For CPU image generation, use
+  Stable Diffusion 1.5 with the separate stable-diffusion.cpp program (not
+  bundled). Open Library and use the "Open image tool" button, or see
+  README and RUNTIME-SOURCES.md.
+
+Second model for images (optional)
+  Library can load a picture-reading model into a second engine on port 4319.
+  Pictures then use it while the text model stays loaded. This engine starts
+  empty; load a model there before adding pictures. Skip it when the active
+  model is a native multimodal model.
+
+Installed models
+  The protected default cannot be removed here. Load any available installed
+  GGUF, or use Retry active model if a load failed. Refresh rereads the model
+  files. Switching is refused while AI, PDF export, or another model change is
+  active. Non-default models can be removed only when they are not active and
+  no conflicting operation is running. Removal cannot be undone.
+
+Find and download a GGUF
+  Search Hugging Face only when you choose to. An empty search shows curated
+  starting points without sending search text. Check the repository's model
+  card, license, gated status, quantization, and architecture before downloading.
+  Catalog access is not inference.
+
+  Downloads require repository size and SHA-256 metadata, a free-space check,
+  a GGUF v2/v3 header, complete streamed writes, the exact declared byte count,
+  and a final SHA-256 match. Cancel removes the partial file. Installation uses
+  a same-directory hard link to avoid overwriting an existing destination.
+  Redirects use exact reviewed storage hosts, not an arbitrary subdomain suffix;
+  endpoint changes fail closed for review.
+
+  In the file list, Download source can be Hugging Face (default) or the
+  ModelScope mirror (Alibaba's Qwen model hub), which can be faster when
+  Hugging Face is slow. The mirror only supplies the bytes: the expected size
+  and SHA-256 still come from the Hugging Face catalog entry, and the mirror
+  uses four parallel range connections with the same free-space, header, size,
+  and final SHA-256 checks. Redirects from the mirror also use exact reviewed
+  hosts (modelscope.cn and cdn-lfs-cn-1.modelscope.cn). If the mirror does not
+  have the file, switch the source back to Hugging Face. A Resume or Retry
+  keeps the source of the stopped download.
+
+  Active downloads show speed and an estimated time left beside the progress
+  bar. Search results and file lists you open are saved in
+  models/catalog-cache.json for 30 days, so you can browse them offline and
+  plan downloads. An offline view says "Offline: showing saved..." and notes
+  that downloads still need internet.
+
+  A stopped download shows a Resume
+  button that continues from the partial file. Browser polling stops on
+  teardown and reconnects to active jobs after a later successful status
+  refresh. Download job history is session-only and bounded. None of these fixture checks is
+  evidence that a real download, filesystem, or model architecture works.
+
+Import a local GGUF
+  Choose a .gguf file up to 64 GiB. Files over 8 GiB ask for confirmation
+  first because they may be slow or fail to load. TOTN copies it into the
+  managed model folder, checks its size and GGUF v2/v3 header, writes every streamed chunk
+  completely, calculates SHA-256, and deduplicates identical size/hash content.
+
+  Loading checks the file size and SHA-256. When you load the same file again
+  in the same TOTN session, TOTN reuses the verified hash only if the file
+  size and file change times are unchanged. Any change to the file causes a
+  full hash check again. This makes model switching faster.
+  Cancellation removes the partial copy; an existing destination is not
+  overwritten. A calculated hash records integrity; it does not prove publisher
+  authenticity or llama.cpp compatibility. Failed metadata mutations are
+  designed to roll back new files or restore removal, and release their lock.
+
+Using the AI-prepared reading guide
+-------------------------------------
+- Open the Guide with the Slides button in Ink and choose a .pptx, or drop a
+  .pptx on Ink. The Guide shows inside Ink, and close it to go back to the
+  chat. Text in the Guide can also use the smaller Quick question dialog for
+  that page session.
+- Each Guide section has an Ask in Ink button. It opens a new Ink page with the
+  section title and source text filled in as a question. Review or edit the
+  text, then send it when you are ready.
+- Choose a normal .pptx file up to 25 MB and 100 slides. The original
+  PowerPoint is never changed. Older .ppt, encrypted, and macro-enabled files
+  are not supported; save a normal .pptx copy first.
+- An active local model is required. AI chooses the title, speaker-note
+  inclusion, self-check prompts, and comfortable/large reading size from at
+  most eight sampled sections while preserving the full deck's slide count.
+  It then explains the sections one at a time. A configuration failure does
+  not replace the current guide with a new one.
+- Speaker-notes-only sections can be explained when readable notes are
+  included. Each explanation's title, points, and included notes share a
+  6,000-character source limit. Stop automatic AI cancels the current request;
+  failures and skipped sections are reported instead of being hidden.
+- Review every explanation. Images, charts, equations, SmartArt, and other
+  unextracted visual content are not interpreted. Compare the guide with the
+  original lecture, especially for facts, numbers, units, and examples.
+- Manual editing preserves AI attribution and its generation receipt. Source
+  edits do not regenerate the old explanation; review it and use Explain with
+  AI again after substantive changes. Corrective drafts are reviewed before
+  they replace an explanation.
+- New guide, Open guide, Save guide, and browser autosave are retained. Save
+  guide downloads a .totn-study.json backup. Opening or saving a partial guide
+  does not make it PDF-ready. Open sample deck loads a built-in example. Draft
+  explanation, Accept draft, and Discard draft control each AI section; Ask in
+  Ink and Quick question open the chat side of a section. The old Notes to
+  slides page and export route remain removed.
+
+PDF attribution and generation receipts
+----------------------------------------
+"Download PDF" requires a nonempty AI-attributed explanation and a valid
+generation receipt for every section. All receipts must match the same active
+model and runtime version. Forged, missing, mixed-model, or stale receipts are
+refused by the server; manual writing alone does not unlock export.
+
+Receipts are deliberately session-scoped and bounded to 5,000. App restart
+clears them, and the oldest receipt is removed on eviction. Any model switch
+makes older receipts stale, including a switch away and back. After restart,
+eviction, or switching, generate fresh explanations with the active model
+before PDF export. A saved JSON guide preserves its attribution and receipt
+text, but it cannot resurrect a receipt that the running app no longer holds.
+
+PDF rendering uses Microsoft Edge locally. Native PDF output and downloaded
+file inspection remain part of target-PC validation, not a fixture claim.
+
+Appearance, colours, and fonts
+----------------------------------
+Click Theme in the top bar to choose Light, Dark, or Custom colours. You can
+also pick a Text font and a Heading font (Orbitron, System default, Inter, Segoe UI,
+Trebuchet MS, Georgia, Cambria, Verdana, or Consolas). Your choices stay in
+this browser.
+
+Help
+----
+The ? button in the top bar (and "Help and feature guide" in the footer) opens
+a short guide that explains every feature: Ink, pictures, files, Clip, Voice,
+Read aloud, Flashcards, Compare models, pages, Backup and Restore, Settings and
+PIN, Library, Guide and PDF, Theme, updates, and phone sharing. The same page
+shows the limits and the uninstall data prompt.
+
+Error log
+---------
+If a model fails to load, the server has a problem, or the app stops with an
+error, TOTN Desk writes a short log to TOTN-Desk-errors.log in the TOTN Desk
+folder (%LOCALAPPDATA%\TOTN Desk). Open it with Notepad. Each entry shows the
+time, what went wrong, and the error details. One older file is kept as
+TOTN-Desk-errors.old.log, so the log stays small. The log stays on this PC
+and does not contain your notes or chat messages. You can delete the log
+files at any time. Share the log text when you ask for help.
+
+Privacy and offline operation
+-----------------------------
+Phone access (optional)
+-----------------------
+To use TOTN on a phone on the same network:
+1. Open TOTN in your browser.
+2. Click "Share on network" and confirm. The app restarts with sharing on.
+3. Open the address shown on the phone.
+4. Tap "Add to Home Screen" to install it.
+
+You can also double-click start-lan.cmd to start with sharing on.
+
+The app and inference runtime use loopback addresses only. Internet access is
+limited to explicit Library catalog searches and GGUF downloads. PowerPoint
+text, attached images, and chat messages are not sent to a cloud inference
+service. Remote and UNC/network model paths are refused. Origin, Host, MIME,
+body-size, history, and local-management-header guards remain enabled.
+
+The existing \n/no_think generation suffix is unchanged. Fixtures do not
+establish its real-model effect; record baseline and any A/B comparison rather
+than removing or retaining it by assumption.
+
+Evidence required before acceptance
+-----------------------------------
+On the target Windows PC, record exact model filenames, aliases, sizes and
+hashes; runtime/context/thread identifiers; and the active model for every
+test. Then complete all of the following:
+
+1. Run Start TOTN.bat and test --open with no existing app, the current app,
+   an older app, and another process on port 4317. Verify clean shutdown.
+2. Load, switch, retry, and remove real installed GGUFs. Test missing files,
+   same-size corruption, wrong context/path, unexpected and retired process
+   events, busy AI/PDF operations, unknown ids, and recovery. Confirm that a
+   success message appears only when the requested model's local API is ready.
+   Measure loading/reply times, peak RAM, and Windows responsiveness.
+3. Use real Hugging Face search/download/redirects and a real local import.
+   Verify final hashes, complete writes, cancellation, partial-file cleanup,
+   destination-collision preservation, filesystem hard-link support, disk-space
+   errors, metadata-failure recovery, duplicates, and removal authorization.
+4. Import the real approximately 30-slide lecture. Record configuration
+   quality, all-section explanation coverage/accuracy, structured-output
+   retries, notes-only behavior, Stop, and offline recovery. Fixtures are not
+   evidence of inference quality or architecture compatibility.
+5. Test Ink across a real browser reload, automatic latest-page
+   restoration, multiple conversations, storage limits, model attribution after
+   switching, bounded follow-ups, Stop/Clear, and the separate session-only
+   Guide session chat. Test text chat with streaming replies, image chat
+   (button, paste, drop, remove, send, vision model picker, two-model picture
+   answers, the Settings checkbox, and the single-model switch when the checkbox
+   is off), Slides choosing and dropping a .pptx, and
+   Guide Ask in Ink. Test page rename, delete, copy, and export. Interrupt and
+   reconnect download polling as well.
+6. Review and edit explanations, save/open guides, and test valid PDF export,
+   forged/missing/stale receipts, restart/eviction behavior, and switching away
+   and back. Inspect the native Edge PDF and confirm the source PPTX is unchanged.
+7. Complete real Edge desktop/mobile UI checks and record any compatibility,
+   quality, speed, or RAM limitation. For the managed harness, run this from
+   the app folder:
+       "node/node.exe" ui.test.mjs
+   Node 20 self-relaunches with --experimental-websocket when needed. Inspect
+   .test-output/studio-ui-last-run.json and preserve failure artifacts. Its
+   AI is injected; PASS does not validate real inference, downloads, Windows
+   runtime management, visual PDF quality, answer quality, speed, RAM,
+   compatibility, or acceptance. PDF header/EOF is only a structure check.
+   Two extra live checks you can run while TOTN is open:
+       "node/node.exe" benchmark.mjs
+       "node/node.exe" verify-ocr-regression.mjs
+   The benchmark writes models/benchmarks.json and Library shows speed,
+   first-token time, and peak RAM next to each model. The OCR check writes
+   .test-output/ocr-regression-last-run.json and needs a vision model.
+   Repack or deliver only after technical PASS and explicit acceptance. Linux
+   source tests and simulations do not establish Windows compatibility,
+   inference quality, speed, or memory use.
+
+Error reporting (optional)
+--------------------------
+TOTN Desk can send anonymous error reports, but only when the user opts in via
+Ink settings. When enabled and TOTN_ERROR_REPORT_URL is set to a receiving
+address, TOTN sends a minimal report (error title and error name only). No
+slide content, file names, or personal data is sent. Reporting is off by default
+and sends nothing unless TOTN_ERROR_REPORT_URL is set.

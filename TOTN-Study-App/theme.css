@@ -1,0 +1,271 @@
+/* TOTN Desk themes: Orbitron type, light, dark, and optional custom colours. */
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/orbitron-latin-400-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+}
+
+/* Fonts: body and heading text follow the user's theme font choices. */
+html[data-theme] {
+  --font-body: "Inter", system-ui, "Segoe UI", sans-serif;
+  --font-heading: "Inter", system-ui, "Segoe UI", sans-serif;
+}
+html[data-theme] * {
+  font-family: var(--font-body) !important;
+}
+html[data-theme] h1, html[data-theme] h2, html[data-theme] h3, html[data-theme] h4,
+html[data-theme] .studio-brand strong, html[data-theme] .studio-message-body h3,
+html[data-theme] .studio-message-body h4, html[data-theme] .guide-explanation .guide-lead,
+html[data-theme] .study-mini-page strong, html[data-theme] .hub-card h2, html[data-theme] .hub-card h3,
+html[data-theme] .about-dialog h2, html[data-theme] .study-dialog-heading h2 {
+  font-family: var(--font-heading) !important;
+}
+html[data-theme] body { font-size: 12px; letter-spacing: .015em; }
+html[data-theme] .studio-brand-mark { font-size: 19px !important; line-height: 1 !important; font-style: normal !important; }
+html[data-theme] .studio-brand strong { font-size: 18px !important; letter-spacing: 1.2px !important; }
+html[data-theme] .studio-brand small { font-size: 7px !important; letter-spacing: 1.4px !important; }
+html[data-theme] .studio-chat-heading h1 { font-size: clamp(22px, 2.6vw, 32px) !important; letter-spacing: 0 !important; line-height: 1.25 !important; }
+html[data-theme] .studio-models-heading h1 { font-size: 28px !important; letter-spacing: 0 !important; }
+html[data-theme] #study-view .page-heading h1 { font-size: clamp(22px, 2.5vw, 30px) !important; letter-spacing: 0 !important; }
+html[data-theme] #study-view .study-empty h2 { font-size: 20px !important; letter-spacing: 0 !important; }
+html[data-theme] #study-view .guide-document > h2 { font-size: 23px !important; letter-spacing: 0 !important; }
+html[data-theme] #study-view .guide-section h3 { font-size: 16px !important; letter-spacing: 0 !important; }
+html[data-theme] .guide-document { --reading-size: 12px; line-height: 1.75; }
+html[data-theme] .guide-document.large-reading { --reading-size: 15px; }
+html[data-theme] .studio-chat-heading > p:last-child { font-size: 12px !important; line-height: 1.7 !important; }
+html[data-theme] .studio-message p { font-size: 12px !important; line-height: 1.75 !important; }
+html[data-theme] .studio-message.user p { font-size: 11px !important; }
+html[data-theme] .studio-prompt strong { font-size: 12px !important; }
+html[data-theme] .studio-prompt span { font-size: 10px !important; }
+html[data-theme] .about-dialog h2, html[data-theme] .study-dialog-heading h2 { font-size: 19px !important; letter-spacing: 0 !important; }
+html[data-theme] .section-label h2 { font-size: 13px !important; }
+html[data-theme] .hub-card h2 { font-size: 15px !important; }
+html[data-theme] .hub-card h3, html[data-theme] .study-ai-editor h3 { font-size: 13px !important; }
+
+/* Map the older studio variables to the active theme variables in one place. */
+html[data-theme] {
+  --studio-paper: var(--surface);
+  --studio-bg: var(--bg);
+  --studio-sidebar: var(--surface-3);
+  --studio-ink: var(--text);
+  --studio-muted: var(--muted);
+  --studio-line: var(--line);
+  --studio-green: var(--accent);
+  --studio-green-deep: var(--accent-hover);
+  --studio-rust: var(--secondary);
+  --studio-rust-soft: var(--rust-soft);
+}
+
+/* Shared surfaces use the active theme variables. */
+html[data-theme] body, html[data-theme] .studio-body, html[data-theme] .studio-content, html[data-theme] #study-view {
+  background-color: var(--bg);
+  color: var(--text);
+}
+html[data-theme] .studio-body {
+  background-image: repeating-linear-gradient(0deg, transparent 0, transparent 31px, color-mix(in srgb, var(--line) 20%, transparent) 32px);
+}
+html[data-theme] ::selection { background: var(--accent-tint); color: var(--text); }
+html[data-theme] .icon { color: inherit; }
+html[data-theme] a { color: var(--accent-text); }
+
+/* Sidebar and top bar */
+html[data-theme] .studio-sidebar { background: var(--studio-sidebar); color: var(--text); border-right-color: var(--line); }
+html[data-theme] .studio-brand { border-bottom-color: var(--line); }
+html[data-theme] .studio-brand strong { color: var(--text); }
+html[data-theme] .studio-brand small { color: var(--secondary); }
+html[data-theme] .studio-brand-mark { background: var(--accent); color: var(--accent-ink); box-shadow: 4px 4px 0 var(--secondary); }
+html[data-theme] img.studio-brand-mark { background: transparent; box-shadow: none; }
+html[data-theme] .studio-new-chat { background: var(--surface); border-color: var(--line); color: var(--accent-text); box-shadow: 3px 3px 0 var(--surface-3); }
+html[data-theme] .studio-new-chat:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent-text); }
+html[data-theme] .studio-nav-button { color: var(--muted); }
+html[data-theme] .studio-nav-button:hover { background: var(--surface-2); color: var(--text); }
+html[data-theme] .studio-nav-button.active { background: var(--surface); color: var(--accent-text); border-color: var(--line); box-shadow: 3px 3px 0 var(--surface-3); }
+html[data-theme] .studio-nav-button.active::before { background: var(--secondary); }
+html[data-theme] .studio-recents { border-top-color: var(--line); }
+html[data-theme] .studio-sidebar-label { color: var(--muted); }
+html[data-theme] .studio-conversation-list { scrollbar-color: var(--line) transparent; }
+html[data-theme] .studio-conversation-button { color: var(--muted); border-bottom-color: var(--line); }
+html[data-theme] .studio-conversation-button:hover { background: var(--surface-2); color: var(--text); }
+html[data-theme] .studio-conversation-button.active { background: var(--surface); color: var(--accent-text); border-color: var(--line); border-left-color: var(--secondary); }
+html[data-theme] .studio-sidebar-empty, html[data-theme] .studio-sidebar-foot, html[data-theme] .studio-sidebar-foot small { color: var(--muted); }
+html[data-theme] .studio-sidebar-foot { border-top-color: var(--line); }
+html[data-theme] .studio-sidebar-foot .icon { color: var(--accent); }
+html[data-theme] .studio-topbar { background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom-color: var(--line); }
+html[data-theme] .studio-topbar-note { color: var(--muted); }
+html[data-theme] .studio-status-dot { background: var(--muted); box-shadow: none; }
+html[data-theme] .studio-status-dot.ready, html[data-theme] .studio-status-dot.online { background: var(--accent); box-shadow: none; }
+html[data-theme] .studio-status-dot.error { background: var(--bad); box-shadow: none; }
+html[data-theme] .studio-model-chip {
+  background: var(--surface); border: 1px solid var(--line); color: var(--text);
+}
+html[data-theme] .studio-model-chip:hover { border-color: var(--accent); color: var(--accent-text); background: var(--surface-2); }
+html[data-theme] .studio-model-chip .icon { color: var(--secondary); }
+html[data-theme] .studio-menu { background: var(--surface); color: var(--text); border-color: var(--line); }
+
+/* Ink, Library, and controls */
+html[data-theme] .studio-chat-heading { border-bottom-color: var(--line); }
+html[data-theme] .studio-chat-heading h1, html[data-theme] .studio-models-heading h1,
+html[data-theme] .hub-card h2, html[data-theme] .hub-card h3,
+html[data-theme] .hub-model-identity strong, html[data-theme] .hub-repository-card strong, html[data-theme] .hub-file-card strong {
+  color: var(--text);
+}
+html[data-theme] .studio-eyebrow, html[data-theme] .studio-message-label,
+html[data-theme] .studio-message.user .studio-message-label, html[data-theme] .hub-section-heading > .icon { color: var(--secondary); }
+html[data-theme] .studio-chat-heading > p:last-child, html[data-theme] .studio-models-heading p:last-child,
+html[data-theme] .hub-help, html[data-theme] .hub-muted, html[data-theme] #hub-runtime-detail,
+html[data-theme] .hub-runtime-meta, html[data-theme] .hub-runtime-meta small,
+html[data-theme] .hub-model-identity p, html[data-theme] .hub-repository-card p, html[data-theme] .hub-file-card p, html[data-theme] .hub-download-card p,
+html[data-theme] .studio-chat-status, html[data-theme] .studio-privacy, html[data-theme] .studio-composer-actions > span,
+html[data-theme] .studio-message small, html[data-theme] .hub-details, html[data-theme] .hub-details summary { color: var(--muted); }
+html[data-theme] .studio-chat-empty { background: var(--surface); border-color: var(--line); border-top-color: var(--accent); box-shadow: 6px 6px 0 var(--surface-3); }
+html[data-theme] .studio-prompt { border-bottom-color: var(--line); color: var(--text); }
+html[data-theme] .studio-prompt:hover { background: var(--surface-2); border-bottom-color: var(--secondary); }
+html[data-theme] .studio-prompt strong { color: var(--accent-text); }
+html[data-theme] .studio-prompt span { color: var(--muted); }
+html[data-theme] .studio-message { border-left-color: var(--line); color: var(--text); }
+html[data-theme] .studio-message.user { background: var(--accent-tint); border-left-color: var(--accent); color: var(--text); }
+html[data-theme] .studio-message p { color: var(--text); }
+html[data-theme] .studio-chat-log { scrollbar-color: var(--line) transparent; }
+html[data-theme] .studio-error { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); }
+html[data-theme] .studio-composer { background: var(--surface); border-color: var(--line); box-shadow: 5px 5px 0 var(--surface-3); }
+html[data-theme] .studio-composer:focus-within { border-color: var(--accent); box-shadow: 5px 5px 0 var(--accent-tint); }
+html[data-theme] .studio-composer textarea { color: var(--text); }
+html[data-theme] .studio-composer textarea::placeholder { color: var(--muted); }
+html[data-theme] .studio-composer-actions { border-top-color: var(--line); }
+html[data-theme] .studio-button.primary, html[data-theme] #study-view .button.primary,
+html[data-theme] .studio-body .studio-button.primary:hover:not(:disabled) {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 3px 3px 0 var(--surface-3);
+}
+html[data-theme] .studio-button.primary:hover, html[data-theme] #study-view .button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); }
+html[data-theme] .studio-button.secondary, html[data-theme] #study-view .button.secondary { background: transparent; border-color: var(--line); color: var(--text); }
+html[data-theme] .studio-button.secondary:hover, html[data-theme] #study-view .button.secondary:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent); color: var(--accent-text); }
+html[data-theme] .studio-text-button, html[data-theme] #study-view .text-button { color: var(--secondary); }
+html[data-theme] .studio-text-button:hover, html[data-theme] #study-view .text-button:hover:not(:disabled) { color: var(--text); }
+html[data-theme] .studio-models-heading, html[data-theme] #study-view .brand, html[data-theme] .app-footer { border-color: var(--line); color: var(--muted); }
+html[data-theme] .hub-card { background: var(--surface); border-color: var(--line); box-shadow: 4px 4px 0 var(--surface-3); }
+html[data-theme] .hub-runtime-card { border-color: var(--line); border-left: 4px solid var(--accent); background: var(--accent-tint); box-shadow: none; }
+html[data-theme] .hub-local-badge { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-text); }
+html[data-theme] .hub-model-card, html[data-theme] .hub-repository-card, html[data-theme] .hub-file-card, html[data-theme] .hub-download-card { background: var(--surface-2); border-color: var(--line); }
+html[data-theme] .hub-model-card.active { border-color: var(--accent-line); border-left: 3px solid var(--accent); background: var(--accent-tint); }
+html[data-theme] .hub-tag { background: var(--surface-3); color: var(--text-soft); }
+html[data-theme] .hub-tag.ok { background: var(--ok-bg); color: var(--ok); }
+html[data-theme] .hub-tag.warn { background: var(--warn-bg); color: var(--warn); }
+html[data-theme] .hub-tag.bad { background: var(--bad-bg); color: var(--bad); }
+html[data-theme] .hub-search-form input { background: var(--well); color: var(--text); border-color: var(--line); }
+html[data-theme] .hub-source-picker { color: var(--text); }
+html[data-theme] .hub-source-picker select { background: var(--well); color: var(--text); border-color: var(--line); }
+html[data-theme] .hub-file-picker { background: var(--inset); border-color: var(--accent-line); }
+html[data-theme] .hub-file-picker:hover { border-color: var(--secondary); background: var(--surface-2); }
+html[data-theme] .hub-file-picker span { color: var(--accent-text); }
+html[data-theme] .hub-file-picker small, html[data-theme] #hub-import-file { color: var(--muted); }
+html[data-theme] #hub-import-file::file-selector-button { background: var(--surface); color: var(--text); border-color: var(--line); }
+html[data-theme] .hub-files-panel, html[data-theme] .hub-details { border-top-color: var(--line); }
+html[data-theme] .hub-details code { color: var(--accent-text); }
+html[data-theme] .hub-download-card progress { accent-color: var(--secondary); }
+
+/* Guide view */
+html[data-theme] #study-view .app-header { background: var(--surface); border-bottom-color: var(--line); }
+html[data-theme] #study-view .brand-name, html[data-theme] #study-view h1, html[data-theme] #study-view h2, html[data-theme] #study-view h3 { color: var(--text); }
+html[data-theme] #study-view .brand-caption, html[data-theme] #study-view .eyebrow, html[data-theme] #study-view .section-label span,
+html[data-theme] #study-view .study-empty-kicker, html[data-theme] #study-view .guide-cover-kicker,
+html[data-theme] #study-view .guide-source-slide, html[data-theme] #study-view .guide-section h4 { color: var(--secondary); }
+html[data-theme] #study-view .button .icon, html[data-theme] #study-view .icon-button { stroke: currentColor; }
+html[data-theme] #study-view .icon-button { background: var(--surface-2); border-color: var(--line); color: var(--muted); }
+html[data-theme] #study-view .card, html[data-theme] #study-view .panel, html[data-theme] #study-view .preview-panel, html[data-theme] #study-view .slide-editor {
+  background: var(--surface); border-color: var(--line); box-shadow: 4px 4px 0 var(--surface-3);
+}
+html[data-theme] #study-view .section-top { background: var(--surface-2); border-bottom-color: var(--line); }
+html[data-theme] #study-view .study-preview-background { background: var(--surface-3); }
+html[data-theme] #study-view .study-paper { background: var(--surface); border-color: var(--line); box-shadow: 5px 5px 0 var(--surface-3); }
+html[data-theme] #study-view .study-empty h2, html[data-theme] #study-view .guide-document > h2, html[data-theme] #study-view .guide-section h3 { color: var(--text); }
+html[data-theme] #study-view .guide-document { color: var(--text-soft); }
+html[data-theme] #study-view .guide-note, html[data-theme] #study-view .guide-context p, html[data-theme] #study-view .guide-questions ol,
+html[data-theme] #study-view .study-ai-steps { color: var(--text-soft); background-color: transparent; }
+html[data-theme] #study-view .guide-note { background: var(--accent-tint); }
+html[data-theme] #study-view .guide-questions { background: var(--surface-2); }
+html[data-theme] #study-view .guide-explanation { background: var(--ok-bg); border-color: var(--ok-line); }
+html[data-theme] #study-view .guide-explanation h4, html[data-theme] #study-view .guide-explanation p,
+html[data-theme] #study-view .guide-explanation .guide-ai-attribution { color: var(--accent-text); }
+html[data-theme] #study-view .guide-explanation .guide-lead, html[data-theme] #study-view .guide-explanation .guide-terms strong,
+html[data-theme] #study-view .guide-explanation .guide-terms span { color: var(--text); }
+html[data-theme] #study-view .guide-explanation .guide-label { color: var(--secondary); }
+html[data-theme] #study-view .guide-explanation .guide-callout { background: var(--surface-2); border-color: var(--line); border-left-color: var(--secondary); }
+html[data-theme] #study-view .guide-explanation .guide-callout p { color: var(--text); }
+html[data-theme] #study-view .guide-explanation .guide-callout.remember { border-left-color: var(--accent); }
+html[data-theme] #study-view .guide-explanation .guide-callout.remember .guide-label { color: var(--accent-text); }
+html[data-theme] #study-view .study-mini-deck { background: var(--accent); border-color: var(--accent-hover); box-shadow: -4px 5px 0 var(--surface-3); }
+html[data-theme] #study-view .study-mini-deck span { background: var(--accent-ink); opacity: .7; }
+html[data-theme] #study-view .study-mini-page { background: var(--surface); box-shadow: 4px 5px 0 var(--surface-3); }
+html[data-theme] #study-view .study-mini-page strong { color: var(--secondary); }
+html[data-theme] #study-view .study-mini-page span, html[data-theme] #study-view .study-mini-page b, html[data-theme] #study-view .study-mini-page i { background: var(--line); }
+html[data-theme] #study-view .study-ai-editor { background: var(--surface-2); border-color: var(--line); }
+html[data-theme] #study-view .study-ai-editor h3, html[data-theme] #study-view .study-ai-draft h4 { color: var(--accent-text); }
+html[data-theme] #study-view .source-file { background: var(--accent-tint); border-color: var(--accent-line); }
+html[data-theme] #study-view .source-file strong, html[data-theme] #study-view .source-file span:not(.source-file-icon) { color: var(--accent-text); }
+html[data-theme] #study-view .about-callout { background: var(--accent-tint); border-left: 3px solid var(--accent); }
+html[data-theme] #study-view .study-chat-log { background: var(--inset); border-color: var(--line); }
+html[data-theme] #study-view .study-chat-message { background: var(--surface-2); border-color: var(--line); }
+html[data-theme] #study-view .study-chat-message.user { background: var(--accent-tint); border-color: var(--accent-line); }
+html[data-theme] #study-view .step-number { background: var(--studio-rust-soft); color: var(--secondary); }
+html[data-theme] #study-view .guide-edit-button { background: transparent; border-color: var(--line); color: var(--accent-text); }
+html[data-theme] #study-view .guide-edit-button:hover { background: var(--surface-2); color: var(--secondary); }
+html[data-theme] #study-view .guide-warning { background: var(--warn-bg); border-left-color: var(--warn-line); color: var(--warn); }
+html[data-theme] #study-view .inline-error, html[data-theme] #study-view .study-ai-notice { border-color: var(--warn-line); }
+html[data-theme] #study-view .study-ai-notice { background: var(--warn-bg); color: var(--warn); }
+html[data-theme] #study-view .inline-error { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); }
+html[data-theme] #study-view .study-ai-draft { border-top-color: var(--line); }
+html[data-theme] #study-view .offline-pill { background: var(--ok-bg); color: var(--ok); }
+html[data-theme] #study-view .offline-pill > span { background: var(--ok); }
+html[data-theme] input, html[data-theme] textarea, html[data-theme] select {
+  background: var(--well); color: var(--text); border-color: var(--line);
+}
+html[data-theme] input::placeholder, html[data-theme] textarea::placeholder { color: var(--muted); }
+html[data-theme] input:focus, html[data-theme] textarea:focus, html[data-theme] select:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px color-mix(in srgb, var(--secondary) 18%, transparent); }
+html[data-theme] dialog, html[data-theme] #study-view dialog { background: var(--surface); color: var(--text); border-color: var(--line); }
+html[data-theme] dialog::backdrop, html[data-theme] #study-view dialog::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+html[data-theme] .toast, html[data-theme] .studio-toast { background: var(--accent-hover); color: var(--accent-ink); border-color: var(--accent-line); box-shadow: 5px 5px 0 var(--shadow); }
+
+/* Theme control */
+.studio-theme-button {
+  min-height: 34px; margin-left: auto; padding: 0 12px; border: 1px solid var(--line);
+  border-radius: 3px; background: var(--surface); color: var(--text); font-size: 10px; font-weight: 700;
+}
+.studio-theme-button:hover { border-color: var(--accent); color: var(--accent-text); background: var(--surface-2); }
+.studio-topbar { gap: 10px; }
+.studio-model-chip { margin-left: 0; }
+.theme-dialog { width: 410px; max-width: calc(100vw - 30px); padding: 25px; }
+.theme-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.theme-dialog-heading h2 { margin: 9px 0 0; font-size: 19px !important; letter-spacing: 0; font-weight: 600; }
+.theme-hint { color: var(--muted); font-size: 10px; line-height: 1.65; margin: 11px 0 0; }
+.theme-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 17px; }
+.theme-mode { position: relative; cursor: pointer; }
+.theme-mode input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.theme-mode span {
+  display: block; padding: 10px 8px; text-align: center; font-size: 10px; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); color: var(--text-soft);
+}
+.theme-mode input:checked + span { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
+.theme-mode input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.theme-colour-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 10px; color: var(--text-soft); }
+.theme-font-rows { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
+.theme-font-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 10px; color: var(--text-soft); }
+html[data-theme] .theme-font-row select { min-width: 190px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); color: var(--text); font-size: 10px; }
+.theme-custom-rows { margin-top: 3px; padding-top: 4px; border-top: 1px solid var(--line-soft); }
+.theme-dialog input[type="color"] {
+  width: 48px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface-2); cursor: pointer;
+}
+@media (max-width: 640px) {
+  .studio-theme-button { margin-left: 0; padding: 0 9px; font-size: 9px; }
+  .studio-model-chip { margin-left: 0; }
+}

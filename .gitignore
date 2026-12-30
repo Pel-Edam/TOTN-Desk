@@ -1,0 +1,38 @@
+# Local runtimes and tools
+node_modules/
+TOTN-Study-App/node/
+TOTN-Study-App/llama.cpp/
+TOTN-Study-App/llama.cpp-vulkan/
+TOTN-Study-App/image-tool/
+
+# Models (large downloads)
+TOTN-Study-App/models/*.gguf
+TOTN-Study-App/models/hub/
+TOTN-Study-App/models/imported/
+TOTN-Study-App/models/catalog-cache.json
+
+# Build output and installers
+TOTN-Study-App/release/
+TOTN-Study-App/release-apponly/
+*.exe
+*.bin
+*.msi
+
+# Local state and temp files
+TOTN-Study-App/.chrome-app-profile/
+TOTN-Study-App/.edge-app-profile/
+TOTN-Study-App/.test-output/
+.test-output/
+.netlify/
+**/.netlify/
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+
+# Tool config and old backup
+.freebuff/
+TOTN-main-app-source-backup-before-jan-study-redesign/
+
+# Local upload script with credentials
+upload_to_ia.py

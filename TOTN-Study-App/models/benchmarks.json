@@ -1,0 +1,36 @@
+{
+  "format": "totn-model-benchmarks",
+  "version": 1,
+  "engine": "llama.cpp b13728 Windows CPU x64",
+  "contextSize": 16384,
+  "threads": 8,
+  "cpu": "Intel(R) Core(TM) Ultra 7 255U",
+  "totalMemoryGb": 15.4,
+  "prompt": "Explain in three short sentences why the sky is blue.",
+  "maxTokens": 64,
+  "measuredAt": "2026-12-27T12:18:31.869Z",
+  "results": {
+    "bundled-qwen3-4b-instruct-2507": {
+      "sha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+      "size": 2497280736,
+      "loadMs": 18346,
+      "timeToFirstTokenMs": 632,
+      "tokensPerSecond": 7.24,
+      "peakRamMb": 6458,
+      "completionTokens": 64,
+      "totalMs": 9308,
+      "measuredAt": "2026-12-27T12:17:28.490Z"
+    },
+    "c3b95842-0f30-4ed3-b013-374c3bf7c9e5": {
+      "sha256": "d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12",
+      "size": 1929901056,
+      "loadMs": 18820,
+      "timeToFirstTokenMs": 575,
+      "tokensPerSecond": 9.8,
+      "peakRamMb": 4616,
+      "completionTokens": 59,
+      "totalMs": 6491,
+      "measuredAt": "2026-12-27T12:18:13.052Z"
+    }
+  }
+}

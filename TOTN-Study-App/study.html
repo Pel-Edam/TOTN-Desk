@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2efe6">
+  <title>TOTN Desk — local study &amp; writing</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./study.css">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./studio.mjs"></script>
+  <script type="module" src="./study.mjs"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      // register() can keep an old worker; update() loads the new sw.js and
+      // triggers the takeover (cache clear, claim, one reload).
+      navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+    }
+    fetch('./api/update').then(r => r.ok ? r.json() : null).then(d => {
+      if (!d?.available || !d.version) return;
+      const banner = document.getElementById('update-banner');
+      const text = document.getElementById('update-text');
+      text.textContent = `Update available: ${d.version}${d.notes ? ' — ' + d.notes : ''}`;
+      if (d.url) {
+        try {
+          const url = new URL(d.url);
+          if (url.protocol === 'https:' || url.protocol === 'http:') {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Download update';
+            link.style.cssText = 'color:#f2efe6;text-decoration:underline;margin-left:8px;';
+            text.append(' ', link);
+          }
+        } catch {}
+      }
+      banner.hidden = false;
+      document.getElementById('update-dismiss').onclick = () => { banner.hidden = true; };
+    }).catch(() => {});
+    function showReconnectBanner(text) {
+      let banner = document.getElementById('lan-reconnect-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'lan-reconnect-banner';
+        banner.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1f1a14;color:#f3efe6;padding:12px 18px;border-radius:8px;font-size:14px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.2)';
+        document.body.appendChild(banner);
+      }
+      banner.textContent = text;
+      return banner;
+    }
+    function pollHealthAndReload() {
+      const banner = showReconnectBanner('Restarting server…');
+      const start = Date.now();
+      const timer = setInterval(() => {
+        if (Date.now() - start > 30000) { clearInterval(timer); banner.textContent = 'Server did not come back. Refresh the page.'; return; }
+        fetch('./api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+          if (j && j.app === 'totn-slides') { clearInterval(timer); location.reload(); }
+        }).catch(() => {});
+      }, 1000);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const shareBtn = document.getElementById('lan-share-btn');
+      if (!shareBtn) return;
+      shareBtn.onclick = () => {
+      fetch('./api/lan-info').then(r => r.json()).then(d => {
+        if (d.lanMode && d.url) {
+          if (confirm('Network sharing is on.\n\nPhone address:\n' + d.url + '\n\nTurn sharing off?')) {
+            fetch('./api/lan-mode', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-TOTN-Local': '1' }, body: JSON.stringify({ enabled: false }) })
+              .then(r => r.json()).then(x => { if (x.restarted) pollHealthAndReload(); else alert('Already off.'); })
+              .catch(() => alert('Could not change sharing.'));
+          }
+          return;
+        }
+        if (confirm('Turn on network sharing so your phone can use this PC?\nThe app will restart.')) {
+          fetch('./api/lan-mode', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-TOTN-Local': '1' }, body: JSON.stringify({ enabled: true }) })
+            .then(r => r.json()).then(x => { if (x.restarted) pollHealthAndReload(); else alert(x.error || 'Already on.'); })
+            .catch(() => alert('Could not change sharing.'));
+        }
+      }).catch(() => alert('Could not read network status.'));
+    };
+    });
+    (() => {
+      // Runs in <head>, before the banner markup exists, so look the elements up on demand.
+      let deferredPrompt = null;
+      const dismissed = () => { try { return localStorage.getItem('totn-install-dismissed-v1') === '1'; } catch { return false; } };
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        const banner = document.getElementById('install-banner');
+        if (banner && !dismissed()) banner.hidden = false;
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        const banner = document.getElementById('install-banner');
+        if (!banner) return;
+        document.getElementById('install-app').hidden = true;
+        const dismissButton = document.getElementById('install-dismiss');
+        dismissButton.textContent = 'Close';
+        document.getElementById('install-text').textContent = 'TOTN Desk is installed. Open TOTN Desk again from the Start menu, then pin that window to the taskbar to keep the TOTN icon.';
+        banner.hidden = false;
+      });
+      const initInstallBanner = () => {
+        const banner = document.getElementById('install-banner');
+        if (!banner) return;
+        document.getElementById('install-app').addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          const promptEvent = deferredPrompt;
+          deferredPrompt = null;
+          promptEvent.prompt();
+          try { await promptEvent.userChoice; } catch {}
+          banner.hidden = true;
+        });
+        document.getElementById('install-dismiss').addEventListener('click', () => {
+          banner.hidden = true;
+          try { localStorage.setItem('totn-install-dismissed-v1', '1'); } catch {}
+        });
+        if (deferredPrompt && !dismissed()) banner.hidden = false;
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initInstallBanner);
+      else initInstallBanner();
+    })();
+  </script>
+</head>
+<body class="studio-body">
+  <div id="install-banner" hidden style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#315f4c;color:#f2efe6;padding:10px 14px;border-radius:8px;font:14px sans-serif;display:flex;gap:10px;align-items:center;max-width:640px;box-shadow:0 4px 12px rgba(0,0,0,.2);"><span id="install-text">Install TOTN Desk as an app to pin it to the taskbar with the TOTN icon.</span><button id="install-app" type="button" style="background:#f2efe6;color:#1f2a24;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;">Install app</button><button id="install-dismiss" type="button" style="background:transparent;border:1px solid #f2efe6;color:#f2efe6;padding:2px 8px;cursor:pointer;">Not now</button></div>
+  <div id="update-banner" hidden style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#315f4c;color:#f2efe6;padding:8px 12px;font:14px sans-serif;display:flex;gap:8px;align-items:center;justify-content:space-between;"><span id="update-text"></span><button id="update-dismiss" style="background:transparent;border:1px solid #f2efe6;color:#f2efe6;padding:2px 8px;cursor:pointer;">Dismiss</button></div>
+  <button id="lan-share-btn" style="position:fixed;bottom:12px;right:12px;z-index:9998;background:#315f4c;color:#f2efe6;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font:13px sans-serif;">Share on network</button>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v12H3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H5v18h14V9zm0 0v6h6M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1m0-15c3-2 6-2 9-1v15c-3-1-6-1-9 1zm0 0v15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-model" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-2 4 4"/></symbol>
+  </defs></svg>
+  <div class="studio-shell">
+    <aside class="studio-sidebar" id="studio-sidebar" aria-label="TOTN navigation">
+      <div class="studio-brand"><img class="studio-brand-mark" src="./TOTN-logo.svg" alt="TOTN" width="37" height="37"><span><strong>TOTN</strong><small>DESK · WORKS OFFLINE</small></span></div>
+      <button class="studio-new-chat" id="studio-new-chat" type="button"><svg class="icon"><use href="#i-plus"/></svg>New page</button>
+      <nav class="studio-nav" aria-label="Main views">
+        <button id="nav-chat" class="studio-nav-button active" type="button" aria-label="Ink — chat with text, pictures, and slides" aria-current="page"><svg class="icon"><use href="#i-chat"/></svg><span>Ink</span></button>
+        <button id="nav-models" class="studio-nav-button" type="button" aria-label="Library — AI models on this PC"><svg class="icon"><use href="#i-model"/></svg><span>Library</span></button>
+      </nav>
+      <div class="studio-recents"><div class="studio-sidebar-label"><span>RECENT PAGES</span><span id="studio-conversation-count">0</span></div><label class="studio-sr-only" for="studio-page-search">Search Ink pages</label><input id="studio-page-search" class="studio-page-search" type="search" maxlength="100" placeholder="Search pages"><div id="studio-conversation-list" class="studio-conversation-list"></div><p id="studio-conversations-empty" class="studio-sidebar-empty">Your Ink pages stay in this browser.</p><div class="studio-pages-io"><button id="studio-pages-export" class="studio-text-button" type="button">Export all</button><button id="studio-pages-import" class="studio-text-button" type="button">Import pages</button><input id="studio-pages-file" type="file" accept=".json,application/json" hidden></div></div>
+      <div class="studio-sidebar-foot"><svg class="icon"><use href="#i-lock"/></svg><span>On this computer<br><small>Runs on this PC only</small></span></div>
+    </aside>
+    <div class="studio-content">
+      <header class="studio-topbar"><button class="studio-menu" id="studio-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button><div class="studio-topbar-note"><span class="studio-status-dot" id="studio-status-dot"></span><span id="studio-connection-text">Checking AI model…</span></div><button class="studio-theme-button" id="theme-button" type="button" title="Theme, colours, and fonts" aria-haspopup="dialog">Theme</button><button class="studio-theme-button" id="image-tool-open-bar" type="button" title="Open the external image generation tool">Image tool</button><button class="studio-text-button" id="studio-search" type="button" title="Search saved pages">Search</button><button class="studio-model-chip" id="studio-model-chip" type="button" title="Open Library"><svg class="icon"><use href="#i-model"/></svg><span id="studio-model-name">No AI model selected</span><span aria-hidden="true">⌄</span></button></header><div id="studio-update-notice" class="studio-update-notice" hidden></div>
+      <main id="chat-view" class="studio-view studio-chat-view">
+        <div id="studio-chat-column" class="studio-chat-column">
+          <header class="studio-chat-heading"><p class="studio-eyebrow">INK · CHAT, PICTURES, AND SLIDES</p><h1 id="studio-chat-title">What do you want to work on?</h1><p id="studio-chat-subtitle">Ask a question, add a picture, or open slides. TOTN uses the AI model on this PC.</p></header>
+          <div id="studio-chat-empty" class="studio-chat-empty"><div class="studio-prompt-grid"><button id="studio-prompt-explain" class="studio-prompt" type="button"><strong>Untangle an idea</strong><span>Start with the confusing part; get a clearer explanation.</span></button><button id="studio-prompt-plan" class="studio-prompt" type="button"><strong>Plan the next step</strong><span>Turn a goal into a realistic, ordered routine.</span></button><button id="studio-prompt-quiz" class="studio-prompt" type="button"><strong>Test my recall</strong><span>Answer one prompt at a time and review each response.</span></button></div></div>
+          <div id="studio-chat-log" class="studio-chat-log" role="log" aria-label="Current Ink page" aria-live="polite" aria-relevant="additions" tabindex="0" hidden></div>
+          <p id="studio-chat-status" class="studio-chat-status" role="status"></p><p id="studio-chat-error" class="studio-error" role="alert" hidden></p>
+          <form id="studio-chat-form" class="studio-composer"><label class="studio-sr-only" for="studio-chat-input">Write to Ink</label><div id="studio-attachment" class="studio-attachment" hidden><img id="studio-attachment-preview" alt="Selected image preview" hidden><span id="studio-attachment-name"></span><label id="studio-vision-wrap" class="studio-vision-picker" for="studio-vision-model" hidden>Image model<select id="studio-vision-model"></select></label><button id="studio-attachment-remove" class="studio-text-button" type="button">Remove</button></div><textarea id="studio-chat-input" rows="2" maxlength="500" placeholder="Write a question, add a picture, or drop a .pptx file..." aria-describedby="studio-chat-privacy"></textarea><input id="studio-image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="studio-file-file" type="file" accept=".pdf,.docx,.txt,.md,.csv,.json,.js,.ts,.py,.html,.xml,.css" hidden><input id="studio-slides-file" type="file" accept=".pptx,.md,.txt,.pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/markdown,text/plain,application/pdf" hidden><input id="studio-restore-file" type="file" accept="application/json" hidden><div class="studio-composer-actions"><div class="studio-attach-actions"><button id="studio-attach-image" class="studio-button secondary small" type="button"><svg class="icon"><use href="#i-image"/></svg>Image</button><button id="studio-attach-file" class="studio-button secondary small" type="button"><svg class="icon"><use href="#i-file"/></svg>File</button><button id="studio-attach-slides" class="studio-button secondary small" type="button"><svg class="icon"><use href="#i-slides"/></svg>Slides</button><button id="studio-voice-input" class="studio-button secondary small" type="button"><svg class="icon"><use href="#i-mic"/></svg>Voice</button><button id="studio-clip" class="studio-button secondary small" type="button">Clip</button><button id="studio-reuse-image" class="studio-button secondary small" type="button" aria-pressed="false" hidden>Ask about last image</button><span>Drop or paste images · Slides picks a .pptx · Enter sends · Shift+Enter adds a line</span></div><div><button id="studio-chat-read" class="studio-text-button" type="button" disabled>Read aloud</button><button id="studio-flashcards" class="studio-text-button" type="button" disabled>Flashcards</button><button id="studio-chat-copy" class="studio-text-button" type="button" disabled>Copy page</button><button id="studio-chat-export" class="studio-text-button" type="button" disabled>Export page</button>
+<button id="studio-compare" class="studio-text-button" type="button" disabled>Compare models</button><button id="studio-chat-clear" class="studio-text-button" type="button" disabled>Clear page</button><button id="studio-chat-stop" class="studio-button secondary" type="button" hidden>Stop</button><button id="studio-settings-button" class="studio-text-button" type="button">Settings</button><button id="studio-chat-send" class="studio-button primary" type="submit" disabled>Send to Ink<svg class="icon"><use href="#i-arrow"/></svg></button></div></div></form><dialog id="studio-settings-dialog" class="studio-settings-dialog"><div class="studio-settings-panel"><h2>Ink settings</h2><label class="studio-settings-field" for="studio-reply-length">Reply length<select id="studio-reply-length"><option value="short">Short</option><option value="medium" selected>Medium</option><option value="long">Long</option></select></label><label class="studio-settings-field" for="studio-temperature">Temperature<select id="studio-temperature"><option value="0.2">Focused (0.2)</option><option value="0.3" selected>Balanced (0.3)</option><option value="0.7">Creative (0.7)</option><option value="1">Maximum (1.0)</option></select></label><label class="studio-settings-field" for="studio-study-preset">Study preset<select id="studio-study-preset"><option value="default" selected>Default</option><option value="concise">Concise</option><option value="detailed">Detailed</option><option value="exam">Exam revision</option><option value="tutor">Tutor</option></select></label><label class="studio-settings-field"><input id="studio-use-notes" type="checkbox"> Use saved notes as context</label><label class="studio-settings-field"><input id="studio-use-tools" type="checkbox"> Enable simple tools</label><label class="studio-settings-field"><input id="studio-use-two-models" type="checkbox" checked> Use two models for pictures (vision model reads, active model answers)</label><label class="studio-settings-field"><input id="studio-error-reporting" type="checkbox"> Send anonymous error reports (opt in)</label><button id="studio-set-pin" class="studio-text-button" type="button">Set or clear PIN</button><button id="studio-backup" class="studio-text-button" type="button">Backup data</button>
+<button id="studio-usage" class="studio-text-button" type="button">Usage stats</button><button id="studio-restore" class="studio-text-button" type="button">Restore data</button><button id="studio-settings-close" class="studio-button secondary small" type="button">Close</button></div></dialog><div id="studio-lock" class="studio-lock" hidden><div class="studio-lock-panel"><h2>Enter PIN</h2><input id="studio-lock-pin" type="password" maxlength="8"><button id="studio-lock-unlock" class="studio-button primary" type="button">Unlock</button><p id="studio-lock-error" class="studio-lock-error" hidden>Wrong PIN.</p></div></div><dialog id="studio-flashcards-dialog" class="studio-settings-dialog"><div class="studio-settings-panel"><h2>Flashcards</h2><div id="studio-flashcards-body"></div><div class="studio-settings-actions"><button id="studio-flashcards-prev" class="studio-button secondary small" type="button">Prev</button><button id="studio-flashcards-next" class="studio-button secondary small" type="button">Next</button><button id="studio-flashcards-again" class="studio-button secondary small" type="button">Again</button><button id="studio-flashcards-good" class="studio-button secondary small" type="button">Good</button><button id="studio-flashcards-due" class="studio-button secondary small" type="button">Due</button><button id="studio-flashcards-export" class="studio-button secondary small" type="button">Export CSV</button><button id="studio-flashcards-close" class="studio-button secondary small" type="button">Close</button></div></div></dialog>
+          <p id="studio-chat-privacy" class="studio-privacy"><svg class="icon"><use href="#i-lock"/></svg>Ink sends your text and recent replies to the AI model on this PC. A picture goes only to the picture-reading model. Slides open the Guide inside Ink. There is no web search. Answers may be wrong. Pages are saved only in this browser, and the last page reopens after reload.</p>
+        </div>
+        <section id="study-view" class="studio-view" aria-label="Guide" hidden>
+  <header class="app-header"><a class="brand" href="/study" aria-label="TOTN Desk home" title="Things Of That Nature"><img class="brand-logo" src="./TOTN-logo.svg" alt="" width="28" height="28"><span>TOTN<span class="brand-dot">.</span></span><span class="brand-caption">read · question · remember</span></a><div class="header-right"><span class="offline-pill"><span></span> Local only</span><button class="icon-button help-button" id="study-help" aria-label="Open help">?</button></div></header>
+  <div class="app-main study-main">
+    <section class="page-heading"><div><div class="eyebrow"><svg class="icon"><use href="#i-book"/></svg> FROM SLIDES TO READING GUIDE</div><h1>Your lecture. <span>Ready to review.</span></h1><p>Choose a PowerPoint file. The AI on this PC makes a reading guide. You check every explanation before saving a PDF.</p></div><div class="project-actions"><button class="button quiet" id="study-back-chat" type="button"><svg class="icon"><use href="#i-arrow"/></svg>Back to Ink</button><button class="button quiet" id="study-new"><svg class="icon"><use href="#i-plus"/></svg>New guide</button><button class="button secondary" id="study-open"><svg class="icon"><use href="#i-folder"/></svg>Open guide</button><button class="button secondary" id="study-save" disabled><svg class="icon"><use href="#i-download"/></svg>Save guide</button></div></section>
+    <div class="workspace study-workspace">
+      <aside class="study-sidebar">
+        <section class="card study-source" aria-labelledby="study-source-heading"><div class="section-top"><div class="section-label"><span class="step-number">01</span><h2 id="study-source-heading">Add source deck</h2></div><span class="tiny-label">SOURCE FILE</span></div><div class="study-source-body">
+          <div class="drop-zone" id="study-drop"><span class="upload-mark"><svg class="icon"><use href="#i-upload"/></svg></span><strong>Start with your PowerPoint</strong><p>Drop a .pptx file here, or choose a file.</p><button class="button secondary" id="study-choose">Choose .pptx <svg class="icon"><use href="#i-plus"/></svg></button><span class="upload-limit">.pptx files · up to 25 MB · 100 slides</span></div>
+          <div class="source-file" id="study-file-info" hidden><span class="source-file-icon"><svg class="icon"><use href="#i-slides"/></svg></span><div><strong id="study-file-name"></strong><span id="study-file-meta"></span></div></div>
+          <div class="example-row"><span>No deck handy?</span><button class="example-button" id="study-sample">Open sample deck <svg class="icon"><use href="#i-arrow"/></svg></button></div>
+          <p id="study-error" class="inline-error" role="alert" hidden></p>
+          <p class="study-source-hint">The AI picks the guide title and reading settings, then writes an explanation for every readable section. Pictures and charts are not read; check flagged sections against the original.</p>
+          <div class="study-automatic-ai">
+            <p id="study-ai-status" class="study-ai-status" role="status">Checking AI… AI is required.</p>
+            <p id="study-ai-notice" class="study-ai-notice" role="alert" hidden></p>
+            <p id="study-ai-progress" class="study-ai-status" role="status" hidden></p>
+            <p id="study-ai-batch-error" class="inline-error" role="alert" hidden></p>
+            <div class="study-ai-actions"><button type="button" class="button secondary small" id="study-ai-all-stop" hidden>Stop guide preparation</button><button type="button" class="text-button" id="study-ai-setup-open">Local model setup</button></div>
+          </div>
+        </div></section>
+        <nav class="card study-contents" id="study-contents" aria-labelledby="study-contents-heading" hidden><div class="section-top"><div class="section-label"><h2 id="study-contents-heading">Guide contents</h2></div><span class="tiny-label" id="study-contents-count"></span></div><div id="study-progress" class="study-progress" hidden><div class="study-progress-bar"><div class="study-progress-fill" id="study-progress-fill"></div></div><span id="study-progress-text" class="study-progress-text"></span></div><div id="study-outline"></div></nav>
+      </aside>
+      <section class="card study-preview-panel" aria-labelledby="study-preview-heading"><div class="section-top"><div class="section-label"><span class="step-number">02</span><h2 id="study-preview-heading">Review &amp; annotate</h2></div><div class="study-preview-actions"><button class="button secondary small" id="study-chat-open" type="button">Quick question</button><button class="button secondary small" id="study-read-aloud" type="button">Read aloud</button><button class="button primary small" id="study-pdf" disabled><svg class="icon"><use href="#i-download"/></svg><span id="study-pdf-label">Download PDF</span></button></div></div><div class="study-preview-background">
+        <div class="preview-caption"><span id="study-preview-status">GUIDE PREVIEW</span><span class="aspect-label">A4 <span>·</span> Guide PDF</span></div>
+        <div class="study-empty study-paper" id="study-empty"><div class="study-empty-art" aria-hidden="true"><div class="study-mini-deck"><span></span><span></span><span></span></div><svg class="icon"><use href="#i-arrow"/></svg><div class="study-mini-page"><i></i><strong>Aa</strong><span></span><span></span><span></span><b></b><span></span><span></span></div></div><span class="study-empty-kicker">ADD → REVIEW → EXPORT</span><h2>A reading copy,<br>with room to think.</h2><p>Keep slide text, notes, and AI explanations together.<br>Check the source and make each section yours.</p><div class="study-empty-steps"><span><b>1</b> Add PowerPoint</span><span><b>2</b> AI writes guide</span><span><b>3</b> Check and export</span></div></div>
+        <article class="study-paper guide-document" id="study-document" aria-label="TOTN Desk guide preview" hidden></article>
+        <div class="study-preview-foot"><svg class="icon"><use href="#i-lock"/></svg><span>The PowerPoint stays in your browser. PDF making stays on this PC.</span></div>
+      </div></section>
+    </div>
+    <footer class="app-footer"><span><svg class="icon"><use href="#i-lock"/></svg>No account · no cloud</span><span class="slogan">Things Of That Nature</span><span id="study-save-status" role="status">Your guide stays in this browser until you delete it.</span><button class="text-button" id="study-about-footer">Help and feature guide <span>↗</span></button></footer>
+    <div class="toast" id="study-toast" role="status" hidden></div>
+  </div>
+  <dialog id="study-chat-dialog" class="study-chat-dialog" aria-labelledby="study-chat-heading">
+    <div class="study-dialog-heading"><div><div class="eyebrow">LOCAL · SESSION ONLY</div><h2 id="study-chat-heading">Quick question</h2></div><button class="icon-button" id="study-chat-close" type="button" aria-label="Close chat"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p class="study-ai-hint">Ask a general question without the guide. The AI uses what it already knows; it cannot search the web or open files. Check important answers.</p>
+    <p id="study-chat-context" class="study-ai-hint">This chat · no slides, notes, or files attached · not saved to Ink</p>
+    <div id="study-chat-log" class="study-chat-log" role="log" aria-label="Session conversation" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+    <p id="study-chat-status" class="study-ai-status" role="status"></p>
+    <p id="study-chat-error" class="inline-error" role="alert" hidden></p>
+    <form id="study-chat-form">
+      <label class="field-label" for="study-chat-question">Your message <span>up to 500 characters</span></label>
+      <textarea id="study-chat-question" rows="3" maxlength="500" required placeholder="Ask a one-off question…" aria-describedby="study-chat-privacy"></textarea>
+      <div class="study-ai-actions"><button class="button primary small" id="study-chat-send" type="submit" disabled>Send question</button><button class="button secondary small" id="study-chat-stop" type="button" hidden>Stop</button><button class="text-button" id="study-chat-clear" type="button" disabled>Clear session</button><button class="text-button" id="study-chat-refresh" type="button">Check connection</button></div>
+    </form>
+    <p id="study-chat-privacy" class="study-ai-hint">Local only. No slide text is sent and no internet is used. This chat lasts for this page session only: it is not saved in Ink, your guide, or the PDF. Only the last two exchanges are kept; older messages may be dropped to fit the AI's memory.</p>
+  </dialog>
+  <dialog id="study-edit-dialog" class="study-edit-dialog" aria-labelledby="study-edit-heading">
+    <div class="study-dialog-heading"><div><div class="eyebrow" id="study-edit-source"></div><h2 id="study-edit-heading">Review this section</h2></div><button class="icon-button" id="study-edit-close" aria-label="Cancel section editing"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <form id="study-edit-form">
+      <label class="field-label" for="study-edit-title">Section title</label><input id="study-edit-title" type="text" maxlength="3000" required>
+      <label class="field-label" for="study-edit-points">Source text <span>one paragraph per line; AI never replaces this</span></label><textarea id="study-edit-points" rows="6" maxlength="24000"></textarea>
+      <label class="field-label" for="study-edit-notes">Lecture notes</label><textarea id="study-edit-notes" rows="3" maxlength="12000"></textarea>
+      <section id="study-ai-editor" class="study-ai-editor" aria-labelledby="study-ai-editor-heading">
+        <h3 id="study-ai-editor-heading">Build an explanation</h3><p class="study-ai-hint">The AI writes plain-language context, key terms, an example, and a memory cue from this section. Check the draft before you accept it. Text only; pictures are not read.</p>
+        <p id="study-ai-editor-status" class="study-ai-status" role="status"></p>
+        <div class="study-ai-actions"><button class="button primary small" type="button" id="study-ai-generate" disabled>Draft explanation</button><button class="button secondary small" type="button" id="study-quiz-generate" disabled>Generate quiz</button><button class="button secondary small" type="button" id="study-ai-stop" hidden>Stop</button><button type="button" class="text-button" id="study-ai-editor-refresh">Check connection</button><button type="button" class="text-button" id="study-ai-editor-setup">Library setup</button></div>
+        <p id="study-ai-error" class="inline-error" role="alert" hidden></p>
+        <div id="study-ai-draft" class="study-ai-draft" hidden><h4>AI draft · check required</h4><p class="study-ai-hint">May be wrong. Check facts, numbers, and examples against your lecture.</p><p id="study-ai-draft-text"></p><div class="study-ai-actions"><button class="button secondary small" type="button" id="study-ai-use">Accept draft</button><button class="text-button" type="button" id="study-ai-discard">Discard draft</button></div></div>
+      </section>
+      <label class="field-label" for="study-edit-explanation">Your explanation <span>write your own or edit an accepted AI draft</span></label><textarea id="study-edit-explanation" rows="4" maxlength="8000" placeholder="Add context in your own words…"></textarea><p id="study-edit-attribution" class="study-ai-hint"></p>
+      <p id="study-edit-error" class="inline-error" role="alert" hidden></p><div class="study-dialog-actions"><button class="button quiet" type="button" id="study-edit-cancel">Cancel</button><button class="button primary" type="submit" id="study-edit-save">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog id="study-ai-setup" class="about-dialog" aria-labelledby="study-ai-setup-heading">
+    <button class="icon-button close-dialog" id="study-ai-setup-close" aria-label="Close AI setup"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="eyebrow">LIBRARY · AI MODEL</div>
+    <h2 id="study-ai-setup-heading">Choose the AI model</h2>
+    <p>TOTN Desk runs one app window and one AI engine on this PC. Open <strong>Library</strong> to see the active model, load an installed file, import a model file, or find and download a checked file from Hugging Face.</p>
+    <ol class="study-ai-steps">
+      <li>Keep <code>llama-server.exe</code> and its helper files in the <code>llama.cpp</code> folder, and <code>node.exe</code> in the <code>node</code> folder. Start with <strong>Start TOTN.bat</strong>.</li>
+      <li>The bundled Qwen3 4B file is the suggested default. Other downloaded or imported models show in Library after their file checks finish.</li>
+      <li>Choose <strong>Load</strong> next to an available model. You cannot switch while AI or PDF export is running. A successful load rechecks the file size and hash, then confirms the model name, file path, and memory length.</li>
+      <li>Use Ink for text, pictures, and slides. Ink uses the active model for text, switches to an installed picture-reading model for images, and opens the Guide inside Ink for PowerPoint files. Changing models makes older explanation receipts invalid for PDF export; make new explanations with the active model.</li>
+      <li>The first memory-length choice is <strong>16384</strong>. If it is too slow or heavy, close TOTN, note the result, and restart with <code>TOTN_CTX_SIZE=8192</code>.</li>
+    </ol>
+    <p>Fit labels are guesses only. A file check and a valid header do not prove the model works, answers well, is fast, or fits your memory. Real Windows testing is still pending.</p>
+    <p>Ink and Guide use only the active AI model. Internet is used only for Library searches and downloads you start; there is no cloud. AI can be wrong. Text-only models cannot see pictures; add a picture in Ink with a picture-reading or OCR model installed, and check equations and diagrams yourself.</p>
+  </dialog>
+  <dialog id="study-about" class="about-dialog" aria-labelledby="study-about-heading"><button class="icon-button close-dialog" id="study-about-close" aria-label="Close help"><svg class="icon"><use href="#i-close"/></svg></button><div class="eyebrow">HELP · EVERY FEATURE</div><h2 id="study-about-heading">How TOTN Desk works.</h2><p>TOTN Desk runs on your PC. This page explains every feature and where to find it. <code>How to use.txt</code> in the installed folder has the full manual.</p>
+    <div class="about-callout"><strong>Local AI is required for AI text.</strong><p>Ink answers and Guide explanations need an active local model. Choose one in Library. There is no account, no cloud, and no remote AI.</p></div>
+    <h3>Ink: chat</h3><ul>
+      <li><strong>Text chat:</strong> type a question and select <strong>Send to Ink</strong>. Replies stream from the active local model and show simple Markdown; raw HTML stays plain text.</li>
+      <li><strong>Starter prompts:</strong> <em>Untangle an idea</em>, <em>Plan the next step</em>, and <em>Test my recall</em> fill the box to help you begin.</li>
+      <li><strong>Edit and Retry:</strong> change the last question, or send it again. <strong>Stop</strong> cancels the reply and keeps the question. <strong>Clear page</strong> removes the messages after you confirm.</li>
+      <li><strong>Pictures:</strong> choose <strong>Image</strong>, paste (Ctrl+V), or drop an image on Ink. The active native multimodal, vision, or OCR model reads it; if the active model only reads text, Ink switches to your chosen image model. Pick it in the <strong>Image model</strong> list in the attachment bar. <strong>Ask about last image</strong> follows up on the same picture without attaching it again.</li>
+      <li><strong>Files:</strong> choose <strong>File</strong> to attach a PDF, DOCX, or text file. The text is extracted on this PC and sent with your question.</li>
+      <li><strong>Clip:</strong> turns copied text into an attachment. <strong>Voice</strong> types your speech when the browser supports it. <strong>Read aloud</strong> speaks the latest reply.</li>
+      <li><strong>Flashcards:</strong> makes a review deck from the latest reply. Flip a card, move Prev or Next, and mark Again or Good.</li>
+      <li><strong>Compare models:</strong> asks the same question to two installed models and shows both replies side by side.</li>
+      <li><strong>Limits:</strong> 500 characters per message. Only the two most recent complete exchanges are sent as history. AI uses built-in knowledge and can be wrong; check facts, numbers, and units against your lecture.</li>
+    </ul>
+    <h3>Ink pages and your data</h3><ul>
+      <li><strong>Saved pages:</strong> Ink pages stay in this browser only. The latest page reopens after a reload. The store holds up to 20 pages, 60 messages per page, and about one million characters; older non-current pages can be trimmed.</li>
+      <li><strong>Sidebar:</strong> <strong>New page</strong> starts a page. Rename or Delete with the small buttons beside a page; delete cannot be undone. The search box filters pages by title and message text.</li>
+      <li><strong>Copy page and Export page:</strong> copy the current page as text, or download it as a .txt file.</li>
+      <li><strong>Export all and Import pages:</strong> download every page as one <code>totn-ink-pages.json</code> file, and read it back. Import merges pages by id.</li>
+      <li><strong>Backup data and Restore data:</strong> in Settings, Backup data downloads all TOTN browser data as <code>totn-backup.json</code>. Restore data loads it back; reload the page to apply everything.</li>
+      <li><strong>Usage stats:</strong> in Settings, shows local counts such as chats sent, pages exported, and backups made.</li>
+    </ul>
+    <h3>Settings and lock</h3><ul>
+      <li><strong>Reply length</strong> (Short, Medium, Long), <strong>Temperature</strong> (Focused to Maximum), and <strong>Study preset</strong> (Default, Concise, Detailed, Exam revision, Tutor) shape Ink replies.</li>
+      <li><strong>Use saved notes as context</strong> and <strong>Enable simple tools</strong> add the saved guide notes or built-in simple tools to Ink requests.</li>
+      <li><strong>Set or clear PIN</strong> locks Ink with a short PIN. Enter the PIN on the lock screen to unlock.</li>
+      <li>Settings stay in this browser.</li>
+    </ul>
+    <h3>Library: models on this PC</h3><ul>
+      <li><strong>Model types:</strong> text models answer questions and write text. <strong>Native multimodal models</strong> read text and pictures with one model. Vision models read pictures, and OCR models pull text from documents and slides. Vision, OCR, and native multimodal models need a matching image-reader (mmproj) file in the same folder.</li>
+      <li><strong>Native multimodal model (short tutorial):</strong> in Library, search <code>ggml-org/Qwen2.5-VL-3B-Instruct-GGUF</code> under Find a model file. Download <code>Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf</code> and <code>mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf</code> from the same page, then choose <strong>Load</strong> beside Qwen2.5-VL 3B Instruct in Model files. The active model then reads pictures itself, so the second image engine is not needed. Other native multimodal choices are in Other model options, including Qwen2.5-VL 7B and Gemma 3 4B.</li>
+      <li><strong>Image generation:</strong> not built in. For CPU image generation, use Stable Diffusion 1.5 with the separate stable-diffusion.cpp program (not bundled). Open Library and use the Open image tool button, or see README.</li>
+      <li><strong>Model files:</strong> <strong>Load</strong> a file, or <strong>Retry active model</strong>. Loading rechecks size, hash, path, and memory length. Non-default models can be removed only when they are not active. Fit labels are rough guesses only.</li>
+      <li><strong>Second model for images (optional):</strong> load a picture-reading model into a second engine on port 4319. Pictures use it while the text model stays loaded. It starts empty. Skip it when the active model is a native multimodal model.</li>
+      <li><strong>Find a model file:</strong> search Hugging Face only when you choose. Downloads need a stated size and SHA-256, enough free space, a valid GGUF header, and a final hash match. Watch progress in the Library, Cancel a download, or Resume a stopped one.</li>
+      <li><strong>Import a local GGUF:</strong> choose a .gguf up to 64 GiB. Imports over 8 GiB ask first. TOTN copies and verifies the file and adds it to Model files.</li>
+    </ul>
+    <h3>Guide: PowerPoint to reading guide</h3><ul>
+      <li><strong>Open:</strong> choose <strong>Slides</strong> in Ink or drop a .pptx (up to 25 MB and 100 slides), or use <strong>Open sample deck</strong>. <strong>New guide</strong>, <strong>Open guide</strong>, and <strong>Save guide</strong> (.totn-study.json backup) keep your guides; the browser also autosaves. Your original PowerPoint is never changed.</li>
+      <li><strong>AI drafts:</strong> the active local model picks the title and reading settings, then drafts each readable section. Use <strong>Draft explanation</strong>, <strong>Accept draft</strong>, or <strong>Discard draft</strong>. You can edit by hand; AI text stays labelled. <strong>Stop guide preparation</strong> cancels the run.</li>
+      <li><strong>Ask about a section:</strong> <strong>Ask in Ink</strong> opens a new Ink page with the section text. <strong>Quick question</strong> is a separate chat that lasts only for that page session.</li>
+      <li><strong>What is read:</strong> text boxes, headings, table text, and speaker notes when the AI includes them. Images, charts, equations, SmartArt, and embedded files are not read; attach a picture in Ink with a vision model to read it. Older .ppt, encrypted, and macro-enabled files are not supported.</li>
+      <li><strong>Download PDF:</strong> an A4 PDF made with Microsoft Edge on this PC. Export stays locked until every section has an AI explanation and a valid receipt for the active model. Receipts end when the app restarts or the model switches; generate fresh explanations before export.</li>
+    </ul>
+    <h3>Look, updates, and phone access</h3><ul>
+      <li><strong>Theme:</strong> choose Light, Dark, or Custom colours, and a Text font and Heading font (Orbitron, System default, Inter, Segoe UI, Trebuchet MS, Georgia, Cambria, Verdana, or Consolas). Choices stay in this browser.</li>
+      <li><strong>Update banner:</strong> if a newer version is offered, a banner shows the version and release notes with a Download update link. TOTN never downloads or installs an update by itself.</li>
+      <li><strong>Share on network:</strong> restarts TOTN with sharing on and shows an address to open on a phone on the same network. Tap Add to Home Screen to install it there. This is off by default.</li>
+      <li><strong>Offline:</strong> the header shows <strong>Local only</strong>. Internet is used only for Library searches and model downloads you start.</li>
+    </ul>
+    <h3>Uninstall</h3><ul>
+      <li>Open <strong>Settings &gt; Apps &gt; Installed apps</strong>, choose TOTN Desk, and select Uninstall. TOTN asks whether to also remove its App Mode browser profile and downloaded models. Choose No to keep your data.</li>
+    </ul>
+  </dialog>
+  <input type="file" id="study-file" accept=".pptx,.md,.txt,.pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/markdown,text/plain,application/pdf" hidden>
+  <input type="file" id="study-project-file" accept=".json,.totn-study.json,application/json" hidden>
+      </section>
+      </main>
+      <section id="models-view" class="studio-view studio-models-view" aria-labelledby="models-heading" hidden>
+        <div class="studio-models-column">
+          <header class="studio-models-heading"><div><p class="studio-eyebrow">LIBRARY · CHECKED MODEL FILES</p><h1 id="models-heading">Library</h1><p>Load a model file already on this PC, import one from this computer, or find and download a checked file. You can switch only when AI and PDF work are done.</p></div><button id="hub-refresh" class="studio-button secondary" type="button">Refresh</button></header>
+          <p id="hub-error" class="studio-error" role="alert" hidden></p><p id="hub-status" class="studio-chat-status" role="status"></p>
+          <section class="hub-card" aria-labelledby="hub-model-classes-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">MODEL TYPES</p><h2 id="hub-model-classes-heading">What each model type does</h2></div></div><p class="hub-help"><strong>Text models</strong> answer questions and write text (for example Qwen3 4B). <strong>Native multimodal models</strong> read text and pictures with one model: they hold a full conversation and also read charts, photos, and printed pages (for example Qwen2.5-VL 3B). Load one as the active model in Model files and Ink uses it for both text and pictures; the second image engine is then not needed. <strong>Vision models</strong> also read pictures, charts, and photos; they need a matching image-reader file next to the model file. <strong>OCR models</strong> are tuned to pull text from documents, receipts, and slides; they also need a matching image-reader file. A text model alone cannot read pictures. If you add a picture with only a text model loaded, the app asks you to load a native multimodal, vision, or OCR model with its image-reader file.</p></section>
+          <section class="hub-card hub-runtime-card" aria-labelledby="hub-runtime-heading"><div><p class="studio-eyebrow">ACTIVE AI ENGINE</p><h2 id="hub-runtime-heading"><span class="studio-status-dot" id="hub-status-dot"></span><span id="hub-runtime-status">Checking…</span></h2><p id="hub-runtime-detail">Checking the AI engine on this computer.</p></div><div class="hub-runtime-meta"><span id="hub-context">Memory length: checking…</span><small>AI engine · this PC only · up to 8 threads</small><button id="hub-retry-model" class="studio-button secondary small" type="button" disabled>Retry active model</button></div></section>
+          <section class="hub-card" aria-labelledby="hub-installed-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">MODEL FILES ON THIS PC</p><h2 id="hub-installed-heading">Model files</h2></div><span class="hub-local-badge">ON THIS PC</span></div><p class="hub-help">Fit labels are rough guesses only. Loading rechecks file size and hash, then confirms the model name, file path, and memory length. A file being present does not mean it works. Models marked “Can read images” have their image-reader file in the same folder and are used automatically in Ink when you add a picture.</p>
+<div id="hub-installed-list" class="hub-model-list"><p class="hub-muted">Reading model files…</p></div></section>
+          <section class="hub-card" aria-labelledby="hub-vision-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">SECOND ENGINE FOR PICTURES</p><h2 id="hub-vision-heading">Second model for images</h2></div></div><p class="hub-help">Load a picture-reading model into a second AI engine on port 4319. Picture tasks then use it while the text model stays loaded. This engine starts empty; load a model here before adding pictures.</p><p id="hub-vision-status" class="studio-chat-status" role="status"></p><p id="hub-vision-error" class="studio-error" role="alert" hidden></p><div class="hub-button-row"><label class="studio-sr-only" for="hub-vision-model">Vision model</label><select id="hub-vision-model"></select><button id="hub-vision-load" class="studio-button primary small" type="button">Load into vision runtime</button></div></section>
+          <div class="hub-two-column">
+            <section class="hub-card" aria-labelledby="hub-discover-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">OPTIONAL ONLINE SEARCH</p><h2 id="hub-discover-heading">Find a model file</h2></div><svg class="icon"><use href="#i-search"/></svg></div><p class="hub-help">Search only when you choose. Searching is not the same as running AI. Check each model card, licence, and type before downloading. Searches and file lists you open are saved for 30 days, so you can browse them offline and plan downloads.</p><form id="hub-search-form" class="hub-search-form"><label class="studio-sr-only" for="hub-search-input">Search Hugging Face models</label><input id="hub-search-input" type="search" maxlength="100" placeholder="Repository or model name"><button class="studio-button primary" type="submit">Search</button></form><p id="hub-search-status" class="hub-muted" role="status"></p><div id="hub-search-results" class="hub-search-results"></div><div id="hub-files-panel" class="hub-files-panel" hidden><button id="hub-files-back" class="studio-text-button" type="button">← Back to repositories</button><h3 id="hub-files-title">Model files</h3><p class="hub-help">Downloads need a stated size and hash, a valid model header, enough free space, a complete file, and a final hash match. Existing files are never overwritten; you can reconnect after a status refresh. For a picture-reading or OCR model, also download its image-reader file from the same repository.</p><label class="hub-source-picker" for="hub-download-source"><span>Download source</span><select id="hub-download-source"><option value="huggingface">Hugging Face (default)</option><option value="modelscope">ModelScope mirror (can be faster)</option></select></label><p class="hub-help">TOTN checks every file against the size and SHA-256 listed by Hugging Face, whichever source you pick. Choose the ModelScope mirror when Hugging Face is slow. If the mirror does not have the file, switch back to Hugging Face.</p><div id="hub-files-list" class="hub-file-list"></div></div></section>
+            <section class="hub-card" aria-labelledby="hub-import-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">LOCAL IMPORT</p><h2 id="hub-import-heading">Import a GGUF</h2></div><svg class="icon"><use href="#i-upload"/></svg></div><p class="hub-help">TOTN Desk copies the file into its model folder, checks size and header, and calculates a hash. It will not overwrite an existing file. A header check does not prove the file works with the AI engine.</p><form id="hub-import-form"><label class="hub-file-picker" for="hub-import-file"><span>Select a .gguf model file</span><small>Up to 64 GB · free space check required</small></label><input id="hub-import-file" type="file" accept=".gguf,application/octet-stream" required><p id="hub-import-file-name" class="hub-muted">No file selected.</p><div class="hub-button-row"><button id="hub-import-button" class="studio-button primary" type="submit" disabled>Import and check</button><button id="hub-import-cancel" class="studio-button secondary" type="button" hidden>Cancel import</button></div></form><p id="hub-import-status" class="hub-muted" role="status"></p><details class="hub-details"><summary>Memory length and troubleshooting</summary><p>The first memory-length choice is <strong>16384</strong>. If loading is too slow or heavy, close TOTN, note the result, restart with <code>TOTN_CTX_SIZE=8192</code>, and try again. The fallback is recorded in runtime status.</p><p>If a model will not load, check its type support in the AI engine, available memory, the runtime diagnostic, and port 4318. TOTN never falls back to a cloud model.</p></details></section>
+          </div>
+          <section class="hub-card" aria-labelledby="hub-downloads-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">DOWNLOAD ACTIVITY</p><h2 id="hub-downloads-heading">Download activity</h2></div><span class="hub-local-badge">FILE CHECKED</span></div><div id="hub-downloads" class="hub-download-list"><p class="hub-muted">No downloads in this app session.</p></div></section>
+          <section class="hub-card" aria-labelledby="hub-links-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">OTHER MODEL OPTIONS</p><h2 id="hub-links-heading">Other model options</h2></div><span class="hub-local-badge">LINKS · OPEN IN BROWSER</span></div><p class="hub-help">These links open outside TOTN in your browser. Read each model card and licence first. For a picture-reading or OCR model, download the main model file and its matching image-reader file from the same repository, or import both files. Then load the main model: TOTN finds the image-reader in the same folder automatically.</p>
+            <div class="hub-links-grid">
+              <div class="hub-link-group"><h3>Native multimodal models</h3><ul>
+                <li><a href="https://huggingface.co/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen2.5-VL 3B Instruct (recommended)</strong><span>Best fit for TOTN: one model for chat, charts, and printed pages, about 2.8 GB with its image-reader file. Download Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf and mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf from the same page. Qwen Research Licence (non-commercial). Works with the bundled AI engine.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen2.5-VL 7B Instruct</strong><span>Stronger native multimodal model for charts, diagrams, and detailed images. Apache 2.0. About 5.5 GB with its image-reader file; needs more RAM.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF" target="_blank" rel="noopener noreferrer"><strong>Gemma 3 4B IT</strong><span>Text and pictures in one model with 128k context. Gemma licence; Hugging Face asks you to sign in and accept it before download. About 3.3 GB with its image-reader file.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/InternVL3-2B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>InternVL3 2B Instruct</strong><span>Small native multimodal model. Apache 2.0. About 1.5 GB with its image-reader file.</span></a></li>
+              </ul></div>
+              <div class="hub-link-group"><h3>Other vision models</h3><ul>
+                <li><a href="https://huggingface.co/ggml-org/SmolVLM-500M-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>SmolVLM 500M Instruct</strong><span>Very small vision model for quick description or OCR on light computers. Needs the image-reader file.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/pixtral-12b-GGUF" target="_blank" rel="noopener noreferrer"><strong>Pixtral 12B</strong><span>Larger vision model for computers with more memory. Needs the image-reader file.</span></a></li>
+              </ul></div>
+              <div class="hub-link-group"><h3>OCR models</h3><ul>
+                <li><a href="https://huggingface.co/ggml-org/GLM-OCR-GGUF" target="_blank" rel="noopener noreferrer"><strong>GLM-OCR</strong><span>OCR model for printed pages, tables, and forms. Needs the image-reader file.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/HunyuanOCR-GGUF" target="_blank" rel="noopener noreferrer"><strong>HunyuanOCR</strong><span>OCR model for documents and signs. Needs the image-reader file.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/dots.ocr-GGUF" target="_blank" rel="noopener noreferrer"><strong>dots.ocr</strong><span>OCR model for structured documents and layout. Needs the image-reader file.</span></a></li>
+                <li><a href="https://huggingface.co/llamaindex/OCRia-1-GGUF" target="_blank" rel="noopener noreferrer"><strong>OCRia-1</strong><span>OCR model for document parsing. Needs the image-reader file.</span></a></li>
+                <li><a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8-GGUF" target="_blank" rel="noopener noreferrer"><strong>PaddleOCR-VL 1.8</strong><span>Small OCR model for printed text. Needs the matching image-reader file.</span></a></li>
+              </ul></div>
+              <div class="hub-link-group"><h3>Text-only models (by size)</h3><ul>
+                <li><a href="https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen3 4B Instruct</strong><span>TOTN default. About 4.7 GB RAM at 16k context. Needs 8 GB RAM or more.</span></a></li>
+                <li><a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen2.5 1.5B Instruct</strong><span>Small general model. About 2.1 GB RAM at 8k context. Works on 4 GB RAM.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/gemma-3-1b-it-GGUF" target="_blank" rel="noopener noreferrer"><strong>Gemma 3 1B IT</strong><span>Compact general model. About 1.5 GB RAM at 8k context. Works on 4 GB RAM.</span></a></li>
+                <li><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen2.5 Coder 1.5B Instruct</strong><span>Small model for programming help. About 2.1 GB RAM at 8k context. Works on 4 GB RAM.</span></a></li>
+              </ul></div>
+              <div class="hub-link-group"><h3>Low-RAM picks (4 GB or less)</h3><ul>
+                <li><a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen2.5 1.5B Instruct (Q4_K_M)</strong><span>Best small general model. About 1.1 GB download, 2.1 GB RAM. Apache 2.0 licence.</span></a></li>
+                <li><a href="https://huggingface.co/ggml-org/gemma-3-1b-it-GGUF" target="_blank" rel="noopener noreferrer"><strong>Gemma 3 1B IT (Q4_K_M)</strong><span>Smallest text model. About 0.7 GB download, 1.5 GB RAM. Gemma licence.</span></a></li>
+                <li><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF" target="_blank" rel="noopener noreferrer"><strong>Qwen2.5 Coder 1.5B (Q4_K_M)</strong><span>Small coding model. About 1.1 GB download, 2.1 GB RAM. Apache 2.0 licence.</span></a></li>
+              </ul></div>
+              <div class="hub-link-group"><h3>How to choose and set up</h3><ul>
+                <li><a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md" target="_blank" rel="noopener noreferrer"><strong>llama.cpp multimodal guide</strong><span>How vision and OCR models use an mmproj projector.</span></a></li>
+                <li><a href="https://huggingface.co/collections/ggml-org/multimodal-ggufs-68244e01ff1f39e5bebeeedc" target="_blank" rel="noopener noreferrer"><strong>llama.cpp multimodal GGUF collection</strong><span>More vision and native multimodal models that the bundled AI engine lists as tested.</span></a></li>
+                <li><a href="https://huggingface.co/models?library=gguf&amp;other=vision" target="_blank" rel="noopener noreferrer"><strong>More GGUF vision models</strong><span>Browse Hugging Face for other GGUF models with vision support.</span></a></li>
+                <li><a href="https://huggingface.co/models?library=gguf&amp;other=ocr" target="_blank" rel="noopener noreferrer"><strong>More GGUF OCR models</strong><span>Browse Hugging Face for other GGUF OCR models.</span></a></li>
+                <li><a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener noreferrer"><strong>Tesseract OCR (external tool)</strong><span>Separate open-source OCR program if you want a non-model option.</span></a></li>
+              </ul></div>
+            </div>
+          </section>
+          <section class="hub-card" aria-labelledby="hub-image-tool-heading"><div class="hub-section-heading"><div><p class="studio-eyebrow">IMAGE GENERATION (EXTERNAL TOOL)</p><h2 id="hub-image-tool-heading">Image generation</h2></div><span class="hub-local-badge">NOT BUILT IN</span></div><p class="hub-help">TOTN's AI engine cannot make images. Use Stable Diffusion 1.5 with the separate stable-diffusion.cpp program (not bundled). Put sd-cli.exe in the <code>image-tool</code> folder next to TOTN, then click the button. If it is not installed, the button shows download links.</p>
+            <div class="hub-button-row"><button id="image-tool-open" class="studio-button secondary small" type="button">Open image tool</button></div>
+            <p id="image-tool-status" class="hub-muted" role="status"></p>
+          </section>
+          <p class="studio-privacy"><svg class="icon"><use href="#i-lock"/></svg>Catalog searches and downloads use the internet only after you ask. Ink and Guide always run on this computer. The suggested default cannot be removed here.</p>
+        </div>
+      </section>
+      <div class="toast studio-toast" id="studio-toast" role="status" hidden></div>
+    </div>
+  </div>
+  <dialog id="studio-tutorial" class="studio-tutorial-dialog" aria-labelledby="studio-tutorial-heading">
+    <div class="studio-tutorial-panel">
+      <div class="studio-tutorial-eyebrow">WELCOME TO TOTN DESK</div>
+      <h2 id="studio-tutorial-heading">Study on your computer.</h2>
+      <p class="studio-tutorial-lead">A quick tour of every feature before you start. Everything runs on this PC.</p>
+      <ol class="studio-tutorial-steps">
+        <li><strong>Ink</strong><span>Chat with text: type a question and select Send to Ink. Use the starter prompts (Untangle an idea, Plan the next step, Test my recall), Stop, Edit, Retry, and Clear page. Replies stream from the AI on this PC.</span></li>
+        <li><strong>Pictures</strong><span>Add an image, paste one, or drop it on Ink. A native multimodal model reads text and pictures by itself; other vision or OCR models need an image-reader file. If the active model reads only text, Ink switches to the image model you pick in the attachment bar. Ask about last image follows up on the same picture.</span></li>
+        <li><strong>Files &amp; text</strong><span>Attach a PDF, DOCX, or text file. Clip adds copied text. Voice types your speech. Read aloud speaks a reply.</span></li>
+        <li><strong>Study tools</strong><span>Flashcards make a review deck from a reply. Compare models asks two models the same question.</span></li>
+        <li><strong>Pages</strong><span>Ink pages are saved in this browser. Use New page, search, rename, delete, Copy page, and Export page. Export all and Import pages move all pages. Backup data saves all your TOTN data; Restore data loads it back.</span></li>
+        <li><strong>Guide</strong><span>Choose Slides or drop a .pptx (up to 25 MB, 100 slides), or open the sample deck. New guide, Open guide, and Save guide keep your work. Draft explanation, Accept draft, and Discard draft build each section; Ask in Ink or Quick question asks about it. Download PDF needs a current AI explanation and receipt for every section.</span></li>
+        <li><strong>Library</strong><span>Load, Retry active model, or Remove a model. Download a checked model file and Resume a stopped one, or import a local GGUF up to 64 GiB. One model is active at a time; a second engine on port 4319 can hold a vision model for pictures. Other model options lists a recommended native multimodal model (Qwen2.5-VL 3B) that reads text and pictures in one model.</span></li>
+        <li><strong>Settings</strong><span>Set reply length, temperature, study preset, Use saved notes as context, Enable simple tools, and a PIN lock. Usage stats shows your local counts.</span></li>
+        <li><strong>Look &amp; updates</strong><span>Theme sets Light, Dark, or Custom colours and the text and heading fonts. An update banner shows release notes and a Download update link when a newer version is offered.</span></li>
+        <li><strong>Phone &amp; privacy</strong><span>Share on network opens TOTN on your phone. No account and no cloud. Pages stay in this browser. Internet is used only for searches and downloads you start. Uninstall asks whether to remove your data.</span></li>
+      </ol>
+      <button id="studio-tutorial-start" class="studio-button primary" type="button">Start using TOTN</button>
+      <p class="studio-tutorial-hint">Open Help (?) at any time to read about every feature.</p>
+    </div>
+  </dialog>
+  <dialog id="studio-model-choice" class="studio-tutorial-dialog studio-model-choice-dialog" aria-labelledby="studio-model-choice-heading">
+    <div class="studio-tutorial-panel">
+      <div class="studio-tutorial-eyebrow">ONE STEP BEFORE YOU START</div>
+      <h2 id="studio-model-choice-heading">Choose a model first.</h2>
+      <p class="studio-tutorial-lead">TOTN Desk needs a local model to answer questions. Pick one now, or choose one later in Library.</p>
+      <div class="studio-model-choice-actions">
+        <button id="studio-model-choice-download" class="studio-button primary" type="button">Download the default model</button>
+        <p class="studio-model-choice-note">Qwen3 4B, about 2.4 GB. Needs internet. TOTN checks the file after download.</p>
+        <button id="studio-model-choice-import" class="studio-button secondary" type="button">Import my own file</button>
+        <p class="studio-model-choice-note">Choose a .gguf file on this PC. TOTN copies and checks it in Library.</p>
+        <button id="studio-model-choice-later" class="studio-button secondary" type="button">Later</button>
+        <p class="studio-model-choice-note">You can load a model at any time in Library.</p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="theme-dialog" class="theme-dialog" aria-labelledby="theme-heading">
+    <div class="theme-dialog-heading"><div><div class="eyebrow">APPEARANCE</div><h2 id="theme-heading">Theme, colours, and fonts</h2></div><button class="icon-button" id="theme-close" type="button" aria-label="Close theme settings"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p class="theme-hint">Pick light, dark, or your own colours and fonts. Your choice stays in this browser.</p>
+    <div class="theme-modes" role="radiogroup" aria-label="Theme">
+      <label class="theme-mode"><input type="radio" name="theme-mode" id="theme-mode-light" value="light"><span>Light</span></label>
+      <label class="theme-mode"><input type="radio" name="theme-mode" id="theme-mode-dark" value="dark"><span>Dark</span></label>
+      <label class="theme-mode"><input type="radio" name="theme-mode" id="theme-mode-custom" value="custom"><span>Custom</span></label>
+    </div>
+    <div id="theme-secondary-row" class="theme-colour-row">
+      <label for="theme-secondary">Secondary colour</label>
+      <input type="color" id="theme-secondary" value="#9f4c32">
+    </div>
+    <div id="theme-custom-rows" class="theme-custom-rows" hidden>
+      <div class="theme-colour-row"><label for="theme-custom-bg">Background</label><input type="color" id="theme-custom-bg" value="#111814"></div>
+      <div class="theme-colour-row"><label for="theme-custom-text">Text</label><input type="color" id="theme-custom-text" value="#e8efe9"></div>
+      <div class="theme-colour-row"><label for="theme-custom-primary">Primary colour</label><input type="color" id="theme-custom-primary" value="#6fbf9b"></div>
+      <div class="theme-colour-row"><label for="theme-custom-secondary">Secondary colour</label><input type="color" id="theme-custom-secondary" value="#e08a62"></div>
+    </div>
+    <div class="theme-font-rows" role="group" aria-label="Fonts">
+      <div class="theme-font-row"><label for="theme-font-body">Text font</label><select id="theme-font-body"><option value="orbitron">Orbitron</option><option value="system">System default</option><option value="inter">Inter (default, compact)</option><option value="segoe">Segoe UI</option><option value="trebuchet">Trebuchet MS</option><option value="georgia">Georgia (serif)</option><option value="cambria">Cambria (serif)</option><option value="verdana">Verdana</option><option value="consolas">Consolas (mono)</option></select></div>
+      <div class="theme-font-row"><label for="theme-font-heading">Heading font</label><select id="theme-font-heading"><option value="orbitron">Orbitron</option><option value="system">System default</option><option value="inter">Inter (default, compact)</option><option value="segoe">Segoe UI</option><option value="trebuchet">Trebuchet MS</option><option value="georgia">Georgia (serif)</option><option value="cambria">Cambria (serif)</option><option value="verdana">Verdana</option><option value="consolas">Consolas (mono)</option></select></div>
+    </div>
+    <p id="theme-status" class="theme-hint" role="status"></p>
+  </dialog>
+  <noscript><p class="noscript">Enable JavaScript in your browser to use TOTN.</p></noscript>
+<dialog id="studio-compare-dialog" class="studio-settings-dialog studio-compare-dialog"><div class="studio-settings-panel"><h2>Compare two models</h2><p class="hub-help">Ask the same question to two installed models. TOTN loads each model in turn, shows both replies side by side, then reloads your original model. This takes time on a CPU-only computer.</p><label class="studio-settings-field">Model A<select id="studio-compare-a"></select></label><label class="studio-settings-field">Model B<select id="studio-compare-b"></select></label><label class="studio-settings-field" for="studio-compare-prompt">Question<textarea id="studio-compare-prompt" rows="2" maxlength="500" placeholder="Type a question for both models"></textarea></label><div class="hub-button-row"><button id="studio-compare-run" class="studio-button primary small" type="button">Compare</button><button id="studio-compare-save" class="studio-button secondary small" type="button">Copy results</button><button id="studio-compare-close" class="studio-button secondary small" type="button">Close</button></div><p id="studio-compare-status" class="hub-muted" role="status"></p><div id="studio-compare-result" class="studio-compare-result" aria-live="polite"></div></div></dialog><dialog id="studio-search-dialog" class="studio-settings-dialog"><div class="studio-settings-panel"><h2>Search saved pages</h2><input id="studio-search-input" type="search" placeholder="Search conversations…" class="studio-settings-field"><div id="studio-search-results" class="studio-compare-result" aria-live="polite"></div><div class="hub-button-row"><button id="studio-search-close" class="studio-button secondary small" type="button">Close</button></div></div></dialog>
+</body>
+</html>

@@ -1,0 +1,563 @@
+{
+  "staticIntegrationStatus": "PASS",
+  "scope": "TOTN Desk warm paper-and-ink workspace with Ink persistent pages, a reading Guide, a verified GGUF Library, active-model-only inference, and receipt-preserving PDF workflows. Static integration and file-integrity checks only.",
+  "releaseAccepted": false,
+  "realWindowsStatus": "NOT_RUN",
+  "realEdgeStatus": "NOT_RUN",
+  "realDownloadStatus": "NOT_RUN",
+  "realInferenceStatus": "NOT_RUN",
+  "nativePdfStatus": "NOT_RUN",
+  "qualityStatus": "NOT_RUN",
+  "speedStatus": "NOT_RUN",
+  "ramStatus": "NOT_RUN",
+  "compatibilityStatus": "NOT_RUN",
+  "sourceBackup": "TOTN-main-app-source-backup-before-jan-study-redesign",
+  "model": {
+    "file": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "alias": "Qwen3-4B-Instruct-2507",
+    "expectedSize": 2497280736,
+    "actualSize": 2497280736,
+    "expectedSha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+    "actualSha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+    "protectedDefault": true
+  },
+  "libraryModels": [
+    {
+      "file": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+      "size": 2497280736
+    }
+  ],
+  "runtime": {
+    "llamaCpp": "b13728 Windows CPU x64",
+    "node": "v20.20.2 Windows x64"
+  },
+  "sourceSha256": {
+    "Start TOTN.bat": "66c202d61dc2590e859fcdbd4024c8da034a481611a9c0d311286027da917c19",
+    "totn-ai-start.bat": "195b104249cec3020740619dac0136474f0df4fc3e6738e5ca7a7b00eded4556",
+    "study-ai.mjs": "3fcad3bc9d104244aa1ba1ba7ee1d636cb3357da4a4646b19b0600d61f137cd6",
+    "study-pdf.mjs": "3abb64a379cbe17db51fd94671cba0d34466ba6859cfaebdebfab0c525db8c5b",
+    "server.mjs": "4a173a34290a65f5f0480d19c11a3f62f23d3dae79c71f649b365c0a2d1a7779",
+    "study.mjs": "095540a3af88f812d1e9215c0c51e0b1545ea2a739c22e6a061501762cad6117",
+    "studio.mjs": "52d727a4eea7248fc939930f236de405891a7a10370012a7163794a791cf0af6",
+    "model-library.mjs": "8cbea137bfb318c145ccd796e65a176e435cf4119652e195247240252f323797",
+    "model-runtime.mjs": "3f204337edcf6ad706ab9d484aadf9f6e16120341a4acc60efdbebe36ffad369",
+    "update-check.mjs": "8018ce266b9f1ea4fa54c5a73e5cbbd0d67e6dc7818fe19864451cacf8c5632c",
+    "study.html": "1de1a99db5be778c3d835e1fb106de2c4491a27de6ea11f0746be10e3984d4ed",
+    "favicon.svg": "51a6ed15bf0196793ecbcd8939ed77fbe081d56e9f30a15b2d709477aa7b73e7",
+    "styles.css": "d99d53997c5e87b9554821a86537694c04f40b16c3be44bd71f7fbb05511c58f",
+    "study.css": "ba7bf1911393ea2012f51bec009c37000c3906230925e3a607b3e046cd81905f",
+    "studio.css": "366b7002cd58393bfac28e1e48fdefaeb0903a121bf6a7e2f49b9a5487b3ac98",
+    "study-ai.test.mjs": "8e5aaf8d8260494a61bba028a4f25d010554a365090548cd12e792df89286961",
+    "ui.test.mjs": "c003482d7fe09f011817608a35d7588d17c921bb58bcca2f24a3e68b180e5832",
+    "ai-only-ui.test.mjs": "87ec00ee94e7b893d928ea0ede0ce6db4f57552b7cba7da978d1b5f7c0793879",
+    "verify-studio-integration.mjs": "6d22ae6d79e83d6b401e35a3e1516180209497a9dc732f709a71f811dd53aa46"
+  },
+  "adapter": {
+    "sha256": "3fcad3bc9d104244aa1ba1ba7ee1d636cb3357da4a4646b19b0600d61f137cd6"
+  },
+  "serverSha256": "4a173a34290a65f5f0480d19c11a3f62f23d3dae79c71f649b365c0a2d1a7779",
+  "browserSha256": "095540a3af88f812d1e9215c0c51e0b1545ea2a739c22e6a061501762cad6117",
+  "studioSha256": "52d727a4eea7248fc939930f236de405891a7a10370012a7163794a791cf0af6",
+  "edgeHarnessSha256": "c003482d7fe09f011817608a35d7588d17c921bb58bcca2f24a3e68b180e5832",
+  "staticUiTestSha256": "87ec00ee94e7b893d928ea0ede0ce6db4f57552b7cba7da978d1b5f7c0793879",
+  "checks": [
+    {
+      "name": "Required file: Start TOTN.bat",
+      "pass": true
+    },
+    {
+      "name": "Required file: totn-ai-start.bat",
+      "pass": true
+    },
+    {
+      "name": "Required file: server.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: study.html",
+      "pass": true
+    },
+    {
+      "name": "Required file: favicon.svg",
+      "pass": true
+    },
+    {
+      "name": "Required file: styles.css",
+      "pass": true
+    },
+    {
+      "name": "Required file: study.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: study.css",
+      "pass": true
+    },
+    {
+      "name": "Required file: studio.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: studio.css",
+      "pass": true
+    },
+    {
+      "name": "Required file: study-ai.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: study-pdf.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: study-data.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: model-library.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: model-runtime.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: study-browser.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: studio-browser.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: server.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: server-models.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: model-library.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: model-runtime.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: study-ai.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: ai-only-ui.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: ui.test.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: verify-studio-integration.mjs",
+      "pass": true
+    },
+    {
+      "name": "Required file: How to use.txt",
+      "pass": true
+    },
+    {
+      "name": "Required file: INTEGRATION-STATUS.md",
+      "pass": true
+    },
+    {
+      "name": "Required file: RUNTIME-SOURCES.md",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/llama-server.exe",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/llama-server-impl.dll",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/llama-common.dll",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/llama.dll",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/ggml.dll",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/ggml-base.dll",
+      "pass": true
+    },
+    {
+      "name": "Required file: llama.cpp/ggml-cpu-x64.dll",
+      "pass": true
+    },
+    {
+      "name": "Required file: node/node.exe",
+      "pass": true
+    },
+    {
+      "name": "Required file: licenses/LLAMACPP-LICENSE.txt",
+      "pass": true
+    },
+    {
+      "name": "Required file: licenses/NODE-LICENSE.txt",
+      "pass": true
+    },
+    {
+      "name": "Required file: licenses/QWEN-LICENSE.txt",
+      "pass": true
+    },
+    {
+      "name": "Obsolete Notes to slides page and controller remain absent",
+      "pass": true
+    },
+    {
+      "name": "The protected default candidate is present",
+      "pass": true
+    },
+    {
+      "name": "Additional local GGUF candidates are allowed rather than rejected by an exact-one rule",
+      "pass": true
+    },
+    {
+      "name": "Default candidate byte size matches its reviewed value",
+      "pass": true,
+      "detail": {
+        "expected": 2497280736,
+        "actual": 2497280736
+      }
+    },
+    {
+      "name": "Default candidate SHA-256 matches its reviewed value",
+      "pass": true,
+      "detail": {
+        "expected": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+        "actual": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e"
+      }
+    },
+    {
+      "name": "Bundled llama-server.exe retains the reviewed b13728 size",
+      "pass": true
+    },
+    {
+      "name": "Bundled node.exe retains the reviewed v20.20.2 size",
+      "pass": true
+    },
+    {
+      "name": "llama.cpp third-party license: LICENSE-curl",
+      "pass": true
+    },
+    {
+      "name": "llama.cpp third-party license: LICENSE-httplib",
+      "pass": true
+    },
+    {
+      "name": "llama.cpp third-party license: LICENSE-jsonhpp",
+      "pass": true
+    },
+    {
+      "name": "llama.cpp third-party license: LICENSE-linenoise",
+      "pass": true
+    },
+    {
+      "name": "Start uses bundled Node and the runtime-manager entry point",
+      "pass": true
+    },
+    {
+      "name": "Start does not launch a competing fixed-model server",
+      "pass": true
+    },
+    {
+      "name": "The compatibility launcher delegates to Start TOTN.bat",
+      "pass": true
+    },
+    {
+      "name": "Browser opening is guarded by --open",
+      "pass": true
+    },
+    {
+      "name": "An existing instance must identify the current TOTN Desk app",
+      "pass": true
+    },
+    {
+      "name": "Shutdown has one handled, idempotent runtime path",
+      "pass": true
+    },
+    {
+      "name": "Start TOTN.bat uses CRLF line endings",
+      "pass": true
+    },
+    {
+      "name": "totn-ai-start.bat uses CRLF line endings",
+      "pass": true
+    },
+    {
+      "name": "How to use.txt uses LF line endings",
+      "pass": true
+    },
+    {
+      "name": "HTML IDs are unique",
+      "pass": true,
+      "detail": {
+        "total": 256,
+        "unique": 256
+      }
+    },
+    {
+      "name": "Studio shell element: chat-view",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: study-view",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: models-view",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: studio-chat-form",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: studio-conversation-list",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: hub-installed-list",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: hub-search-form",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: hub-import-form",
+      "pass": true
+    },
+    {
+      "name": "Studio shell element: study-pdf",
+      "pass": true
+    },
+    {
+      "name": "Only local studio and study modules are loaded",
+      "pass": true,
+      "detail": [
+        "./studio.mjs",
+        "./study.mjs"
+      ]
+    },
+    {
+      "name": "TOTN Desk visible identity replaces earlier surface labels",
+      "pass": true
+    },
+    {
+      "name": "Warm paper-and-ink theme and dark brand favicon are present",
+      "pass": true
+    },
+    {
+      "name": "No external or injected script loader is present",
+      "pass": true
+    },
+    {
+      "name": "study.mjs literal element references resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "studio.mjs literal element references resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "A supplied unconfirmed active identity cannot use the preferred-default fallback",
+      "pass": true
+    },
+    {
+      "name": "Configuration preserves full deck count with at most eight samples",
+      "pass": true
+    },
+    {
+      "name": "Ink has bounded persistent pages",
+      "pass": true
+    },
+    {
+      "name": "Ink restores the latest saved page when currentId is null",
+      "pass": true
+    },
+    {
+      "name": "Primary chat sends only model, message, and bounded history",
+      "pass": true
+    },
+    {
+      "name": "Older answers retain model attribution after switching",
+      "pass": true
+    },
+    {
+      "name": "Library operations carry the local custom header",
+      "pass": true
+    },
+    {
+      "name": "Download and import cancellation remain wired",
+      "pass": true
+    },
+    {
+      "name": "Download polling tears down and reconnects without duplicate jobs",
+      "pass": true
+    },
+    {
+      "name": "Activation feedback requires the requested ready and available model",
+      "pass": true
+    },
+    {
+      "name": "Managed AI authorizes the active library alias",
+      "pass": true
+    },
+    {
+      "name": "Mismatched runtime model identity is refused",
+      "pass": true
+    },
+    {
+      "name": "Generation receipts are issued and checked",
+      "pass": true
+    },
+    {
+      "name": "Receipt restart/eviction behavior fails closed",
+      "pass": true
+    },
+    {
+      "name": "AI, PDF, and model transitions exclude one another",
+      "pass": true
+    },
+    {
+      "name": "Management JSON retains MIME and body-cap guards",
+      "pass": true
+    },
+    {
+      "name": "The app server defaults to loopback and supports optional LAN mode",
+      "pass": true
+    },
+    {
+      "name": "Current health retains the compatible local-studio identifier",
+      "pass": true
+    },
+    {
+      "name": "Private server, launcher, library, and renderer sources are not static assets",
+      "pass": true
+    },
+    {
+      "name": "Old Notes to slides routes remain closed",
+      "pass": true
+    },
+    {
+      "name": "Download redirects use exact reviewed hosts rather than arbitrary subdomains",
+      "pass": true
+    },
+    {
+      "name": "Downloads require size, GGUF header, and final SHA-256 checks",
+      "pass": true
+    },
+    {
+      "name": "Import, download, and removal share a mutation lock",
+      "pass": true
+    },
+    {
+      "name": "Failed new-file registration rolls back only the newly installed destination",
+      "pass": true
+    },
+    {
+      "name": "Streamed model chunks are fully written and new destinations cannot be overwritten",
+      "pass": true
+    },
+    {
+      "name": "Explicit model loading revalidates same-size content by SHA-256",
+      "pass": true
+    },
+    {
+      "name": "Failed removal restores the original from quarantine",
+      "pass": true
+    },
+    {
+      "name": "Runtime verifies full model path and per-slot context with one slot",
+      "pass": true
+    },
+    {
+      "name": "Runtime reports unexpected ready-process exits",
+      "pass": true
+    },
+    {
+      "name": "Retired runtime child events cannot poison a replacement",
+      "pass": true
+    },
+    {
+      "name": "Runtime validates threads and supports bounded idempotent shutdown",
+      "pass": true
+    },
+    {
+      "name": "Cloud-like model filenames receive neutral aliases",
+      "pass": true
+    },
+    {
+      "name": "Active records avoid earlier inspiration wording",
+      "pass": true
+    },
+    {
+      "name": "Guide documents Library and active-model-only inference",
+      "pass": true
+    },
+    {
+      "name": "Guide documents persistent Ink pages",
+      "pass": true
+    },
+    {
+      "name": "Guide documents latest-chat restoration, load-time hashes, and polling reconnect",
+      "pass": true
+    },
+    {
+      "name": "Guide documents receipt restart and eviction refusal",
+      "pass": true
+    },
+    {
+      "name": "Guide retains the real-evidence acceptance boundary",
+      "pass": true
+    },
+    {
+      "name": "Status record keeps release acceptance false",
+      "pass": true
+    },
+    {
+      "name": "Source record retains the pre-redesign backup",
+      "pass": true
+    },
+    {
+      "name": "Source record retains exact runtime archive hashes",
+      "pass": true
+    },
+    {
+      "name": "Source record identifies reviewed endpoint metadata",
+      "pass": true
+    },
+    {
+      "name": "Verified pre-redesign backup directory remains present",
+      "pass": true
+    }
+  ],
+  "notRun": [
+    "Real Hugging Face catalog/download/redirect behavior and real GGUF import on Windows",
+    "BAT and Windows executable execution; real model switching/removal and launcher browser opening",
+    "Real GGUF inference, structured-output quality, answer accuracy, and lecture explanation coverage",
+    "Real Edge UI, persistent-browser storage, cancellation, native PDF rendering, and downloaded-file inspection",
+    "Core Ultra 7 255U speed, peak RAM, Windows responsiveness, and model compatibility",
+    "Production packaging, Drive delivery, and explicit release acceptance"
+  ]
+}

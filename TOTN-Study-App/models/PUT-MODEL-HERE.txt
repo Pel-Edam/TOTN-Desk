@@ -1,0 +1,18 @@
+PUT A VERIFIED LOCAL GGUF MODEL HERE
+====================================
+This no-model ZIP intentionally contains no GGUF file. AI will not work until
+you download or import a compatible local model through Library, or place one
+in this models folder.
+
+Protected default candidate filename:
+Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+Expected size: 2497280736 bytes
+Expected SHA-256: 2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e
+
+Final default-candidate path:
+TOTN-Study-App\models\Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+
+A hash match proves integrity against the reviewed value, not publisher
+authenticity, answer quality, or llama.cpp compatibility. Review the model
+license and architecture separately. This placeholder may remain; it is not a
+model and the launcher ignores it.

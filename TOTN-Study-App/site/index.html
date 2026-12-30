@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOTN Desk — Offline Study Studio</title>
+  <meta name="description" content="TOTN Desk is a local, offline study studio. Read slides, chat with a local AI model, make flashcards, and export study guides. No cloud, no account.">
+  <meta property="og:title" content="TOTN Desk — Offline Study Studio">
+  <meta property="og:description" content="TOTN Desk is a local, offline study studio. Read slides, chat with a local AI model, make flashcards, and export study guides. No cloud, no account.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://totn-desk.netlify.app/">
+  <meta property="og:image" content="https://totn-desk.netlify.app/images/screenshot-chat.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TOTN Desk — Offline Study Studio">
+  <meta name="twitter:description" content="TOTN Desk is a local, offline study studio. Read slides, chat with a local AI model, make flashcards, and export study guides. No cloud, no account.">
+  <meta name="twitter:image" content="https://totn-desk.netlify.app/images/screenshot-chat.png">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-2: #111a2e;
+      --surface: rgba(255,255,255,0.06);
+      --surface-2: rgba(255,255,255,0.1);
+      --line: rgba(255,255,255,0.12);
+      --text: #eef2ff;
+      --muted: #a7b0cc;
+      --accent: #6ee7b7;
+      --accent-2: #60a5fa;
+      --accent-3: #f472b6;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px;
+    }
+    .skip { position: absolute; left: -9999px; top: 0; padding: 8px 12px; background: var(--accent); color: #0b1220; z-index: 100; }
+    .skip:focus { left: 8px; top: 8px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,0.7);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand .dot {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; color: #0b1220; font-weight: 800;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 15px;
+      text-decoration: none; border: 1px solid transparent;
+    }
+    .btn.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b1220; }
+    .btn.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--line); }
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px; font-size: 13px;
+      background: var(--surface); border: 1px solid var(--line); color: var(--muted);
+      margin-bottom: 22px;
+    }
+    h1 { font-size: clamp(34px, 6vw, 64px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; font-weight: 700; }
+    .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2), var(--accent-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { max-width: 620px; margin: 0 auto 28px; color: var(--muted); font-size: 17px; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .meta { margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .meta span { margin: 0 8px; }
+    .section { padding: 56px 0; }
+    .section h2 { font-size: clamp(24px, 3.5vw, 36px); margin: 0 0 10px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 580px; margin: 0 0 32px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 22px;
+    }
+    .card .icon { font-size: 24px; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .download {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px;
+      display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+    }
+    .download h3 { margin: 0 0 6px; font-size: 20px; }
+    .download p { margin: 0 0 14px; color: var(--muted); }
+    .download .links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .download .meta { margin-top: 10px; color: var(--muted); font-size: 12px; word-break: break-all; }
+    .download .note {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px; font-size: 13px; color: var(--muted); max-width: 300px;
+    }
+    .download .note strong { color: var(--text); }
+    .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
+    .steps li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b1220;
+      font-weight: 700; font-size: 18px;
+    }
+    .steps h3 { margin: 0 0 6px; font-size: 18px; }
+    .steps p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .steps img { width: 100%; border-radius: 10px; display: block; border: 1px solid var(--line); }
+    .demo {
+      position: relative; width: 100%; max-width: 880px; margin: 0 auto;
+      aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--surface);
+    }
+    .contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .contact .card a { color: var(--accent); text-decoration: none; }
+    .contact .card a:hover { text-decoration: underline; }
+    footer {
+      border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: 13px;
+    }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+    @media (max-width: 720px) {
+      .download { grid-template-columns: 1fr; }
+      .nav-links a.hide-mobile { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+    }
+
+    /* Motion */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    .demo-slide { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap">
+      <nav class="nav" aria-label="Primary">
+        <div class="brand"><span class="dot" aria-hidden="true">T</span> TOTN Desk</div>
+        <div class="nav-links">
+          <a class="hide-mobile" href="#features">Features</a>
+          <a class="hide-mobile" href="#demo">Demo</a>
+          <a class="hide-mobile" href="#guide">Guide</a>
+          <a class="hide-mobile" href="#download">Download</a>
+          <a class="hide-mobile" href="#trust">Trust</a>
+          <a class="hide-mobile" href="#contact">Contact</a>
+          <a href="#download" class="btn btn-primary">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero reveal">
+      <div class="wrap">
+        <div class="badge">Works fully offline</div>
+        <h1>Study smarter with a <span class="grad">local AI</span> that never leaves your computer.</h1>
+        <p>TOTN Desk is an offline study studio. Drop in a slide deck, chat with a local model, generate flashcards, and export clean study guides. No cloud, no account, no data leaving your machine.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#download">Download for Windows</a>
+          <a class="btn btn-ghost" href="#features">See features</a>
+        </div>
+        <div class="meta">
+          <span>Windows 10 / 11</span><span>·</span><span>Local GGUF models</span><span>·</span><span>Free and open</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="demo">
+      <div class="wrap">
+        <h2>Watch it work.</h2>
+        <p class="lead">A quick tour of Ink chat, flashcards, and the model library.</p>
+        <div class="demo" aria-hidden="true">
+          <img src="./images/screenshot-chat.png" alt="" class="demo-slide">
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="features">
+      <div class="wrap">
+        <h2>Everything you need to study, in one place.</h2>
+        <p class="lead">Built for students and self-learners who want a private, fast, offline companion.</p>
+        <div class="grid grid-3">
+          <article class="card"><div class="icon" aria-hidden="true">💬</div><h3>Ink chat</h3><p>Persistent pages of conversation with your local model.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🃏</div><h3>Flashcards</h3><p>Turn any reply into a review deck with spaced repetition.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">📊</div><h3>Slide guides</h3><p>Import a .pptx, get AI explanations, export a study guide PDF.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🖼️</div><h3>Picture reading</h3><p>OCR and describe images with a bundled vision model.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">📚</div><h3>Model library</h3><p>Manage, download, and switch local GGUF models.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🔒</div><h3>Private by design</h3><p>All inference runs on your machine. Nothing is uploaded.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="guide">
+      <div class="wrap">
+        <h2>How to get started.</h2>
+        <p class="lead">Four steps from download to your first flashcards.</p>
+        <ol class="steps">
+          <li>
+            <div class="step-num">1</div>
+            <div>
+              <h3>Install TOTN Desk</h3>
+              <p>Run the installer and follow the prompts. The app-only build is small; bring your own model or download one later.</p>
+              <img src="./images/guide-install.png" alt="TOTN Desk first-run welcome dialog" loading="lazy">
+            </div>
+          </li>
+          <li>
+            <div class="step-num">2</div>
+            <div>
+              <h3>Load a model</h3>
+              <p>Open the Library, pick an installed model, and load it. The default Qwen3 4B is bundled in the full installer.</p>
+              <img src="./images/guide-model.png" alt="TOTN Desk model library" loading="lazy">
+            </div>
+          </li>
+          <li>
+            <div class="step-num">3</div>
+            <div>
+              <h3>Chat in Ink</h3>
+              <p>Ask a question. Replies stream in and stay on your page for later review.</p>
+              <img src="./images/guide-chat.png" alt="TOTN Desk chat view" loading="lazy">
+            </div>
+          </li>
+          <li>
+            <div class="step-num">4</div>
+            <div>
+              <h3>Make flashcards</h3>
+              <p>Click Flashcards on any reply. Review, rate, and track what is due.</p>
+              <img src="./images/guide-flashcards.png" alt="TOTN Desk flashcards dialog" loading="lazy">
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section reveal" id="download">
+      <div class="wrap">
+        <h2>Download TOTN Desk</h2>
+        <p class="lead">Two installers: a small app-only build, and a full build that bundles the default model.</p>
+        <div class="download">
+          <div>
+            <h3>App-only installer</h3>
+            <p>Small download. Bring your own GGUF model, or download one from the in-app Library.</p>
+            <div class="links">
+              <a class="btn btn-primary" href="./TOTN-Desk-Setup-1.0.0.exe" download>Download app-only (64 MB)</a>
+            </div>
+            <p class="meta">SHA-256: e6923416c3df7294fd7eb46e92cee8aa92bdca13d215312dcf503d63f5eae3ab</p>
+          </div>
+          <div class="note">
+            <strong>Full installer</strong><br>
+            Bundles the default Qwen3 4B model and the OCR model (about 4.2 GB).<br>
+            Distributed physically for now. Ask the creator for a copy.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="trust">
+      <div class="wrap">
+        <h2>Private by design.</h2>
+        <p class="lead">Nothing leaves your computer. No account, no cloud, no telemetry.</p>
+        <div class="grid grid-3">
+          <article class="card"><div class="icon" aria-hidden="true">🔒</div><h3>Runs offline</h3><p>All inference runs on your machine. The app works with no internet after install.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">🧾</div><h3>Verify your download</h3><p>Check the installer SHA-256 against the value on this page before you run it.</p></article>
+          <article class="card"><div class="icon" aria-hidden="true">📦</div><h3>Open source parts</h3><p>Built on llama.cpp and open GGUF models. Inspect, modify, and redistribute per their licences.</p></article>
+        </div>
+        <p class="lead" style="margin-top:24px;">Verify a download: <code style="word-break:break-all;">sha256sum TOTN-Desk-Setup-1.0.0.exe</code> and compare to the value in the Download section.</p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="contact">
+      <div class="wrap">
+        <h2>Credits and contact</h2>
+        <p class="lead">TOTN Desk is built and maintained by Pelumi Edamisan.</p>
+        <div class="contact">
+          <article class="card"><div class="icon" aria-hidden="true">✉️</div><h3>Email</h3><p><a href="mailto:pelumiedamisan@gmail.com">pelumiedamisan@gmail.com</a></p></article>
+          <article class="card"><div class="icon" aria-hidden="true">💬</div><h3>WhatsApp</h3><p><a href="https://wa.me/2347072576905" target="_blank" rel="noopener noreferrer">+234 707 257 6905</a></p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Pelumi Edamisan. TOTN Desk.</span>
+      <span>Built with local AI. <a href="#contact">Contact</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "format": "totn-model-runtime",
+  "version": 1,
+  "activeId": "bundled-qwen2-vl-2b-instruct",
+  "contextSize": 16384,
+  "contextSource": "default-first",
+  "updatedAt": "2026-12-29T21:03:21.114Z"
+}

@@ -1,0 +1,5 @@
+{
+  "version": "1.0.1",
+  "url": "https://example.com/totn-desk/download",
+  "notes": "Sample update manifest for the optional TOTN_UPDATE_URL check. Replace version, url, and notes with real values."
+}
