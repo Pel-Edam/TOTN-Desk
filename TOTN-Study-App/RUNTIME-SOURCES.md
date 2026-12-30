@@ -6,7 +6,7 @@
 - The active source is the app folder `TOTN-Study-App`: a warm paper-and-ink workspace with persistent Ink pages, a reading Guide, and a local GGUF Library.
 - Inference is restricted to the active local library model. The protected Qwen3 4B file is a default candidate, not an exact-one-GGUF restriction. Downloaded and imported alternatives are allowed after their file checks and explicit loading.
 - Launchers delegate to the Node runtime manager. They must not start a competing fixed-4B llama-server.
-- A verified 30-file pre-redesign backup is `../TOTN-main-app-source-backup-before-jan-study-redesign`. Earlier AI-only and 4B backups remain historical evidence and were not edited.
+- A 30-file pre-redesign backup was kept at the local-only path `../TOTN-main-app-source-backup-before-jan-study-redesign`. It is not tracked in the repo and may not be present on disk. Earlier AI-only and 4B backups remain historical evidence and were not edited.
 - Original model and runtime download archives are not part of this app folder.
 
 ## Protected default model

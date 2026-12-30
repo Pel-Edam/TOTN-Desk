@@ -109,7 +109,7 @@ A separate clean target-PC acceptance pass has not occurred. This local Windows 
 
 ## Backup and historical artifacts
 
-- Verified pre-redesign backup: `../TOTN-main-app-source-backup-before-jan-study-redesign` (30 files).
+- Pre-redesign backup: `../TOTN-main-app-source-backup-before-jan-study-redesign` (30 files). It was local-only and is not tracked in the repo. It may not be present on disk.
 - Historical design-reference and authorization plan: historical record referenced in `RUNTIME-SOURCES.md`; not part of this app folder.
 - Earlier AI-only backups, logs, ZIPs, and Drive uploads are historical only. They asserted exact-4B/single-server/session-only behavior and are not evidence for this source.
 - No redesign ZIP, Drive upload, permission change, or production delivery has run. Do not alter old upload permissions or represent old artifacts as this version.
