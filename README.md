@@ -56,10 +56,10 @@ install details and model options.
 
 - `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the
   landing page in `site/`. The landing page is published at
-  <https://pel-edam.github.io/TOTN-Desk/>. Each push to `main` that changes
-  `TOTN-Study-App/site/` deploys it with `.github/workflows/pages.yml`. Local
-  files in `site/` that are not tracked (such as the `.exe`) are not published.
-  See `TOTN-Study-App/README.md`.
+  <https://pel-edam.github.io/TOTN-Desk/> from the `gh-pages` branch. To update
+  it, copy `site/index.html`, `site/favicon.svg`, and `site/images/` to the
+  `gh-pages` branch root (do not include the `.exe`). See
+  `TOTN-Study-App/README.md`.
 - `ACCEPTANCE.md` – the clean-PC acceptance checklist.
 - `TOTN-Study-App/INTEGRATION-STATUS.md` – local validation results and the
   current source record.
