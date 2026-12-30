@@ -61,7 +61,7 @@ These flags record validation on the build Windows PC. `releaseAccepted` remains
 - Focused static UI and identity guards: **11/11 PASS**. These include selector drift and Node 20/download/result safeguards; they are not browser execution.
 - Syntax: **29/29 root `.mjs` modules PASS**.
 - Static style audit: **PASS** (historical report; not a real-browser result).
-- TOTN Desk integrity report: **118/118 PASS** — `integration-verification.json` (rerun 2026-12-27 after the b13728 upgrade). It revalidates the default model's 2,497,280,736-byte size and SHA-256.
+- TOTN Desk integrity report: **118/118 PASS** — made by `verify-studio-integration.mjs` (rerun 2026-12-27 after the b13728 upgrade). It revalidates the default model's 2,497,280,736-byte size and SHA-256. The report is written to `integration-verification.json`, which is local-only and not tracked in the repo.
 - Coverage includes forced short writes, same-size corruption, destination-collision preservation, metadata rollback, unknown/preflight activation, retired child events, shutdown during preflight, strict JSON media types, receipt versioning, latest-page restoration, polling reconnect/teardown, status recovery, truthful activation feedback, and the new visible-identity/theme guards.
 
 These fixture and static results are supplemented by the build-PC checks below; a separate target-PC acceptance pass has not been run. Older focused logs remain historical and are not represented as current totals.
