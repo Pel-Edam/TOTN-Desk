@@ -70,6 +70,9 @@ img.studio-brand-mark { background: transparent; box-shadow: none; object-fit: c
 .studio-attachment img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 #studio-attachment-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-attach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.studio-attach-menu { position: relative; display: inline-block; }
+.studio-attach-popup { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 20; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--panel, #fff); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.studio-attach-popup[hidden] { display: none; }
 .studio-attach-actions span { color: var(--muted); font-size: 8px; line-height: 1.5; }
 .studio-chat-column { width: min(880px, 100%); min-height: calc(100dvh - 61px); padding: 40px 30px 22px; display: flex; flex-direction: column; }
 .studio-chat-heading { margin: 0 auto 27px; max-width: 690px; text-align: center; }
@@ -464,6 +467,9 @@ img.studio-brand-mark { background: transparent; box-shadow: none; transform: no
 .studio-settings-panel { display: grid; gap: 12px; }
 .studio-settings-panel h2 { margin: 0 0 4px; font-size: 16px; }
 .studio-settings-field { display: grid; gap: 4px; font-size: 12px; }
+.studio-settings-field:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; }
+.studio-settings-field input[type="checkbox"] { width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
+.studio-settings-field input[type="checkbox"]:focus-visible { outline: 2px solid #b66042; outline-offset: 2px; }
 .studio-settings-field select, .studio-settings-field input[type="text"], .studio-settings-field textarea { padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--text); font-size: 12px; font-family: inherit; }
 .studio-compare-dialog { max-width: 760px; width: 94vw; }
 .studio-compare-result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }

@@ -1131,6 +1131,7 @@ export function createStudioController({
     input.disabled = chatPending;
     $('studio-attach-image').disabled = chatPending;
     $('studio-attach-slides').disabled = chatPending;
+    const attachToggle = $('studio-attach-toggle'); if (attachToggle) attachToggle.disabled = chatPending;
     $('studio-chat-form').setAttribute('aria-busy', String(chatPending));
     $('studio-chat-status').textContent = chatPending ? `Waiting for ${status.activeModel} on this computer…`
       : !status.available ? (status.message || 'Load a local model in Library before chatting.')
@@ -3054,6 +3055,23 @@ export function createStudioController({
     bind('hub-import-cancel', 'click', () => importController?.abort());
     bind('studio-attach-image', 'click', () => $('studio-image-file').click());
     bind('studio-attach-file', 'click', () => $('studio-file-file').click());
+    bind('studio-attach-toggle', 'click', () => {
+      const popup = $('studio-attach-popup');
+      const toggle = $('studio-attach-toggle');
+      if (!popup) return;
+      const open = popup.hidden;
+      popup.hidden = !open;
+      if (toggle) toggle.setAttribute('aria-expanded', String(open));
+    });
+    for (const id of ['studio-attach-image', 'studio-attach-file', 'studio-attach-slides', 'studio-voice-input', 'studio-clip']) {
+      const button = $(id);
+      if (button) button.addEventListener('click', () => {
+        const popup = $('studio-attach-popup');
+        const toggle = $('studio-attach-toggle');
+        if (popup) popup.hidden = true;
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      });
+    }
     bind('studio-lock-unlock', 'click', unlock);
     bind('studio-set-pin', 'click', setPin);
     bind('studio-backup', 'click', backupData);
