@@ -315,6 +315,7 @@ export function createStudioController({
   let status = { available: false, activeModel: '', activeId: '', message: 'Checking AI model…', runtime: { state: 'stopped' }, library: [], downloads: [] };
   let chatController = null;
   let chatPending = false;
+  let lastChatRenderSignature = '';
   let statusPromise = null;
   let statusController = null;
   let statusTimer = null;
@@ -1144,7 +1145,9 @@ export function createStudioController({
   function renderChat() {
     const conversation = currentConversation();
     const messages = conversation?.messages || [];
-    $('studio-chat-title').textContent = messages.length ? conversation.title : 'What are you working through?';
+    const signature = `${conversation?.id || ''}|${conversation?.title || ''}|${messages.length}|${chatPending}|${streamingText}|${messages.map(m => m.content).join('\u0001')}`;
+    if (signature === lastChatRenderSignature) { syncComposer(); return; }
+    lastChatRenderSignature = signature;    $('studio-chat-title').textContent = messages.length ? conversation.title : 'What are you working through?';
     $('studio-chat-subtitle').textContent = messages.length ? `${messages.length} messages · older replies keep their original model attribution.`
       : 'Ask, compare ideas, or plan the next step. Replies come only from your selected local model.';
     show('studio-chat-empty', messages.length === 0);

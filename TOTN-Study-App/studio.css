@@ -487,7 +487,6 @@ img.studio-brand-mark { background: transparent; box-shadow: none; transform: no
 .studio-update-notice[hidden] { display: none; }
 
 /* Subtle motion */
-.studio-message { animation: studio-fade-in .22s ease-out both; }
 @keyframes studio-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .studio-button, .studio-nav-item, .hub-model-card, .hub-download-card, .studio-prompt { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease; }
 .studio-button:hover, .studio-nav-item:hover, .hub-model-card:hover, .hub-download-card:hover, .studio-prompt:hover { transform: translateY(-1px); }
