@@ -118,6 +118,15 @@ const APPROVED_DOWNLOAD_HOSTS = new Set([
 // hosts on 2026-12-26. Unknown hosts fail closed for review, as with the Hugging Face endpoints.
 const MODELSCOPE_DOWNLOAD_HOSTS = new Set(['modelscope.cn', 'cdn-lfs-cn-1.modelscope.cn']);
 export const DOWNLOAD_SOURCES = Object.freeze(['huggingface', 'modelscope']);
+export const STABLE_DIFFUSION_MODEL = Object.freeze({
+  repo: 'second-state/stable-diffusion-v1-5-GGUF',
+  path: 'stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf',
+  fileName: 'stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf',
+  revision: 'main',
+  size: 1763578176,
+  sha256: 'd0555243938c62faeefb4ac93f6c7a053ad373a4290c5256bce229aeb193bf94',
+});
+const STABLE_DIFFUSION_EXPECTED = Object.freeze({ size: STABLE_DIFFUSION_MODEL.size, sha256: STABLE_DIFFUSION_MODEL.sha256, fileName: STABLE_DIFFUSION_MODEL.fileName });
 
 function normalizeDownloadSource(value) {
   if (value === undefined || value === null || value === '') return 'huggingface';
@@ -285,6 +294,7 @@ export function createModelLibrary({
   linkImpl = link,
   openImpl = open,
   hashFileImpl = hashFile,
+  imageModelPreset = STABLE_DIFFUSION_EXPECTED,
 } = {}) {
   if (!modelsDir) throw new TypeError('modelsDir is required.');
   if (typeof fetchImpl !== 'function') throw new TypeError('fetchImpl must be a function.');
@@ -861,15 +871,23 @@ export function createModelLibrary({
   }
 
   async function downloadFile(spec, { signal, onProgress } = {}) {
-    const { repo, path, revision = 'main', acknowledgeSlow = false } = spec;
+    const { repo, path, revision = 'main', acknowledgeSlow = false, expected = null, noRegister = false } = spec;
     const source = normalizeDownloadSource(spec.source);
     if (!safeRepository(repo) || !safeRemotePath(path) || !safeRevision(revision)) fail(400, 'Choose a valid GGUF file from the catalog.', 'INVALID_DOWNLOAD');
-    const files = (await hubFilesData(repo, revision, { signal })).files;
-    const selected = files.find(item => item.path === path);
-    if (!selected) fail(404, 'That GGUF file is no longer listed in the repository. Refresh and try again.', 'FILE_NOT_FOUND');
-    if (!selected.sha256) fail(502, 'Hugging Face did not provide an expected SHA-256 for this file. Choose a verified GGUF file.', 'HASH_UNAVAILABLE');
-    if (selected.fit.tone === 'bad') fail(409, 'This file is likely too large for the reported memory. Choose a smaller quantization.', 'MODEL_FIT');
-    if (selected.fit.tone === 'warn' && acknowledgeSlow !== true) fail(409, 'Confirm that you accept a model that may be slow on this computer.', 'FIT_CONFIRMATION');
+    let selected;
+    if (expected) {
+      if (!record(expected) || !safeInteger(expected.size, maxModelBytes) || typeof expected.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(expected.sha256) || typeof expected.fileName !== 'string' || !/\.gguf$/i.test(expected.fileName)) {
+        fail(400, 'The model download preset is not valid.', 'INVALID_DOWNLOAD');
+      }
+      selected = { size: expected.size, sha256: expected.sha256, fileName: expected.fileName, fit: { tone: 'ok' } };
+    } else {
+      const files = (await hubFilesData(repo, revision, { signal })).files;
+      selected = files.find(item => item.path === path);
+      if (!selected) fail(404, 'That GGUF file is no longer listed in the repository. Refresh and try again.', 'FILE_NOT_FOUND');
+      if (!selected.sha256) fail(502, 'Hugging Face did not provide an expected SHA-256 for this file. Choose a verified GGUF file.', 'HASH_UNAVAILABLE');
+      if (selected.fit.tone === 'bad') fail(409, 'This file is likely too large for the reported memory. Choose a smaller quantization.', 'MODEL_FIT');
+      if (selected.fit.tone === 'warn' && acknowledgeSlow !== true) fail(409, 'Confirm that you accept a model that may be slow on this computer.', 'FIT_CONFIRMATION');
+    }
     await assertDisk(selected.size);
     const [owner, repository] = repo.split('/');
     const relativePath = ['hub', owner, repository, safeFileName(selected.fileName)].join('/');
@@ -879,6 +897,7 @@ export function createModelLibrary({
       if (info.size !== selected.size) fail(409, 'A different file already uses that model filename.', 'FILE_CONFLICT');
       const digest = await hashFileImpl(destination);
       if (selected.sha256 && digest !== selected.sha256) fail(409, 'The existing model file failed its SHA-256 check.', 'MODEL_CHANGED');
+      if (noRegister) return { id: null, name: selected.fileName.replace(/\.gguf$/i, '').replace(/[-_]+/g, ' ').slice(0, 200), relativePath, size: selected.size, sha256: digest, source: 'download', default: false, duplicate: false };
       const registered = await registerFile({ relativePath, size: selected.size, sha256: digest, source: 'download', origin: { repo, path, revision } });
       return { ...publicRecord(registered.record), duplicate: registered.duplicate };
     }
@@ -917,11 +936,17 @@ export function createModelLibrary({
         }
         const digest = await hashFileImpl(partial);
         if (digest !== selected.sha256) fail(502, 'The downloaded GGUF failed its SHA-256 check. Retry the download.', 'HASH_MISMATCH');
-        const duplicate = records.find(value => value.size === selected.size && value.sha256 === digest);
-        if (duplicate) { await rm(partial, { force: true }); await rm(metaPath, { force: true }); return { ...publicRecord(duplicate), duplicate: true }; }
+        if (!noRegister) {
+          const duplicate = records.find(value => value.size === selected.size && value.sha256 === digest);
+          if (duplicate) { await rm(partial, { force: true }); await rm(metaPath, { force: true }); return { ...publicRecord(duplicate), duplicate: true }; }
+        }
         await installNewFile(partial, destination);
         installed = true;
         await rm(partial, { force: true }); await rm(metaPath, { force: true });
+        if (noRegister) {
+          registered = true;
+          return { id: null, name: selected.fileName.replace(/\.gguf$/i, '').replace(/[-_]+/g, ' ').slice(0, 200), relativePath, size: selected.size, sha256: digest, source: 'download', default: false, duplicate: false };
+        }
         const registration = await registerFile({ relativePath, size: selected.size, sha256: digest, source: 'download', origin: { repo, path, revision } });
         registered = true;
         return { ...publicRecord(registration.record), duplicate: registration.duplicate };
@@ -970,11 +995,17 @@ export function createModelLibrary({
       if (header.length !== 8) fail(400, 'The downloaded GGUF header is incomplete.', 'INVALID_GGUF');
       const digest = hash.digest('hex');
       if (digest !== selected.sha256) fail(502, 'The downloaded GGUF failed its SHA-256 check. Retry the download.', 'HASH_MISMATCH');
-      const duplicate = records.find(value => value.size === received && value.sha256 === digest);
-      if (duplicate) { await rm(partial, { force: true }); await rm(metaPath, { force: true }); return { ...publicRecord(duplicate), duplicate: true }; }
+      if (!noRegister) {
+        const duplicate = records.find(value => value.size === received && value.sha256 === digest);
+        if (duplicate) { await rm(partial, { force: true }); await rm(metaPath, { force: true }); return { ...publicRecord(duplicate), duplicate: true }; }
+      }
       await installNewFile(partial, destination);
       installed = true;
       await rm(partial, { force: true }); await rm(metaPath, { force: true });
+      if (noRegister) {
+        registered = true;
+        return { id: null, name: selected.fileName.replace(/\.gguf$/i, '').replace(/[-_]+/g, ' ').slice(0, 200), relativePath, size: received, sha256: digest, source: 'download', default: false, duplicate: false };
+      }
       const registration = await registerFile({ relativePath, size: received, sha256: digest, source: 'download', origin: { repo, path, revision } });
       registered = true;
       return { ...publicRecord(registration.record), duplicate: registration.duplicate };
@@ -1018,7 +1049,8 @@ export function createModelLibrary({
     const source = normalizeDownloadSource(spec.source);
     const id = idFactory();
     const controller = new AbortController();
-    const normalizedSpec = { repo: spec.repo, path: spec.path, revision, acknowledgeSlow: spec.acknowledgeSlow === true, source };
+    const imageModel = spec.repo === STABLE_DIFFUSION_MODEL.repo && spec.path === STABLE_DIFFUSION_MODEL.path;
+    const normalizedSpec = { repo: spec.repo, path: spec.path, revision, acknowledgeSlow: spec.acknowledgeSlow === true, source, ...(imageModel ? { expected: imageModelPreset, noRegister: true } : {}) };
     const job = {
       id, repo: spec.repo, path: spec.path, revision, source, acknowledgeSlow: normalizedSpec.acknowledgeSlow,
       controller, state: 'checking', received: 0, total: 0, bytesPerSecond: null, etaSeconds: null, progressWindow: [],
@@ -1047,8 +1079,8 @@ export function createModelLibrary({
             job.message = `Downloaded ${(received / MiB).toFixed(1)} MiB of ${(total / MiB).toFixed(1)} MiB`;
           },
         });
-        job.state = 'complete'; job.received = result.size; job.total = result.size; job.modelId = result.id;
-        job.message = result.duplicate ? 'This model was already in your library.' : 'Download verified and added to your library.';
+        job.state = 'complete'; job.received = result.size; job.total = result.size; job.modelId = result.id || null;
+        job.message = imageModel ? 'Download verified for the Image tool.' : result.duplicate ? 'This model was already in your library.' : 'Download verified and added to your library.';
         return publicJob(job);
       } catch (error) {
         if (controller.signal.aborted || error?.name === 'AbortError') {
@@ -1066,6 +1098,10 @@ export function createModelLibrary({
       if (oldest) jobs.delete(oldest.id);
     }
     return publicJob(job);
+  }
+
+  function startImageModelDownload() {
+    return startDownload({ repo: STABLE_DIFFUSION_MODEL.repo, path: STABLE_DIFFUSION_MODEL.path, revision: STABLE_DIFFUSION_MODEL.revision });
   }
 
   function getDownload(id) {
@@ -1213,7 +1249,7 @@ export function createModelLibrary({
 
   return {
     initialize, list, get, getByAlias, absolutePath, searchHub, searchHubResult: searchHubData, hubFiles, hubFilesResult: hubFilesData,
-    startDownload, getDownload, listDownloads, listPartials, cancelDownload, waitForDownload,
+    startDownload, startImageModelDownload, getDownload, listDownloads, listPartials, cancelDownload, waitForDownload,
     importStream, remove, publicRecord,
     get activeDownload() { return activeJob() ? publicJob(activeJob()) : null; },
     get records() { return records.map(publicRecord); },

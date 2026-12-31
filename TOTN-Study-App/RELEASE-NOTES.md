@@ -12,8 +12,8 @@ Landing page: [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `68,369,540` bytes (about 65 MB)
-- SHA-256: `1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070`
+- Size: `66,813,065` bytes (about 64 MB)
+- SHA-256: `a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71`
 
 This installer is app only and does not include a model. After install, open
 Library to download or import a GGUF model (for example Qwen3 4B).
@@ -21,16 +21,17 @@ Library to download or import a GGUF model (for example Qwen3 4B).
 The full installer is `release\TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files
 (`release\TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`):
 
-- Total size: `4,478,628,996` bytes (about 4.2 GB)
-- `TOTN-Desk-Setup-1.0.0.exe` (2,059,851 bytes) SHA-256: `e70b64d0ae90fe9be242ede5840aede59d1262ee38df58e683df8e4cfeb17519`
-- `TOTN-Desk-Setup-1.0.0-1.bin` (2,145,423,360 bytes) SHA-256: `545635a87a188706be8639f5f06efe695f31322af6e4dac6991ea21145d79041`
-- `TOTN-Desk-Setup-1.0.0-2.bin` (2,147,483,648 bytes) SHA-256: `bacecd89af02b2ca99d23b0ecd20bdf63ca2037e74303862d13e94e49eb7cdd9`
-- `TOTN-Desk-Setup-1.0.0-3.bin` (183,662,137 bytes) SHA-256: `1d59a49a6f14db1a09fa85a95762342afdcdebf7b8e5b13e4af3a3e006141c3d`
+- Total size: `6,242,260,241` bytes (about 6.2 GB)
+- `TOTN-Desk-Setup-1.0.0.exe` (2,059,770 bytes) SHA-256: `4939b0cab395886fc2c739e856161ff0940e12230805933c0b20d637c2b60701`
+- `TOTN-Desk-Setup-1.0.0-1.bin` (2,145,423,872 bytes) SHA-256: `fc28fa85e66b77cf5579f3bd4a6203897e2a9c4c2d55d5f5e54fa44a96da0d58`
+- `TOTN-Desk-Setup-1.0.0-2.bin` (2,147,483,648 bytes) SHA-256: `379009b4ad56247ead0a10773abd6d94f4b779ee71a57244cd118cb06a335140`
+- `TOTN-Desk-Setup-1.0.0-3.bin` (1,947,292,951 bytes) SHA-256: `b2b13b9706ffc5a655f5b12b2120905ac22667a72b1385ec663f6c6d02fe91cd`
 
-It includes one bundled model: the Qwen3 4B text model (about 2.4 GB). The
-model file is an optional component, so you can clear it for a smaller install.
-The full installer also bundles the Qwen2-VL 2B OCR model (about 1.6 GB) via
-the `ocr` component, so picture reading works offline. Clear it for a smaller
+It includes three bundled models: the Qwen3 4B text model (about 2.4 GB) via
+the `model` component, the Qwen2-VL 2B OCR model (about 1.6 GB) via the `ocr`
+component, so picture reading works offline, and the Stable Diffusion 1.5
+model (about 1.6 GB) via the `image` component, so the Image tool works
+offline. Each is an optional component, so you can clear it for a smaller
 install.
 
 Verify the file before you run it:
@@ -87,8 +88,11 @@ installer again.
     files (about 1.6 GB) as the `ocr` component. Qwen2.5-VL 3B remains the
     recommended Library download for reading pictures.
   - Image generation is not built in to TOTN. Both installers bundle the
-    stable-diffusion.cpp program (about 53 MB) in the `image-tool` folder; add a
-    Stable Diffusion 1.5 GGUF model file to use it.
+    stable-diffusion.cpp program (about 53 MB) in the `image-tool` folder. The
+    full installer also includes the Stable Diffusion 1.5 model (about 1.6 GB)
+    via the `image` component, so the Image tool works offline. The app-only
+    installer can download the model from the Image tool (size and SHA-256
+    checked), or you can add a Stable Diffusion 1.5 GGUF model file to use it.
   - Native multimodal models: **Other model options** now has a Native
     multimodal models group with the recommended Qwen2.5-VL 3B Instruct
     (about 2.8 GB with its image-reader file, works with the bundled llama.cpp
@@ -108,8 +112,8 @@ installer again.
     pass-through worker and reloads once, without a manual refresh.
   - Per-user install in `%LOCALAPPDATA%\TOTN Desk`; no administrator rights
     needed.
-  - Full install with the bundled Qwen3 4B model, app-only install without
-    models, or custom install without the model.
+  - Full install with the bundled Qwen3 4B, OCR, and Stable Diffusion models,
+    app-only install without models, or custom install without the models.
   - Uninstall from Windows Settings. The uninstaller asks before it removes the
     App Mode browser profile and the models folder. Silent uninstall and the
     No button keep your data.

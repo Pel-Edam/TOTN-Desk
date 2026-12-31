@@ -15,8 +15,8 @@ page is at [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff.si
 
 - [TOTN-Desk-Setup-1.0.0.exe](https://github.com/Pel-Edam/TOTN-Desk/releases/download/v1.0.0/TOTN-Desk-Setup-1.0.0.exe)
   (app only, about 64 MB)
-- Size: `68,369,540` bytes
-- SHA-256: `1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070`
+- Size: `66,813,065` bytes
+- SHA-256: `a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71`
 
 This installer has the app but no model. After install, open Library to
 download or import a GGUF model (Qwen3 4B is the default). Check the SHA-256
@@ -29,7 +29,8 @@ certutil -hashfile TOTN-Desk-Setup-1.0.0.exe SHA256
 The installer is not code-signed. Windows SmartScreen may show a warning. If it
 does, select **More info > Run anyway** only after the hash matches.
 
-The full installer with the bundled Qwen3 4B model (about 4.2 GB) is not on
+The full installer with the bundled Qwen3 4B, Qwen2-VL 2B OCR, and Stable
+Diffusion 1.5 models (about 6.2 GB) is not on
 GitHub Releases, because GitHub limits each release file to 2 GiB. See
 `TOTN-Study-App/RELEASE-NOTES.md` for details.
 

@@ -38,8 +38,8 @@ the model Library or download a model.
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `68,369,540` bytes (about 65 MB)
-- SHA-256: `1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070`
+- Size: `66,813,065` bytes (about 64 MB)
+- SHA-256: `a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71`
 
 The installer installs for the current user in `%LOCALAPPDATA%\TOTN Desk`. It
 does not need administrator rights. This installer is app only and does not
@@ -47,23 +47,26 @@ include a model. After install, open Library to download or import a GGUF
 model (for example Qwen3 4B).
 
 The full installer (`release\TOTN-Desk-Setup-1.0.0.exe` plus its disk-span
-files, about 4.2 GB) includes
-one bundled model: the Qwen3 4B text model (about 2.4 GB). The full install
-offers the model as a component, so you can clear it for a smaller install.
-The full installer also bundles the Qwen2-VL 2B OCR model (about 1.6 GB) via the
-`ocr` component, so picture reading works offline. Clear it for a smaller install.
+files, about 6.2 GB) includes
+the Qwen3 4B text model (about 2.4 GB) via the `model` component. The full
+installer also bundles the Qwen2-VL 2B OCR model (about 1.6 GB) via the `ocr`
+component, so picture reading works offline, and the Stable Diffusion 1.5 model
+(about 1.6 GB) via the `image` component, so the Image tool works offline. Clear
+any component for a smaller install.
 
 ## System requirements
 
 - Windows 10 or Windows 11, 64-bit (x64).
 - x64 processor (CPU only; no graphics card is needed).
 - 8 GB RAM or more recommended. Peak memory has not been measured yet.
-- About 4 GB free disk space for the full install (the bundled Qwen3 4B model).
+- About 6 GB free disk space for the full install (the bundled models).
   More space is needed for extra models.
 - Google Chrome for the app window (Microsoft Edge is used when Chrome is not
   installed). Microsoft Edge is also needed for PDF export.
-- Both installers bundle the optional stable-diffusion.cpp image tool
-  (about 53 MB) in the `image-tool` folder, so image generation works offline.
+- Both installers bundle the stable-diffusion.cpp image tool (about 53 MB) in
+  the `image-tool` folder. The full installer also bundles the Stable Diffusion
+  1.5 model (about 1.6 GB) via the `image` component, so image generation works
+  offline.
 - Internet is optional. It is needed only for Library search and model download.
 
 ## Verify the download
@@ -83,7 +86,7 @@ Get-FileHash .\TOTN-Desk-Setup-1.0.0.exe -Algorithm SHA256
 The result must match this hash exactly:
 
 ```
-1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070
+a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71
 ```
 
 If it does not match, do not run the installer. Download it again.
@@ -136,9 +139,15 @@ links, and licence text are in `RUNTIME-SOURCES.md` and
 
 TOTN's bundled AI engine cannot make images. For CPU image generation, use
 Stable Diffusion 1.5 with the stable-diffusion.cpp program. Both installers
-bundle this tool in the `image-tool` folder (about 53 MB), so it works
-offline after install. You still need a Stable Diffusion 1.5 GGUF model file. Open Library in TOTN and use the "Open image tool"
-button, or see `RUNTIME-SOURCES.md` and the `image-tool` folder.
+bundle this tool in the `image-tool` folder (about 53 MB). The full installer
+also bundles the Stable Diffusion 1.5 GGUF model (about 1.6 GB) via the
+`image` component, so image generation works offline after install. The
+app-only installer can download the same model from the Image tool; TOTN
+checks its size (1,763,578,176 bytes) and SHA-256 before use. You can also put
+a model file in the `image-tool` folder or in
+`models\hub\second-state\stable-diffusion-v1-5-GGUF`. Open Library in TOTN and
+use the "Open image tool" button, or see `RUNTIME-SOURCES.md` and the
+`image-tool` folder.
 
 ## Pin TOTN Desk to the taskbar
 

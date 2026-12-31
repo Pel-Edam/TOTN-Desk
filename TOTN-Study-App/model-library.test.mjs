@@ -732,3 +732,46 @@ test('unapproved ModelScope mirror redirects are refused before any file is writ
   assert.equal((await library.list()).length, 1);
   await assert.rejects(stat(join(modelsDir, 'hub', 'owner', 'repo', 'fixture.gguf')), { code: 'ENOENT' });
 });
+test('image model download uses the reviewed size and hash, skips the catalog, and stays out of the chat library', async t => {
+  const bytes = Buffer.concat([gguf(0x5a), Buffer.alloc(24, 0x5b)]);
+  const calls = [];
+  const fetchImpl = async (input) => {
+    const url = String(input);
+    calls.push({ url });
+    if (url.includes('/tree/')) throw new Error('catalog should not be read for the image model');
+    if (url.includes('/resolve/')) return new Response(bytes, { status: 200, headers: { 'Content-Length': String(bytes.length) } });
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+  const { library, modelsDir } = await fixture(t, fetchImpl, {
+    imageModelPreset: { size: bytes.length, sha256: sha256(bytes), fileName: 'stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf' },
+  });
+  const started = library.startImageModelDownload();
+  const finished = await library.waitForDownload(started.id);
+  assert.equal(finished.state, 'complete', finished.message);
+  assert.equal(finished.modelId, null);
+  assert.equal(finished.message, 'Download verified for the Image tool.');
+  assert.equal((await library.list()).length, 1, 'the image model is not added to the chat model library');
+  const destination = join(modelsDir, 'hub', 'second-state', 'stable-diffusion-v1-5-GGUF', 'stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf');
+  assert.deepEqual(await readFile(destination), bytes);
+  assert.ok(calls.some(call => call.url.includes('huggingface.co/second-state/stable-diffusion-v1-5-GGUF/resolve/main/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf')));
+  assert.ok(calls.every(call => !call.url.includes('/tree/')));
+});
+
+test('image model download rejects a wrong SHA-256 and removes the partial file', async t => {
+  const bytes = Buffer.concat([gguf(0x5c), Buffer.alloc(24, 0x5d)]);
+  const fetchImpl = async input => {
+    const url = String(input);
+    if (url.includes('/resolve/')) return new Response(bytes, { status: 200, headers: { 'Content-Length': String(bytes.length) } });
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+  const { library, modelsDir } = await fixture(t, fetchImpl, {
+    imageModelPreset: { size: bytes.length, sha256: 'f'.repeat(64), fileName: 'stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf' },
+  });
+  const started = library.startImageModelDownload();
+  const finished = await library.waitForDownload(started.id);
+  assert.equal(finished.state, 'error');
+  assert.match(finished.message, /SHA-256/);
+  assert.equal((await library.list()).length, 1);
+  const folder = join(modelsDir, 'hub', 'second-state', 'stable-diffusion-v1-5-GGUF');
+  assert.deepEqual(await readdir(folder).catch(() => []), []);
+});

@@ -44,6 +44,7 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 Name: "core"; Description: "TOTN Desk application"; Types: full compact custom; Flags: fixed
 Name: "model"; Description: "Bundled default model (Qwen3 4B, about 2.4 GB) - clear this box for a smaller install"; Types: full
 Name: "ocr"; Description: "Bundled OCR model (Qwen2-VL 2B, about 1.6 GB) for reading pictures - clear this box for a smaller install"; Types: full
+Name: "image"; Description: "Bundled Stable Diffusion 1.5 model (about 1.6 GB) for the Image tool - clear this box for a smaller install"; Types: full
 #endif
 
 [Tasks]
@@ -55,6 +56,7 @@ Source: "*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubd
 Source: "models\Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf"; DestDir: "{app}\models"; Flags: ignoreversion; Components: model
 Source: "models\Qwen2-VL-2B-Instruct-Q4_K_M.gguf"; DestDir: "{app}\models"; Flags: ignoreversion; Components: ocr
 Source: "models\mmproj-Qwen2-VL-2B-Instruct-Q8_0.gguf"; DestDir: "{app}\models"; Flags: ignoreversion; Components: ocr
+Source: "models\hub\second-state\stable-diffusion-v1-5-GGUF\stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf"; DestDir: "{app}\models\hub\second-state\stable-diffusion-v1-5-GGUF"; Flags: ignoreversion; Components: image
 #endif
 
 [InstallDelete]

@@ -44,16 +44,25 @@ Stable Diffusion 1.5 with the separate stable-diffusion.cpp program:
 https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF and
 https://github.com/leejet/stable-diffusion.cpp. The stable-diffusion.cpp CPU x64
 files (master-1307-0a45f1e, including `sd-cli.exe` and its DLLs) are bundled in
-the `image-tool/` folder of both installers (about 53 MB). The model GGUF file is
-not bundled; put it where stable-diffusion.cpp expects it. The Library help
-text in `study.html`, `How to use.txt`, and `README.md` now say the tool is
-bundled in both installers.
+the `image-tool/` folder of both installers (about 53 MB). The Stable Diffusion
+1.5 model file `stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf` (`1,763,578,176`
+bytes, SHA-256
+`d0555243938c62faeefb4ac93f6c7a053ad373a4290c5256bce229aeb193bf94`, CreativeML
+OpenRAIL-M licence) is bundled in the full installer via the `image` component
+and installs to `models/hub/second-state/stable-diffusion-v1-5-GGUF/`; the
+app-only installer does not include it. The app-only installer can download the
+same model from the Image tool through the local download manager: the expected
+size and SHA-256 are fixed to the reviewed values above, with the same GGUF
+header, exact-size, and final SHA-256 checks. The downloaded file goes to the
+same folder and is not added to the chat model library. The Library help text in `study.html`,
+`How to use.txt`, and `README.md` now say the full installer includes the
+model.
 
 ## Release installers
 
-- App-only installer: `release-apponly/TOTN-Desk-Setup-1.0.0.exe`, `68,369,540` bytes (about 65 MB), SHA-256 `1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070`. `README.md`, `TOTN-Study-App/README.md`, `RELEASE-NOTES.md`, `RUNTIME-SOURCES.md`, and `site/index.html` record this hash; `update-release-hashes.mjs` rewrites those app-only hash lines. This file is on the GitHub Release `v1.0.0`.
-- Full installer: `release/TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files (`TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`), total `4,478,628,996` bytes (about 4.2 GB). `TOTN-Desk-Setup-1.0.0.exe` is `2,059,851` bytes, SHA-256 `e70b64d0ae90fe9be242ede5840aede59d1262ee38df58e683df8e4cfeb17519`; `-1.bin` is `2,145,423,360` bytes, SHA-256 `545635a87a188706be8639f5f06efe695f31322af6e4dac6991ea21145d79041`; `-2.bin` is `2,147,483,648` bytes, SHA-256 `bacecd89af02b2ca99d23b0ecd20bdf63ca2037e74303862d13e94e49eb7cdd9`; `-3.bin` is `183,662,137` bytes, SHA-256 `1d59a49a6f14db1a09fa85a95762342afdcdebf7b8e5b13e4af3a3e006141c3d`. It contains the Qwen3 4B model and the Qwen2-VL 2B OCR files (see the OCR note above). It is not on GitHub Releases, because GitHub limits each release file to 2 GiB. Both installers include `llama.cpp-vulkan/` (GPU support) and `image-tool/` (stable-diffusion.cpp); the app-only installer has no `.gguf` files.
-- Current build staging check (2026-12-30): the app-only installer was rebuilt from a clean staging copy (`git archive HEAD TOTN-Study-App` plus the local `node/`, `llama.cpp/`, `llama.cpp-vulkan/`, and `image-tool/` folders). Its `models/library.json` held only the one default Qwen3 4B record. The full installer files on disk are dated 2026-12-30. The rebuilt installers were not installed or launched after this build.
+- App-only installer: `release-apponly/TOTN-Desk-Setup-1.0.0.exe`, `66,813,065` bytes (about 64 MB), SHA-256 `a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71`. `README.md`, `TOTN-Study-App/README.md`, `RELEASE-NOTES.md`, `RUNTIME-SOURCES.md`, and `site/index.html` record this hash; `update-release-hashes.mjs` rewrites those app-only hash lines. Upload this file to replace the GitHub Release `v1.0.0` asset so the published download matches this hash.
+- Full installer: `release/TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files (`TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`), total `6,242,260,241` bytes (about 6.2 GB). `TOTN-Desk-Setup-1.0.0.exe` is `2,059,770` bytes, SHA-256 `4939b0cab395886fc2c739e856161ff0940e12230805933c0b20d637c2b60701`; `-1.bin` is `2,145,423,872` bytes, SHA-256 `fc28fa85e66b77cf5579f3bd4a6203897e2a9c4c2d55d5f5e54fa44a96da0d58`; `-2.bin` is `2,147,483,648` bytes, SHA-256 `379009b4ad56247ead0a10773abd6d94f4b779ee71a57244cd118cb06a335140`; `-3.bin` is `1,947,292,951` bytes, SHA-256 `b2b13b9706ffc5a655f5b12b2120905ac22667a72b1385ec663f6c6d02fe91cd`. It contains the Qwen3 4B model, the Qwen2-VL 2B OCR files (see the OCR note above), and the Stable Diffusion 1.5 model (`image` component; see the image generation note above). It is not on GitHub Releases, because GitHub limits each release file to 2 GiB. Both installers include `llama.cpp-vulkan/` (GPU support) and `image-tool/` (stable-diffusion.cpp); the app-only installer has no `.gguf` files.
+- Current build staging check (2026-12-31): the full installer was rebuilt from a clean staging copy of the latest tracked working-tree source and docs plus the local `node/`, `llama.cpp/`, `llama.cpp-vulkan/`, `image-tool/`, the bundled `.gguf` files, and the Stable Diffusion 1.5 model under `models/hub/second-state/stable-diffusion-v1-5-GGUF/`. No local model library, catalog cache, or runtime state files were included. It includes the Stable Diffusion model on-demand download in the Image tool, the new UI, the updated app-only installer hash, and the latest docs. Its own sizes and SHA-256 values above were written to the docs after the build. The files on disk are dated 2026-12-31. The rebuilt installer was not installed or launched after this build.
 - Earlier build staging check (2026-12-27; historical): the rebuild used a clean staging copy. Its `models/library.json` held only the one bundled Qwen3 4B record. The OCR files, Qwen2.5-VL local records and files, runtime state files, and catalog cache were left out. An earlier install check on 2026-12-26 covered an older full installer with the OCR component.
 
 ## llama.cpp runtime

@@ -12,7 +12,7 @@ import { generateDeck, EXAMPLES } from './slides.mjs';
 import { createPptx } from './pptx.mjs';
 import { validateStudyGuide } from './study-data.mjs';
 import { createStudyAi } from './study-ai.mjs';
-import { DEFAULT_MODEL, ModelError } from './model-library.mjs';
+import { DEFAULT_MODEL, STABLE_DIFFUSION_MODEL, ModelError } from './model-library.mjs';
 import { createDefaultModelRuntime } from './model-runtime.mjs';
 import { checkForUpdate } from './update-check.mjs';
 import { createErrorLog, ERROR_LOG_NAME } from './error-log.mjs';
@@ -312,7 +312,7 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
     }
     return null;
   }
-  // The Stable Diffusion 1.5 GGUF file is not bundled. Look in the image-tool folder, a few model folders,
+  // The Stable Diffusion 1.5 GGUF file is bundled in the full installer. Look in the image-tool folder, a few model folders,
   // and an optional TOTN_SD_MODEL path; the first Stable Diffusion named file wins.
   const SD_NAME = /(?:stable[-_ ]?diffusion|sd[-_ ]?1\.?5|sd15)/i;
   const IMAGE_OUTPUT_DIR = join(appRoot, 'image-output');
@@ -823,13 +823,25 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
         return response.end(pdf);
         } finally { pdfActive = false; }
       }
-      // Image tool: stable-diffusion.cpp (sd-cli.exe) is bundled in image-tool/. The model GGUF file is not.
+      // Image tool: stable-diffusion.cpp (sd-cli.exe) is bundled in image-tool/. The full installer also bundles the model GGUF.
       const SD_MODEL_URL = 'https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF';
       if (pathname === '/api/image-tool/status' && request.method === 'GET') {
         if (request.headers['x-totn-local'] !== '1') return json(response, 403, { error: 'Open TOTN locally to use this.' });
         const tool = Boolean(findImageToolDir());
         const model = findImageModel();
-        return json(response, 200, { available: Boolean(tool && model), tool, model: model ? model.name : null, busy: imageToolBusy, modelUrl: SD_MODEL_URL });
+        const download = modelLibrary
+          ? modelLibrary.listDownloads().find(job => job.repo === STABLE_DIFFUSION_MODEL.repo && job.path === STABLE_DIFFUSION_MODEL.path) || null
+          : null;
+        return json(response, 200, {
+          available: Boolean(tool && model), tool, model: model ? model.name : null, busy: imageToolBusy, modelUrl: SD_MODEL_URL,
+          needsModel: Boolean(tool && !model), modelSize: STABLE_DIFFUSION_MODEL.size, modelSha256: STABLE_DIFFUSION_MODEL.sha256, download,
+        });
+      }
+      if (pathname === '/api/image-tool/download-model' && request.method === 'POST') {
+        if (request.headers['x-totn-local'] !== '1' || request.headers.origin !== `http://${request.headers.host}`) return json(response, 403, { error: 'Open TOTN locally to use this.' });
+        if (!modelLibrary) return json(response, 503, { error: 'Model downloads are not configured in this embedded server.' });
+        try { return json(response, 202, { download: modelLibrary.startImageModelDownload() }); }
+        catch (error) { return json(response, errorStatus(error, 503), { error: errorMessage(error, 'The image model download could not start.') }); }
       }
       if (pathname === '/api/image-tool/generate' && request.method === 'POST') {
         if (request.headers['x-totn-local'] !== '1' || request.headers.origin !== `http://${request.headers.host}`) return json(response, 403, { error: 'Open TOTN locally to use this.' });

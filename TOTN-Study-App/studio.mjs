@@ -511,24 +511,99 @@ export function createStudioController({
   }
   let imageStudioReady = false;
   let imageStudioBusy = false;
+  let imageStudioDownloadTimer = null;
+  let imageStudioDownloadBusy = false;
+  let imageStudioDownloadId = null;
   function imageStudioError(message = '') { $('image-studio-error').textContent = message; show('image-studio-error', Boolean(message)); }
+  function stopImageStudioDownloadPoll() {
+    if (imageStudioDownloadTimer) { clearTimeoutImpl(imageStudioDownloadTimer); imageStudioDownloadTimer = null; }
+  }
+  function downloadProgressText(job) {
+    if (!job) return '';
+    if (['checking', 'downloading', 'cancelling'].includes(job.state)) {
+      const parts = [job.message || 'Downloading…'];
+      if (job.total) parts.push(`${job.percent}%`);
+      if (job.bytesPerSecond) parts.push(`${(job.bytesPerSecond / (1024 * 1024)).toFixed(1)} MB/s`);
+      if (job.etaSeconds !== null && job.etaSeconds !== undefined) parts.push(`${job.etaSeconds >= 60 ? `${Math.ceil(job.etaSeconds / 60)} min` : `${job.etaSeconds} s`} left`);
+      return parts.join(' · ');
+    }
+    if (job.state === 'complete') return 'Download complete. The model passed the size and SHA-256 check.';
+    if (job.state === 'error') return job.message || 'The download could not be completed.';
+    if (job.state === 'cancelled') return 'Download cancelled. Select Resume download to continue from where it stopped.';
+    return job.message || '';
+  }
+  function renderImageStudioDownload(data) {
+    const row = $('image-studio-download-row');
+    const button = $('image-studio-download-model');
+    const cancel = $('image-studio-download-cancel');
+    const statusEl = $('image-studio-download-status');
+    if (!row || !button || !cancel || !statusEl) return;
+    const job = data.download || null;
+    const active = Boolean(job && ['checking', 'downloading', 'cancelling'].includes(job.state));
+    imageStudioDownloadId = job ? job.id : null;
+    const showRow = Boolean(data.needsModel || active || (job && job.state !== 'complete' && !data.available));
+    show('image-studio-download-row', showRow);
+    if (!showRow) { statusEl.textContent = ''; return; }
+    button.textContent = job && ['cancelled', 'error'].includes(job.state) ? 'Resume download' : 'Download model (about 1.6 GB)';
+    button.disabled = active || imageStudioDownloadBusy;
+    cancel.hidden = !active;
+    cancel.disabled = job?.state === 'cancelling';
+    statusEl.textContent = downloadProgressText(job);
+  }
   async function refreshImageStudio() {
     const info = $('image-studio-info');
     const button = $('image-studio-generate');
     if (!info || !button) return;
     button.disabled = true;
+    stopImageStudioDownloadPoll();
     try {
       const response = await fetchImpl('/api/image-tool/status', { headers: managementHeaders() });
       const data = await responseData(response, 'Could not check the image tool.');
       imageStudioReady = Boolean(data.available) && !data.busy;
       if (data.available) info.textContent = `Ready. Model: ${data.model}. Pictures are made on this PC and can take about a minute.`;
       else if (!data.tool) info.textContent = 'The bundled image tool is missing from the image-tool folder. Reinstall TOTN Desk to restore it.';
-      else info.textContent = `Add a Stable Diffusion 1.5 GGUF model file to the image-tool folder or to models/hub/second-state/stable-diffusion-v1-5-GGUF, then reopen this window. Download page: ${data.modelUrl || 'https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF'}`;
+      else info.textContent = 'The Image tool needs the Stable Diffusion 1.5 model (about 1.6 GB). Select Download model. TOTN checks the size and SHA-256 when the download ends.';
       button.disabled = !imageStudioReady || imageStudioBusy;
+      renderImageStudioDownload(data);
+      if (data.download && ['checking', 'downloading', 'cancelling'].includes(data.download.state)) {
+        imageStudioDownloadTimer = setTimeoutImpl(() => { void refreshImageStudio(); }, 1200);
+      } else if (data.download?.state === 'complete' && data.needsModel) {
+        imageStudioDownloadTimer = setTimeoutImpl(() => { void refreshImageStudio(); }, 800);
+      }
     } catch (error) {
       imageStudioReady = false;
       info.textContent = 'Could not check the image tool.';
       imageStudioError(error?.message || 'Could not check the image tool.');
+    }
+  }
+  async function startImageStudioModelDownload() {
+    if (imageStudioDownloadBusy) return;
+    imageStudioDownloadBusy = true;
+    imageStudioError('');
+    const button = $('image-studio-download-model');
+    if (button) button.disabled = true;
+    try {
+      const response = await fetchImpl('/api/image-tool/download-model', { method: 'POST', headers: managementHeaders(true), body: '{}' });
+      await responseData(response, 'The model download could not start.');
+      await refreshImageStudio();
+    } catch (error) {
+      imageStudioError(error?.message || 'The model download could not start.');
+      const current = $('image-studio-download-model');
+      if (current) current.disabled = false;
+    } finally {
+      imageStudioDownloadBusy = false;
+    }
+  }
+  async function cancelImageStudioModelDownload() {
+    if (!imageStudioDownloadId) return;
+    const cancel = $('image-studio-download-cancel');
+    if (cancel) cancel.disabled = true;
+    try {
+      const response = await fetchImpl('/api/models/downloads/cancel', { method: 'POST', headers: managementHeaders(true), body: JSON.stringify({ id: imageStudioDownloadId }) });
+      await responseData(response, 'The download could not be cancelled.');
+      await refreshImageStudio();
+    } catch (error) {
+      imageStudioError(error?.message || 'The download could not be cancelled.');
     }
   }
   function openImageStudio() {
@@ -544,6 +619,7 @@ export function createStudioController({
     $('image-studio-prompt').focus?.();
   }
   function closeImageStudio() {
+    stopImageStudioDownloadPoll();
     const dialog = $('image-studio-dialog');
     if (dialog && typeof dialog.close === 'function') dialog.close();
     else if (dialog) dialog.hidden = true;
@@ -2847,6 +2923,8 @@ export function createStudioController({
     bind('model-switch-dialog', 'cancel', event => { event.preventDefault(); closeModelSwitch(); });
     bind('image-studio-close', 'click', closeImageStudio);
     bind('image-studio-generate', 'click', () => { void generateImageStudio(); });
+    bind('image-studio-download-model', 'click', () => { void startImageStudioModelDownload(); });
+    bind('image-studio-download-cancel', 'click', () => { void cancelImageStudioModelDownload(); });
     bind('image-studio-dialog', 'cancel', event => { event.preventDefault(); closeImageStudio(); });
     bind('studio-new-chat', 'click', newConversation);
     bind('nav-chat', 'click', () => navigate('chat'));
@@ -3040,6 +3118,7 @@ export function createStudioController({
     destroyed = true;
     stopChat(false);
     stopBackgroundPolling();
+    stopImageStudioDownloadPoll();
     if (toastTimer) clearTimeoutImpl(toastTimer);
     searchController?.abort();
     filesController?.abort();

@@ -321,6 +321,9 @@ html[data-theme] .theme-dialog input[type="color"] { border-radius: 9px; }
   background: var(--well);
 }
 .image-studio-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.image-studio-download { display: grid; gap: 8px; margin: 0 0 12px; }
+.image-studio-download .hub-button-row { justify-content: flex-start; }
+.image-studio-download p { margin: 0; }
 
 /* Floating banners */
 #install-banner, #update-banner, #lan-share-btn, #lan-reconnect-banner { border-radius: 14px !important; }

@@ -65,6 +65,12 @@ async function fixture(t, overrides = {}) {
     },
     getDownload(id) { if (id !== 'job-1') throw new ModelError(404, 'Missing job.', 'DOWNLOAD_NOT_FOUND'); return control.downloads[0]; },
     cancelDownload(id) { control.cancellations.push(id); return { ...control.downloads[0], state: 'cancelling' }; },
+    startImageModelDownload() {
+      control.imageDownloads = (control.imageDownloads || 0) + 1;
+      const job = { id: 'job-sd', state: 'checking', received: 0, total: 1763578176, percent: 0, repo: 'second-state/stable-diffusion-v1-5-GGUF', path: 'stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf' };
+      control.downloads = [job];
+      return job;
+    },
     async importStream({ name, expectedSize, chunks, signal }) {
       let received = 0;
       for await (const chunk of chunks) { signal?.throwIfAborted(); received += chunk.length; }
@@ -410,4 +416,24 @@ test('a runtime response with a different model identity is never accepted or re
   assert.equal(control.aiCalls.length, 1);
   control.aiIdentity = '';
   assert.equal((await explain()).model, 'model-one');
+});
+test('image tool status and model download are local-only and use the fixed Stable Diffusion preset', async t => {
+  const { origin, management, control } = await fixture(t);
+  assert.equal((await fetch(origin + '/api/image-tool/status')).status, 403);
+  const statusResponse = await fetch(origin + '/api/image-tool/status', { headers: management() });
+  assert.equal(statusResponse.status, 200);
+  const status = await statusResponse.json();
+  assert.equal(status.modelSize, 1763578176);
+  assert.equal(status.modelSha256, 'd0555243938c62faeefb4ac93f6c7a053ad373a4290c5256bce229aeb193bf94');
+  const forbidden = await fetch(origin + '/api/image-tool/download-model', {
+    method: 'POST', headers: { 'X-TOTN-Local': '1', 'Content-Type': 'application/json' }, body: '{}',
+  });
+  assert.equal(forbidden.status, 403);
+  const started = await fetch(origin + '/api/image-tool/download-model', { method: 'POST', headers: management(true), body: '{}' });
+  assert.equal(started.status, 202);
+  const body = await started.json();
+  assert.equal(body.download.state, 'checking');
+  assert.equal(control.imageDownloads, 1);
+  const after = await (await fetch(origin + '/api/image-tool/status', { headers: management() })).json();
+  assert.equal(after.download.id, 'job-sd');
 });
