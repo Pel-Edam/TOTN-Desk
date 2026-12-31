@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TOTN-Study-App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --test *.test.mjs
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: TOTN-Study-App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Stage Node binary
+        shell: pwsh
+        run: |
+          $v = "20.18.0"
+          Invoke-WebRequest "https://nodejs.org/dist/v$v/node-v$v-win-x64.zip" -OutFile node.zip
+          Expand-Archive node.zip -DestinationPath .
+          if (Test-Path node) { Remove-Item node -Recurse -Force }
+          Rename-Item "node-v$v-win-x64" "node"
+          Remove-Item node.zip
+      - name: Build app-only installer
+        run: |
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" TOTN-Desk-AppOnly.iss
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: TOTN-Study-App/release-apponly/*.exe
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TOTN-Study-App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Linux tarball
+        run: |
+          chmod +x build-linux-x64.sh
+          # Node is provided by setup-node; point the script at it.
+          export TOTN_NODE_DIR="$(dirname $(dirname $(which node)))"
+          # llama.cpp and sd-cli must be supplied; skip if absent (best effort).
+          if [ -d llama.cpp ] && [ -d image-tool ]; then
+            ./build-linux-x64.sh
+          else
+            echo "llama.cpp/image-tool not present; building source-only tarball is not supported by this script."
+            exit 1
+          fi
+      - name: Upload tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-tarball
+          path: TOTN-Study-App/*.tar.gz
+
+  release:
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true
