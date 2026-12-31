@@ -38,8 +38,8 @@ the model Library or download a model.
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `68,284,486` bytes (about 65 MB)
-- SHA-256: `1fd69d8668f092b5fd1a81869ccdee21a68fb19daa9cbe8fb4436212e5f2ad6c`
+- Size: `68,369,540` bytes (about 65 MB)
+- SHA-256: `1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070`
 
 The installer installs for the current user in `%LOCALAPPDATA%\TOTN Desk`. It
 does not need administrator rights. This installer is app only and does not
@@ -83,7 +83,7 @@ Get-FileHash .\TOTN-Desk-Setup-1.0.0.exe -Algorithm SHA256
 The result must match this hash exactly:
 
 ```
-1fd69d8668f092b5fd1a81869ccdee21a68fb19daa9cbe8fb4436212e5f2ad6c
+1cee1215be350f0a67b56e76defa83cf6454e59ab1b7a775b807be3d922d6070
 ```
 
 If it does not match, do not run the installer. Download it again.

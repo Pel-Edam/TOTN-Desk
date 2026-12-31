@@ -852,7 +852,7 @@ test('Ink can ask a follow-up about the last image without attaching it again', 
   assert.equal(controller.conversations[0].messages.length, 4);
   assert.equal(controller.conversations[0].messages[2].content, '[Image: photo.jpg] What colour is it?');
   assert.equal(controller.conversations[0].messages[3].mode, 'image');
-  assert.doesNotMatch(values.get('totn-conversations-v1'), /data:image/);
+  assert.doesNotMatch(values.get('totn-conversations-v1'), /base64,AAAA/);
   assert.equal(reuse.hidden, false, 'the last image stays available for more follow-ups');
 });
 

@@ -132,14 +132,14 @@ html[data-theme] .studio-prompt { border-bottom-color: var(--line); color: var(-
 html[data-theme] .studio-prompt:hover { background: var(--surface-2); border-bottom-color: var(--secondary); }
 html[data-theme] .studio-prompt strong { color: var(--accent-text); }
 html[data-theme] .studio-prompt span { color: var(--muted); }
-html[data-theme] .studio-message { border-left-color: var(--line); color: var(--text); }
-html[data-theme] .studio-message.user { background: var(--accent-tint); border-left-color: var(--accent); color: var(--text); }
-html[data-theme] .studio-message p { color: var(--text); }
+html[data-theme] .studio-message { border-left-color: var(--line); }
+html[data-theme] .studio-message.user { background: var(--accent-tint); border-left-color: var(--accent); }
+
 html[data-theme] .studio-chat-log { scrollbar-color: var(--line) transparent; }
 html[data-theme] .studio-error { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-line); }
 html[data-theme] .studio-composer { background: var(--surface); border-color: var(--line); box-shadow: 5px 5px 0 var(--surface-3); }
 html[data-theme] .studio-composer:focus-within { border-color: var(--accent); box-shadow: 5px 5px 0 var(--accent-tint); }
-html[data-theme] .studio-composer textarea { color: var(--text); }
+
 html[data-theme] .studio-composer textarea::placeholder { color: var(--muted); }
 html[data-theme] .studio-composer-actions { border-top-color: var(--line); }
 html[data-theme] .studio-button.primary, html[data-theme] #study-view .button.primary,
@@ -172,6 +172,28 @@ html[data-theme] #hub-import-file::file-selector-button { background: var(--surf
 html[data-theme] .hub-files-panel, html[data-theme] .hub-details { border-top-color: var(--line); }
 html[data-theme] .hub-details code { color: var(--accent-text); }
 html[data-theme] .hub-download-card progress { accent-color: var(--secondary); }
+
+/* Chat view: follow the active theme instead of the old dark panel. */
+html[data-theme] .studio-chat-heading h1 { color: var(--text); }
+html[data-theme] .studio-chat-heading > p:last-child { color: var(--muted); }
+html[data-theme] .studio-eyebrow { color: var(--secondary); }
+html[data-theme] .studio-chat-empty { background: var(--surface); border-color: var(--line); }
+html[data-theme] .studio-prompt { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+html[data-theme] .studio-prompt:hover { background: var(--surface); border-color: var(--accent); }
+html[data-theme] .studio-prompt strong { color: var(--accent-text); }
+html[data-theme] .studio-prompt span { color: var(--muted); }
+html[data-theme] .studio-chat-log { background: var(--bg); border-color: var(--line); }
+html[data-theme] .studio-message { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+html[data-theme] .studio-message.user { background: var(--accent-tint); border-color: var(--accent-line); color: var(--text); }
+html[data-theme] .studio-message-label { color: var(--muted); }
+html[data-theme] .studio-message.user .studio-message-label { color: var(--secondary); }
+html[data-theme] .studio-message small { color: var(--muted); }
+html[data-theme] .studio-message-image { border-color: var(--line); }
+html[data-theme] .studio-chat-status { color: var(--muted); }
+html[data-theme] .studio-composer-actions > span { color: var(--muted); }
+html[data-theme] .studio-text-button { color: var(--secondary); }
+html[data-theme] .studio-text-button:hover { color: var(--text); }
+html[data-theme] .studio-privacy { color: var(--muted); }
 
 /* Guide view */
 html[data-theme] #study-view .app-header { background: var(--surface); border-bottom-color: var(--line); }

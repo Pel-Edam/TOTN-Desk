@@ -253,7 +253,7 @@ function cleanConversations(value) {
     for (const message of item.messages.slice(-MAX_MESSAGES)) {
       if (!message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string' || !message.content.trim()) continue;
       if (message.content.length > (message.role === 'user' ? 500 : 8000)) continue;
-      messages.push({ role: message.role, content: message.content, ...(message.role === 'assistant' && typeof message.model === 'string' ? { model: message.model.slice(0, 200) } : {}), ...(message.role === 'assistant' && message.mode === 'image' ? { mode: 'image' } : {}), ...(message.role === 'assistant' && typeof message.visionModel === 'string' ? { visionModel: message.visionModel.slice(0, 200) } : {}), ...(message.role === 'assistant' && typeof message.visionReading === 'string' ? { visionReading: message.visionReading.slice(0, 4000) } : {}) });
+      messages.push({ role: message.role, content: message.content, ...(message.role === 'user' && typeof message.thumbnail === 'string' && /^data:image\//.test(message.thumbnail) && message.thumbnail.length <= 20000 ? { thumbnail: message.thumbnail } : {}), ...(message.role === 'assistant' && typeof message.model === 'string' ? { model: message.model.slice(0, 200) } : {}), ...(message.role === 'assistant' && message.mode === 'image' ? { mode: 'image' } : {}), ...(message.role === 'assistant' && typeof message.visionModel === 'string' ? { visionModel: message.visionModel.slice(0, 200) } : {}), ...(message.role === 'assistant' && typeof message.visionReading === 'string' ? { visionReading: message.visionReading.slice(0, 4000) } : {}) });
     }
     result.push({
       id: item.id,
@@ -738,7 +738,7 @@ export function createStudioController({
     return { 'X-TOTN-Local': '1', ...(json ? { 'Content-Type': 'application/json' } : {}) };
   }
   function currentConversation() { return conversations.find(item => item.id === currentId) || null; }
-  function storeSize() { return conversations.reduce((total, item) => total + item.title.length + item.messages.reduce((sum, message) => sum + message.content.length, 0), 0); }
+  function storeSize() { return conversations.reduce((total, item) => total + item.title.length + item.messages.reduce((sum, message) => sum + message.content.length + (typeof message.thumbnail === 'string' ? message.thumbnail.length : 0), 0), 0); }
 
   function persistConversations() {
     while (storeSize() > MAX_STORE_CHARS && conversations.length > 1) {
@@ -1021,7 +1021,28 @@ export function createStudioController({
           details.append(element('p', '', message.visionReading));
           article.append(details);
         }
-      } else article.append(element('p', '', message.content));
+      } else {
+        const imageMatch = /^\[Image: ([^\]]+)\]/.exec(message.content);
+        const lastImage = currentLastImage();
+        let previewSrc = null;
+        let previewAlt = 'Sent image';
+        if (imageMatch) {
+          if (typeof message.thumbnail === 'string' && message.thumbnail) {
+            previewSrc = message.thumbnail;
+            previewAlt = imageMatch[1] || 'Sent image';
+          } else if (lastImage && lastImage.name === imageMatch[1] && lastImage.dataUrl) {
+            previewSrc = lastImage.dataUrl;
+            previewAlt = lastImage.name || 'Sent image';
+          }
+        }
+        if (previewSrc) {
+          const preview = element('img', 'studio-message-image');
+          preview.src = previewSrc;
+          preview.alt = previewAlt;
+          article.append(preview);
+        }
+        article.append(element('p', '', message.content));
+      }
       if (message.role === 'assistant' && message.model) article.append(element('small', '', message.mode === 'image'
         ? `Model: ${message.model}${message.visionModel ? ` · Image reading from ${message.visionModel}` : ''}; check details against the original image.`
         : `Model: ${message.model} · Built-in knowledge; verify important facts.`));
@@ -1427,6 +1448,31 @@ export function createStudioController({
     if (!/^data:image\/(?:png|jpeg|webp);base64,/.test(dataUrl)) throw new Error('The image could not be prepared. Choose a PNG, JPEG, or WebP image.');
     if (dataUrl.length > MAX_IMAGE_DATA_URL_CHARS) throw new Error('This image is too large to send. Try a smaller image.');
     return dataUrl;
+  }
+
+  async function makeThumbnailFromDataUrl(dataUrl) {
+    if (typeof dataUrl !== 'string' || !/^data:image\//.test(dataUrl)) return null;
+    if (typeof win.Image === 'undefined' || typeof doc.createElement !== 'function') return null;
+    try {
+      const img = new win.Image();
+      const loaded = await new Promise(resolve => {
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = dataUrl;
+      });
+      if (!loaded) return null;
+      const max = 96;
+      const width = img.naturalWidth || img.width || 1;
+      const height = img.naturalHeight || img.height || 1;
+      const scale = Math.min(1, max / Math.max(width, height));
+      const canvas = doc.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext?.('2d');
+      if (!context || typeof canvas.toDataURL !== 'function') return null;
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.6);
+    } catch { return null; }
   }
 
   function inferImageTask(question) {
@@ -2228,7 +2274,8 @@ export function createStudioController({
     if (!options.reuse) reuseLastImage = false;
     const originalId = status.activeId;
     const defaultModel = status.activeModel;
-    conversation.messages.push({ role: 'user', content: (message ? `[Image: ${file.name}] ${message}` : `[Image: ${file.name}]`).slice(0, 500) });
+    const userImageMessage = { role: 'user', content: (message ? `[Image: ${file.name}] ${message}` : `[Image: ${file.name}]`).slice(0, 500) };
+    conversation.messages.push(userImageMessage);
     if (conversation.messages.length === 1) conversation.title = (message || file.name).replace(/\s+/g, ' ').slice(0, 80);
     conversation.messages = trimMessages(conversation.messages);
     conversation.updatedAt = now();
@@ -2272,6 +2319,7 @@ export function createStudioController({
           switchedForVision = true;
         }
         const dataUrl = options.dataUrl || await prepareImage(file);
+        userImageMessage.thumbnail = await makeThumbnailFromDataUrl(dataUrl);
         if (chatController !== controller) return;
         const task = inferImageTask(message);
         $('studio-chat-status').textContent = `${visionModel} is reading the image; ${defaultModel} will write the answer…`;
@@ -2370,6 +2418,7 @@ export function createStudioController({
         }
       }
       const dataUrl = options.dataUrl || await prepareImage(file);
+      userImageMessage.thumbnail = await makeThumbnailFromDataUrl(dataUrl);
       if (chatController !== controller) return;
       const task = inferImageTask(message);
       const response = await fetchImpl('/api/study/ai/image/stream', {

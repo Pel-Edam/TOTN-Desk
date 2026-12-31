@@ -73,29 +73,30 @@ img.studio-brand-mark { background: transparent; box-shadow: none; object-fit: c
 .studio-attach-actions span { color: var(--muted); font-size: 8px; line-height: 1.5; }
 .studio-chat-column { width: min(880px, 100%); min-height: calc(100dvh - 61px); padding: 40px 30px 22px; display: flex; flex-direction: column; }
 .studio-chat-heading { margin: 0 auto 27px; max-width: 690px; text-align: center; }
-.studio-eyebrow { margin: 0 0 9px; color: #9f4c32; font-size: 9px; font-weight: 750; letter-spacing: 1.6px; }
-.studio-chat-heading h1 { margin: 0 0 12px; color: #e6f2f5; font-size: clamp(28px, 3.2vw, 42px); font-weight: 600; letter-spacing: -1.5px; }
-.studio-chat-heading > p:last-child { margin: 0; color: #819aa5; font-size: 12px; line-height: 1.7; }
+.studio-eyebrow { margin: 0 0 9px; color: var(--secondary, #9f4c32); font-size: 9px; font-weight: 750; letter-spacing: 1.6px; }
+.studio-chat-heading h1 { margin: 0 0 12px; color: var(--text, #e6f2f5); font-size: clamp(28px, 3.2vw, 42px); font-weight: 600; letter-spacing: -1.5px; }
+.studio-chat-heading > p:last-child { margin: 0; color: var(--muted, #819aa5); font-size: 12px; line-height: 1.7; }
 .studio-chat-empty { margin: 5px 0 28px; }
 .studio-prompt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-.studio-prompt { min-height: 112px; padding: 16px; border: 1px solid #233a44; border-radius: 12px; background: #111e24; color: #c4d8df; text-align: left; }
+.studio-prompt { min-height: 112px; padding: 16px; border: 1px solid var(--line, #233a44); border-radius: 12px; background: var(--surface-2, #111e24); color: var(--text, #c4d8df); text-align: left; }
 .studio-prompt:hover { transform: translateY(-2px); border-color: #356372; background: #14262e; }
 .studio-prompt strong { display: block; margin-bottom: 8px; color: #d9edf2; font-size: 12px; }
 .studio-prompt span { display: block; color: #77919c; font-size: 10px; line-height: 1.55; }
 .studio-chat-log { width: 100%; max-height: calc(100dvh - 390px); min-height: 130px; margin: 0 0 20px; padding: 4px 5px 4px 0; overflow-y: auto; display: flex; flex: 1; flex-direction: column; gap: 15px; scrollbar-width: thin; }
-.studio-message { max-width: 86%; padding: 13px 16px; border: 1px solid #243a44; border-radius: 14px 14px 14px 4px; background: #111f25; color: #d5e5ea; font-size: 13px; line-height: 1.7; }
-.studio-message.user { align-self: flex-end; border-color: #2b5662; border-radius: 14px 14px 4px 14px; background: #17323b; color: #24332d; }
+.studio-message { max-width: 86%; padding: 13px 16px; border: 1px solid var(--line, #243a44); border-radius: 14px 14px 14px 4px; background: var(--surface-2, #111f25); color: var(--text, #d5e5ea); font-size: 13px; line-height: 1.7; }
+.studio-message.user { align-self: flex-end; border-color: var(--accent-line, #2b5662); border-radius: 14px 14px 4px 14px; background: var(--accent-tint, #17323b); color: var(--text, #d5e5ea); }
 .studio-message.assistant { align-self: flex-start; }
 .studio-message.pending { opacity: .65; }
-.studio-message-label { display: block; margin-bottom: 5px; color: #6f96a3; font-size: 8px; font-weight: 750; letter-spacing: 1.1px; text-transform: uppercase; }
+.studio-message-label { display: block; margin-bottom: 5px; color: var(--muted, #6f96a3); font-size: 8px; font-weight: 750; letter-spacing: 1.1px; text-transform: uppercase; }
 .studio-message.user .studio-message-label { color: #9f4c32; }
 .studio-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.studio-message small { display: block; margin-top: 7px; color: #66828d; font-size: 9px; }
-.studio-chat-status { min-height: 17px; margin: 0 0 7px; color: #78939e; font-size: 10px; line-height: 1.6; text-align: center; }
+.studio-message-image { display: block; max-width: 220px; max-height: 160px; width: auto; height: auto; margin: 0 0 8px; border-radius: 8px; border: 1px solid var(--line, #243a44); object-fit: cover; }
+.studio-message small { display: block; margin-top: 7px; color: var(--muted, #66828d); font-size: 9px; }
+.studio-chat-status { min-height: 17px; margin: 0 0 7px; color: var(--muted, #78939e); font-size: 10px; line-height: 1.6; text-align: center; }
 .studio-error { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--bad-line); border-radius: 8px; background: var(--bad-bg); color: var(--bad); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
-.studio-composer { position: sticky; bottom: 0; z-index: 5; margin-top: auto; padding: 12px; border: 1px solid #2a4652; border-radius: 15px; background: #111e24; box-shadow: 0 10px 35px #00000045; }
+.studio-composer { position: sticky; bottom: 0; z-index: 5; margin-top: auto; padding: 12px; border: 1px solid var(--line, #2a4652); border-radius: 15px; background: var(--surface, #111e24); box-shadow: 0 10px 35px var(--shadow, #00000045); }
 .studio-composer:focus-within { border-color: #3d7b8c; box-shadow: 0 0 0 3px #b660420d, 0 10px 35px #00000045; }
-.studio-composer textarea { width: 100%; min-height: 54px; max-height: 180px; padding: 4px 5px; resize: vertical; border: 0; outline: 0; background: transparent; color: #24332d; font-size: 13px; line-height: 1.6; box-shadow: none; }
+.studio-composer textarea { width: 100%; min-height: 54px; max-height: 180px; padding: 4px 5px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--text, #d5e5ea); font-size: 13px; line-height: 1.6; box-shadow: none; }
 .studio-composer textarea:focus { border: 0; box-shadow: none; }
 .studio-composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 9px; border-top: 1px solid #20343d; }
 .studio-composer-actions > span { color: #5f7b86; font-size: 8px; line-height: 1.5; }
@@ -107,7 +108,7 @@ img.studio-brand-mark { background: transparent; box-shadow: none; object-fit: c
 .studio-button.small { min-height: 31px; padding: 5px 10px; font-size: 10px; }
 .studio-text-button { padding: 5px; border: 0; background: transparent; color: #9f4c32; font-size: 10px; }
 .studio-text-button:hover { color: #244a3b; text-decoration: underline; }
-.studio-privacy { max-width: 760px; margin: 13px auto 0; display: flex; align-items: flex-start; justify-content: center; gap: 6px; color: #5f7a85; font-size: 9px; line-height: 1.65; text-align: center; }
+.studio-privacy { max-width: 760px; margin: 13px auto 0; display: flex; align-items: flex-start; justify-content: center; gap: 6px; color: var(--muted, #5f7a85); font-size: 9px; line-height: 1.65; text-align: center; }
 .studio-privacy .icon { width: 12px; margin-top: 1px; }
 .studio-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .studio-models-view { padding: 34px 28px 40px; }
