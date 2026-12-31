@@ -12,8 +12,8 @@ Landing page: [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `68,479,024` bytes (about 65 MB)
-- SHA-256: `0f23daed51c038d0f2012968ed8864e481b78d3409429b7e53e2a7b76faee331`
+- Size: `68,284,486` bytes (about 65 MB)
+- SHA-256: `1fd69d8668f092b5fd1a81869ccdee21a68fb19daa9cbe8fb4436212e5f2ad6c`
 
 This installer is app only and does not include a model. After install, open
 Library to download or import a GGUF model (for example Qwen3 4B).
