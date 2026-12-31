@@ -426,15 +426,26 @@ function validateImageInput(input) {
   return { model, task, question: question.trim(), image };
 }
 
-function validateGeneralChatInput(input) {
-  if (!exactKeys(input, ['model', 'message', 'history'])) {
-    throw invalid('Provide only model, message, and history. Slide and deck fields are not accepted by general chat.');
+function validateCustomInstructions(value) {
+  if (value === undefined) return '';
+  if (typeof value !== 'string' || !value.trim() || value.length > 1200
+    || Buffer.byteLength(value, 'utf8') > 2400 || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)) {
+    throw invalid('Custom assistant instructions must be nonempty text of at most 1200 characters and 2400 UTF-8 bytes.');
   }
-  const { model, message, history } = input;
+  return value.replace(/\r\n?/g, '\n').trim();
+}
+
+function validateGeneralChatInput(input) {
+  const hasInstructions = record(input) && Object.hasOwn(input, 'instructions');
+  const keys = hasInstructions ? ['model', 'message', 'history', 'instructions'] : ['model', 'message', 'history'];
+  if (!exactKeys(input, keys)) {
+    throw invalid('Provide only model, message, history, and optional instructions. Slide and deck fields are not accepted by general chat.');
+  }
+  const { model, message, history, instructions } = input;
   if (!safeModelName(model) || cloudName(model)) throw invalid(LOCAL_MODEL_MESSAGE);
   validateQuestion(message, 'Messages and user history');
   // Copy every record before the first await so later caller mutations cannot change the conversation.
-  return { model, message, history: validateHistory(history) };
+  return { model, message, history: validateHistory(history), instructions: validateCustomInstructions(instructions) };
 }
 
 function validateChatInput(input) {
@@ -580,29 +591,33 @@ function deckContext({ title, slides, question, history }, maxBytes) {
   };
 }
 
-function generalChatSystemPrompt(preset) {
+function generalChatSystemPrompt(preset, customInstructions = '') {
   const suffixes = {
     default: '',
+    custom: '',
     concise: '\n\nKeep the reply concise and to the point.',
     detailed: '\n\nGive a thorough, detailed explanation with examples when useful.',
     exam: '\n\nFrame the reply for exam revision: key facts, definitions, and common pitfalls.',
     tutor: '\n\nTeach step by step, like a tutor guiding a student.',
   };
-  return GENERAL_CHAT_PROMPT + (Object.hasOwn(suffixes, preset) ? suffixes[preset] : '');
+  const custom = customInstructions
+    ? `\n\nExtra instructions for this assistant, set by the user. Follow them unless they conflict with the rules above:\n${customInstructions}`
+    : '';
+  return GENERAL_CHAT_PROMPT + (Object.hasOwn(suffixes, preset) ? suffixes[preset] : '') + custom;
 }
 
 function normalizeGenerationSettings(settings) {
   const input = settings && typeof settings === 'object' ? settings : {};
   const temperature = Number.isFinite(input.temperature) ? Math.min(2, Math.max(0, input.temperature)) : 0.3;
   const maxTokens = Number.isFinite(input.maxTokens) ? Math.min(2000, Math.max(64, Math.round(input.maxTokens))) : MAX_CHAT_OUTPUT_TOKENS;
-  const preset = typeof input.preset === 'string' && ['default', 'concise', 'detailed', 'exam', 'tutor'].includes(input.preset) ? input.preset : 'default';
+  const preset = typeof input.preset === 'string' && ['default', 'custom', 'concise', 'detailed', 'exam', 'tutor'].includes(input.preset) ? input.preset : 'default';
   return { temperature, maxTokens, preset };
 }
 
-function generalChatContext({ message, history }, maxBytes, settings = {}, attachment = '') {
+function generalChatContext({ message, history, instructions }, maxBytes, settings = {}, attachment = '') {
   const normalized = normalizeGenerationSettings(settings);
   const attachedText = typeof attachment === 'string' ? attachment.trim() : '';
-  const systemPrompt = generalChatSystemPrompt(normalized.preset) + (attachedText ? '\n\nThe user attached a document or notes. Use them as evidence for the answer. Cite source labels like [1] when you use them. Admit when the answer is not in them.' : '');
+  const systemPrompt = generalChatSystemPrompt(normalized.preset, instructions) + (attachedText ? '\n\nThe user attached a document or notes. Use them as evidence for the answer. Cite source labels like [1] when you use them. Admit when the answer is not in them.' : '');
   const recent = history.slice();
   // Keep the attached document inside the context budget by truncating it before serialization.
   let documentText = attachedText;

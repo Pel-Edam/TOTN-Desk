@@ -13,7 +13,9 @@ the model Library or download a model.
   For pictures, a vision model can read the image while the active text model
   writes the answer; the checkbox in Ink settings controls this. Voice input and
   read-aloud are available. You can search saved pages, copy a page, and export
-  all pages.
+  all pages. Ink settings include five study presets and a Custom assistant
+  preset that uses your own saved instructions (up to 1200 characters), plus
+  simple tools (calculator, date helpers, and word count).
 - **Guide** – open a `.pptx`, `.md`, `.txt`, or `.pdf` (up to 25 MB, 100
   sections) and get a reading guide written by the local model. Review and edit
   each section, then save the guide as a backup or export a PDF. PDF export uses
@@ -27,8 +29,9 @@ the model Library or download a model.
   your own `.gguf` file (up to 64 GiB), switch models, and remove models you
   added. Active downloads show speed and time left. Search results and file
   lists you open are saved for 30 days so you can browse them offline.
-- **Settings** – reply length, temperature, study preset, use of saved notes,
-  simple tools, two-model pictures, and an opt-in anonymous error report toggle.
+- **Settings** – reply length, temperature, study preset or custom assistant
+  instructions, use of saved notes, simple tools, two-model pictures, and an
+  opt-in anonymous error report toggle.
   Theme and fonts: Light, Dark, or Custom colours, and a text font and heading
   font (Orbitron, System default, Inter, Segoe UI, Trebuchet MS, Georgia,
   Cambria, Verdana, or Consolas). Choices stay in this browser.
@@ -38,8 +41,8 @@ the model Library or download a model.
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `66,813,065` bytes (about 64 MB)
-- SHA-256: `a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71`
+- Size: `66,804,957` bytes (about 64 MB)
+- SHA-256: `4e17bdf3f8deb34e1c80c54a3c24769bf7e8acbc2c7a9c7ffa7ee149479fa6a9`
 
 The installer installs for the current user in `%LOCALAPPDATA%\TOTN Desk`. It
 does not need administrator rights. This installer is app only and does not
@@ -86,7 +89,7 @@ Get-FileHash .\TOTN-Desk-Setup-1.0.0.exe -Algorithm SHA256
 The result must match this hash exactly:
 
 ```
-a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71
+4e17bdf3f8deb34e1c80c54a3c24769bf7e8acbc2c7a9c7ffa7ee149479fa6a9
 ```
 
 If it does not match, do not run the installer. Download it again.

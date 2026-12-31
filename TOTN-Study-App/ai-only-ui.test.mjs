@@ -84,7 +84,7 @@ test('Ink persists bounded conversations and model attribution without attaching
   assert.match(studio, /store\.setItem\(STORAGE_KEY, JSON\.stringify\(conversations\)\)/);
   assert.match(studio, /export function boundedHistory/);
   const send = studio.slice(studio.indexOf('async function sendCurrentMessage'), studio.indexOf('\n  function stopChat'));
-  assert.match(send, /body: JSON\.stringify\(\{ model, message, history \}\)/);
+  assert.match(send, /body: JSON\.stringify\(generalChatBody\(model, message, history\)\)/);
   assert.match(send, /model: result\.model/);
   assert.doesNotMatch(send, /guide\.sections|speakerNotes|slideNumber|points:/);
   assert.match(studio, /const history = boundedHistory\(conversation\.messages\)/);

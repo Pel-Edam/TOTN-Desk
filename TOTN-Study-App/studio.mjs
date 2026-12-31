@@ -1,8 +1,8 @@
 const STORAGE_KEY = 'totn-conversations-v1';
 const INK_SETTINGS_KEY = 'totn-ink-settings-v1';
-const DEFAULT_INK_SETTINGS = { replyLength: 'medium', temperature: 0.3, preset: 'default', useNotes: false, useTools: false, twoModelImages: true, errorReporting: false };
+const DEFAULT_INK_SETTINGS = { replyLength: 'medium', temperature: 0.3, preset: 'default', customInstructions: '', useNotes: false, useTools: false, twoModelImages: true, errorReporting: false };
 const REPLY_LENGTH_TOKENS = { short: 225, medium: 450, long: 900 };
-const VALID_PRESETS = ['default', 'concise', 'detailed', 'exam', 'tutor'];
+const VALID_PRESETS = ['default', 'custom', 'concise', 'detailed', 'exam', 'tutor'];
 const THEME_KEY = 'totn-theme-v1';
 const THEME_PALETTES = {
   light: {
@@ -858,10 +858,12 @@ export function createStudioController({
       const replyLength = ['short', 'medium', 'long'].includes(parsed?.replyLength) ? parsed.replyLength : 'medium';
       const temperature = Number.isFinite(parsed?.temperature) && parsed.temperature >= 0 && parsed.temperature <= 2 ? parsed.temperature : 0.3;
       const preset = VALID_PRESETS.includes(parsed?.preset) ? parsed.preset : 'default';
+      const customInstructions = typeof parsed?.customInstructions === 'string'
+        ? parsed.customInstructions.replace(/\r\n?/g, '\n').slice(0, 1200) : '';
       const useNotes = parsed?.useNotes === true;
       const useTools = parsed?.useTools === true;
       const twoModelImages = parsed?.twoModelImages !== false;
-      inkSettings = { replyLength, temperature, preset, useNotes, useTools, twoModelImages };
+      inkSettings = { replyLength, temperature, preset, customInstructions, useNotes, useTools, twoModelImages };
     } catch { inkSettings = { ...DEFAULT_INK_SETTINGS }; }
   }
   function saveInkSettings() {
@@ -870,10 +872,19 @@ export function createStudioController({
   function currentGenerationSettings() {
     return { temperature: inkSettings.temperature, maxTokens: REPLY_LENGTH_TOKENS[inkSettings.replyLength] || 650, preset: inkSettings.preset };
   }
+  function assistantInstructions() {
+    const text = String(inkSettings.customInstructions || '').trim();
+    return inkSettings.preset === 'custom' && text ? text.slice(0, 1200) : '';
+  }
+  function generalChatBody(model, message, history) {
+    const instructions = assistantInstructions();
+    return instructions ? { model, message, history, instructions } : { model, message, history };
+  }
   function syncSettingsPanel() {
     const reply = $('studio-reply-length'); if (reply) reply.value = inkSettings.replyLength;
     const temp = $('studio-temperature'); if (temp) temp.value = String(inkSettings.temperature);
     const preset = $('studio-study-preset'); if (preset) preset.value = inkSettings.preset;
+    const customInstructions = $('studio-custom-instructions'); if (customInstructions) customInstructions.value = inkSettings.customInstructions || '';
     const useNotes = $('studio-use-notes'); if (useNotes) useNotes.checked = inkSettings.useNotes === true;
     const useTools = $('studio-use-tools'); if (useTools) useTools.checked = inkSettings.useTools === true;
     const twoModels = $('studio-use-two-models'); if (twoModels) twoModels.checked = inkSettings.twoModelImages !== false;
@@ -2205,6 +2216,25 @@ export function createStudioController({
       catch { return 'Calculation failed.'; }
     }
     if (call.tool === 'current_date') return new Date().toISOString();
+    if (call.tool === 'word_count') {
+      const text = String(call.args?.text ?? '');
+      if (!text.trim() || text.length > 5000) return 'Provide text up to 5000 characters.';
+      return String(text.trim().split(/\s+/).length);
+    }
+    if (call.tool === 'days_between') {
+      const parse = value => {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+        if (!match) return null;
+        const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
+        const time = Date.UTC(year, month - 1, day);
+        const date = new Date(time);
+        if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+        return time;
+      };
+      const start = parse(call.args?.start_date); const end = parse(call.args?.end_date);
+      if (start === null || end === null) return 'Use two dates in YYYY-MM-DD form.';
+      return String(Math.round((end - start) / 86400000));
+    }
     return 'Unknown tool.';
   }
 
@@ -2255,7 +2285,7 @@ export function createStudioController({
     conversation.messages = trimMessages(conversation.messages);
     conversation.updatedAt = now();
     moveRecent(conversation);
-    if (inkSettings.useTools) message = `${message}\n\nYou may use tools. To call one, reply with JSON only: {"tool":"calculate","args":{"expression":"..."}}. Tools: calculate(expression), current_date().`;
+    if (inkSettings.useTools) message = `${message}\n\nYou may use tools. To call one, reply with JSON only: {"tool":"calculate","args":{"expression":"..."}}. Tools: calculate(expression), current_date(), word_count(text), days_between(start_date, end_date).`;
     input.value = '';
     chatError();
     const controller = new AbortController();
@@ -2270,7 +2300,7 @@ export function createStudioController({
       const response = await fetchImpl('/api/study/ai/general-chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-TOTN-Temperature': String(genSettings.temperature), 'X-TOTN-Max-Tokens': String(genSettings.maxTokens), 'X-TOTN-Preset': genSettings.preset, 'X-TOTN-Attachment': attachmentId },
-        body: JSON.stringify({ model, message, history }),
+        body: JSON.stringify(generalChatBody(model, message, history)),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(195000)]),
       });
       if (chatController !== controller) return;
@@ -2296,7 +2326,7 @@ export function createStudioController({
             const followupResponse = await fetchImpl('/api/study/ai/general-chat/stream', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'X-TOTN-Temperature': String(genSettings.temperature), 'X-TOTN-Max-Tokens': String(genSettings.maxTokens), 'X-TOTN-Preset': genSettings.preset, 'X-TOTN-Attachment': attachmentId },
-              body: JSON.stringify({ model, message: `Tool result: ${toolResult}`, history: [...history, { role: 'user', content: userMessage }, { role: 'assistant', content: finalAnswer }] }),
+              body: JSON.stringify(generalChatBody(model, `Tool result: ${toolResult}`, [...history, { role: 'user', content: userMessage }, { role: 'assistant', content: finalAnswer }])),
               signal: AbortSignal.any([controller.signal, AbortSignal.timeout(195000)]),
             });
             if (followupResponse.ok) {
@@ -2450,7 +2480,7 @@ export function createStudioController({
             'X-TOTN-Max-Tokens': String(genSettings.maxTokens), 'X-TOTN-Preset': genSettings.preset,
             'X-TOTN-Attachment': attached.id,
           },
-          body: JSON.stringify({ model, message: question, history }),
+          body: JSON.stringify(generalChatBody(model, question, history)),
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(195000)]),
         });
         if (chatController !== controller) return;
@@ -2985,6 +3015,12 @@ export function createStudioController({
     bind('studio-reply-length', 'change', event => { inkSettings.replyLength = event.target.value; saveInkSettings(); syncSettingsPanel(); });
     bind('studio-temperature', 'change', event => { inkSettings.temperature = Number(event.target.value); saveInkSettings(); syncSettingsPanel(); });
     bind('studio-study-preset', 'change', event => { inkSettings.preset = event.target.value; saveInkSettings(); syncSettingsPanel(); });
+    bind('studio-custom-instructions', 'input', event => {
+      const value = String(event.target.value || '').replace(/\r\n?/g, '\n').slice(0, 1200);
+      inkSettings.customInstructions = value;
+      if (event.target.value !== value) event.target.value = value;
+      saveInkSettings();
+    });
     bind('studio-use-notes', 'change', event => { inkSettings.useNotes = Boolean(event.target.checked); saveInkSettings(); syncSettingsPanel(); });
     bind('studio-use-tools', 'change', event => { inkSettings.useTools = Boolean(event.target.checked); saveInkSettings(); syncSettingsPanel(); });
     bind('studio-use-two-models', 'change', event => { inkSettings.twoModelImages = Boolean(event.target.checked); saveInkSettings(); syncSettingsPanel(); renderChat(); });

@@ -344,6 +344,25 @@ test('general chat sends alternating follow-up roles without injecting slide con
   assert.ok(generation.messages[3].content.endsWith('\n/no_think'));
 });
 
+test('general chat accepts optional custom assistant instructions with strict bounds', async () => {
+  const count = aiCalls.length;
+  const response = await fetch(origin + '/api/study/ai/general-chat', {
+    method: 'POST', headers: { ...headers(), 'X-TOTN-Preset': 'custom' },
+    body: JSON.stringify(generalBody({ instructions: 'Use a patient tutor voice.' })),
+  });
+  assert.equal(response.status, 200);
+  const generation = JSON.parse(aiCalls.slice(count)[2].options.body);
+  assert.match(generation.messages[0].content, /Use a patient tutor voice\./);
+  assert.equal(aiCalls.length, count + 3);
+  for (const instructions of ['', '   ', 'x'.repeat(1201), 'a\u0001b', null]) {
+    const bad = await fetch(origin + '/api/study/ai/general-chat', {
+      method: 'POST', headers: headers(), body: JSON.stringify(generalBody({ instructions })),
+    });
+    assert.equal(bad.status, 400, 'rejects instructions: ' + JSON.stringify(instructions).slice(0, 40));
+  }
+  assert.equal(aiCalls.length, count + 3);
+});
+
 test('general chat drops oldest complete exchanges when the reported window is full', async () => {
   aiContext = 1300;
   try {

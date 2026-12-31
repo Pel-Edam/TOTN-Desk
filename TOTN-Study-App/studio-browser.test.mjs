@@ -941,6 +941,53 @@ test('study view exposes progress tracking elements', async t => {
   assert.match(html, /id="study-progress-text"/);
 });
 
+test('Ink custom assistant instructions persist and are sent only with the custom preset', async t => {
+  const { controller, document, calls, values } = await harness(t);
+  const preset = document.getElementById('studio-study-preset');
+  preset.value = 'custom';
+  preset.dispatchEvent({ type: 'change' });
+  const instructions = document.getElementById('studio-custom-instructions');
+  instructions.value = '  Be a patient tutor.  ';
+  instructions.dispatchEvent({ type: 'input' });
+  const saved = JSON.parse(values.get('totn-ink-settings-v1'));
+  assert.equal(saved.preset, 'custom');
+  assert.equal(saved.customInstructions, '  Be a patient tutor.  ');
+  document.getElementById('studio-chat-input').value = 'What is a fraction?';
+  await controller.sendCurrentMessage();
+  const customCall = calls.filter(call => call.path === '/api/study/ai/general-chat/stream').at(-1);
+  assert.equal(customCall.body.instructions, 'Be a patient tutor.');
+  assert.equal(customCall.options.headers['X-TOTN-Preset'], 'custom');
+  preset.value = 'concise';
+  preset.dispatchEvent({ type: 'change' });
+  document.getElementById('studio-chat-input').value = 'Second question';
+  await controller.sendCurrentMessage();
+  const presetCall = calls.filter(call => call.path === '/api/study/ai/general-chat/stream').at(-1);
+  assert.equal(presetCall.body.instructions, undefined);
+  assert.equal(presetCall.options.headers['X-TOTN-Preset'], 'concise');
+});
+
+test('Ink simple tools calculate days between two dates', async t => {
+  let streams = 0;
+  const { controller, document, calls } = await harness(t, { onFetch: call => {
+    if (call.path !== '/api/study/ai/general-chat/stream') return null;
+    streams++;
+    if (streams === 1) {
+      return sse([{ done: true, result: { answer: JSON.stringify({ tool: 'days_between', args: { start_date: '2026-12-31', end_date: '2027-01-10' } }), model: call.body.model, historyExchanges: 0, historyTrimmed: false } }]);
+    }
+    return sse([{ text: 'Ten days.' }, { done: true, result: { answer: 'Ten days.', model: call.body.model, historyExchanges: 0, historyTrimmed: false } }]);
+  } });
+  const tools = document.getElementById('studio-use-tools');
+  tools.checked = true;
+  tools.dispatchEvent({ type: 'change' });
+  document.getElementById('studio-chat-input').value = 'How many days from 2026-12-31 to 2027-01-10?';
+  await controller.sendCurrentMessage();
+  const chats = calls.filter(call => call.path === '/api/study/ai/general-chat/stream');
+  assert.equal(chats.length, 2);
+  assert.match(chats[0].body.message, /days_between\(start_date, end_date\)/);
+  assert.match(chats[1].body.message, /Tool result: 10/);
+  assert.equal(controller.conversations[0].messages.at(-1).content, 'Ten days.');
+});
+
 test('Ink settings persist useNotes and useTools toggles', async t => {
   const { controller, document, values } = await harness(t);
   document.getElementById('studio-use-notes').checked = true;

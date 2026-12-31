@@ -39,6 +39,9 @@ const shortText = (value, maximum, required = true) => typeof value === 'string'
   && (!required || value.trim().length > 0);
 const validPoint = (value, maximum) => shortText(value, maximum);
 const validModel = value => shortText(value, 200);
+const validCustomInstructions = value => value === undefined
+  || (typeof value === 'string' && value.trim().length > 0 && value.length <= 1200
+    && Buffer.byteLength(value, 'utf8') <= 2400 && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value));
 
 // Keep the public boundary aligned with the adapter and the 100-section study-guide contract. In particular,
 // configureGuide sends at most eight sampled slides but slideCount describes the complete imported deck.
@@ -91,8 +94,11 @@ const BODY_VALIDATORS = Object.freeze({
     return characters <= 9000 && data.slides.some(slide => [slide.title, slide.speakerNotes, ...slide.points].some(readable));
   },
   generalChat: data => {
-    if (!exactKeys(data, ['model', 'message', 'history']) || !validModel(data.model) || !readable(data.message)
+    const keys = data && typeof data === 'object' && !Array.isArray(data) && Object.hasOwn(data, 'instructions')
+      ? ['model', 'message', 'history', 'instructions'] : ['model', 'message', 'history'];
+    if (!exactKeys(data, keys) || !validModel(data.model) || !readable(data.message)
       || data.message.length > 500 || Buffer.byteLength(data.message, 'utf8') > 1200
+      || !validCustomInstructions(data.instructions)
       || !Array.isArray(data.history) || data.history.length > 4 || data.history.length % 2 !== 0) return false;
     return data.history.every((entry, index) => {
       if (!exactKeys(entry, ['role', 'content']) || entry.role !== (index % 2 === 0 ? 'user' : 'assistant')
@@ -221,7 +227,7 @@ function readGenerationSettings(request) {
   return {
     temperature: Number.isFinite(temperature) ? temperature : 0.3,
     maxTokens: Number.isFinite(maxTokens) ? maxTokens : 450,
-    preset: ['default', 'concise', 'detailed', 'exam', 'tutor'].includes(preset) ? preset : 'default',
+    preset: ['default', 'custom', 'concise', 'detailed', 'exam', 'tutor'].includes(preset) ? preset : 'default',
   };
 }
 

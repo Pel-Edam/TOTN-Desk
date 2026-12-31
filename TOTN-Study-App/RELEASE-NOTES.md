@@ -12,8 +12,8 @@ Landing page: [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `66,813,065` bytes (about 64 MB)
-- SHA-256: `a9d4bea832c93014e28201d193cb026a97d8fe1ef23b9014096384792873bc71`
+- Size: `66,804,957` bytes (about 64 MB)
+- SHA-256: `4e17bdf3f8deb34e1c80c54a3c24769bf7e8acbc2c7a9c7ffa7ee149479fa6a9`
 
 This installer is app only and does not include a model. After install, open
 Library to download or import a GGUF model (for example Qwen3 4B).
@@ -21,11 +21,11 @@ Library to download or import a GGUF model (for example Qwen3 4B).
 The full installer is `release\TOTN-Desk-Setup-1.0.0.exe` plus its disk-span files
 (`release\TOTN-Desk-Setup-1.0.0-1.bin`, `-2.bin`, `-3.bin`):
 
-- Total size: `6,242,260,241` bytes (about 6.2 GB)
-- `TOTN-Desk-Setup-1.0.0.exe` (2,059,770 bytes) SHA-256: `4939b0cab395886fc2c739e856161ff0940e12230805933c0b20d637c2b60701`
-- `TOTN-Desk-Setup-1.0.0-1.bin` (2,145,423,872 bytes) SHA-256: `fc28fa85e66b77cf5579f3bd4a6203897e2a9c4c2d55d5f5e54fa44a96da0d58`
-- `TOTN-Desk-Setup-1.0.0-2.bin` (2,147,483,648 bytes) SHA-256: `379009b4ad56247ead0a10773abd6d94f4b779ee71a57244cd118cb06a335140`
-- `TOTN-Desk-Setup-1.0.0-3.bin` (1,947,292,951 bytes) SHA-256: `b2b13b9706ffc5a655f5b12b2120905ac22667a72b1385ec663f6c6d02fe91cd`
+- Total size: `6,242,264,928` bytes (about 6.2 GB)
+- `TOTN-Desk-Setup-1.0.0.exe` (2,059,770 bytes) SHA-256: `af27c261af4797b950829f0b765c5d01397a8f53e230df088061fb1a07911166`
+- `TOTN-Desk-Setup-1.0.0-1.bin` (2,145,423,872 bytes) SHA-256: `4e112ec60fc073ad369d663c502ae6f9fdd324d361556e5c935e590eb469ad7c`
+- `TOTN-Desk-Setup-1.0.0-2.bin` (2,147,483,648 bytes) SHA-256: `a9a2f3a2c042c156a44d44615adb8cdd67d84a7f4d3d0b33b6a8e48be9e5df51`
+- `TOTN-Desk-Setup-1.0.0-3.bin` (1,947,297,638 bytes) SHA-256: `e969c55891244dbb06fe4ef1b9045bd120bd04add9d5ae6cde975435de1a4010`
 
 It includes three bundled models: the Qwen3 4B text model (about 2.4 GB) via
 the `model` component, the Qwen2-VL 2B OCR model (about 1.6 GB) via the `ocr`
@@ -73,6 +73,9 @@ installer again.
     `/no_think` text is no longer sent to other vision models, where it made
     the reply junk.
   - Reply length, temperature, and a study preset can be set in Ink settings.
+    A Custom assistant preset uses your own saved instructions (up to 1200
+    characters). Simple tools also include word count and days between two
+    dates.
 - **Guide:**
   - Open a normal `.pptx` (up to 25 MB, 100 slides). PPTX parsing stays in the
     browser.

@@ -184,8 +184,12 @@ Persistent Ink pages
 - The page search box filters Ink pages by title and message text.
 - Export all downloads every Ink page as one totn-ink-pages.json file.
 - Ink settings (Settings button) choose reply length, temperature, and a study
-  preset (default, concise, detailed, exam, tutor), plus "Use saved notes as
-  context" and "Enable simple tools". Settings stay in this browser.
+  preset (default, concise, detailed, exam, tutor, or Custom assistant). The
+  Custom assistant preset also uses your saved custom instructions (up to 1200
+  characters) as extra guidance for Ink. "Use saved notes as context" adds saved
+  notes, and "Enable simple tools" lets Ink use a calculator, the current date,
+  a word counter, and a days-between-dates helper on this PC. Settings stay in
+  this browser.
 - Import pages reads the Export all file back (up to 5 MB) and merges pages
   by id.
 - Settings also has Set or clear PIN (locks Ink with a short PIN), Backup data
