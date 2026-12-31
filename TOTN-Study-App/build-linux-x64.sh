@@ -24,10 +24,18 @@ NODE_BIN=""
 if [ -x "$NODE_DIR/bin/node" ]; then NODE_BIN="$NODE_DIR/bin/node";
 elif [ -x "$NODE_DIR/node" ]; then NODE_BIN="$NODE_DIR/node";
 else NODE_BIN=$(command -v node 2>/dev/null || true); fi
+NODE_VERSION=""
 if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
   say_missing "Node.js 20+ binary. Install Node, or set TOTN_NODE_DIR to a folder with bin/node."
 else
-  echo "  Node: $NODE_BIN"
+  NODE_VERSION=$($NODE_BIN --version 2>/dev/null | sed 's/^v//')
+  NODE_MAJOR=${NODE_VERSION%%.*}
+  case "$NODE_MAJOR" in ''|*[!0-9]*) NODE_MAJOR=0 ;; esac
+  if [ "$NODE_MAJOR" -lt 20 ]; then
+    say_missing "Node.js 20+ (found ${NODE_VERSION:-unknown}). Install Node 20 or newer, or set TOTN_NODE_DIR."
+  else
+    echo "  Node: $NODE_BIN (v$NODE_VERSION)"
+  fi
 fi
 
 # llama-server
@@ -83,6 +91,7 @@ find . -mindepth 1 \
   -name '*.log' -prune -o \
   -name 'TOTN-Desk-errors*.log' -prune -o \
   -name 'integration-verification.json' -prune -o \
+  -name '*.tar.gz' -prune -o \
   -type f -print > "$STAGE_PARENT/filelist.txt"
 # Strip leading ./ so tar stores clean relative paths.
 sed -i 's|^\./||' "$STAGE_PARENT/filelist.txt"
