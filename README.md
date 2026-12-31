@@ -95,6 +95,22 @@ Installers are still Windows-only. On Linux or macOS you run from source:
 
 This path runs the app from source. It is not an installer build.
 
+### Building packages (Linux / macOS)
+
+The release workflow (`.github/workflows/release.yml`) builds Linux and
+macOS tarballs in CI. It downloads Node, llama.cpp, and stable-diffusion.cpp
+automatically. macOS is best-effort: if a download fails, the release still
+ships Windows and Linux artifacts.
+
+To build locally, set these environment variables before running the build
+script:
+
+- `TOTN_NODE_DIR` – folder with `bin/node` (or `node`).
+- `TOTN_LLAMA_DIR` – folder with `llama-server`.
+- `TOTN_SD_DIR` – folder with `sd-cli`.
+
+Then run `build-linux-x64.sh` on Linux or `build-macos.sh` on macOS.
+
 ## Folders
 
 - `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the

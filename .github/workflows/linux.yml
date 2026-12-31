@@ -43,9 +43,18 @@ jobs:
           print(asset['browser_download_url'])
           PY > /tmp/sd.url
           wget -q -O /tmp/sd.zip "$(cat /tmp/sd.url)"
-          mkdir -p image-tool
-          unzip -q /tmp/sd.zip -d image-tool
-          find image-tool -name 'sd-cli' -type f | head -1
+          rm -rf /tmp/sd-extract image-tool
+          mkdir -p /tmp/sd-extract image-tool
+          unzip -q /tmp/sd.zip -d /tmp/sd-extract
+          SD_CLI_PATH=$(find /tmp/sd-extract -name 'sd-cli' -type f | head -1)
+          SD_DIR=$(dirname "$SD_CLI_PATH")
+          cp -a "$SD_DIR"/. image-tool/
+          find /tmp/sd-extract -type f \( -name '*.so*' -o -name '*.dylib*' \) -print0 | while IFS= read -r -d '' f; do
+            b=$(basename "$f")
+            [ -e "image-tool/$b" ] || cp -a "$f" "image-tool/$b"
+          done
+          chmod +x image-tool/sd-cli
+          test -x image-tool/sd-cli
       - name: Build Linux tarball
         run: |
           chmod +x build-linux-x64.sh

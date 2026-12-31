@@ -62,22 +62,110 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Download llama.cpp (CPU, Ubuntu x64)
+        run: |
+          set -e
+          python3 - <<'PY' > /tmp/llama.url
+          import json, urllib.request
+          releases = json.load(urllib.request.urlopen('https://api.github.com/repos/ggml-org/llama.cpp/releases'))
+          rel = next(r for r in releases if any(a['name'].endswith('bin-ubuntu-x64.tar.gz') for a in r['assets']))
+          asset = next(a for a in rel['assets'] if a['name'].endswith('bin-ubuntu-x64.tar.gz'))
+          print(asset['browser_download_url'])
+          PY
+          wget -q -O /tmp/llama.tar.gz "$(cat /tmp/llama.url)"
+          mkdir -p llama.cpp
+          tar -xzf /tmp/llama.tar.gz -C llama.cpp --strip-components=1
+          test -x llama.cpp/llama-server
+      - name: Download stable-diffusion.cpp (CPU, Ubuntu x64)
+        run: |
+          set -e
+          python3 - <<'PY' > /tmp/sd.url
+          import json, urllib.request
+          rel = json.load(urllib.request.urlopen('https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest'))
+          asset = next(a for a in rel['assets'] if a['name'].endswith('x86_64.zip') and 'cuda' not in a['name'] and 'rocm' not in a['name'] and 'vulkan' not in a['name'])
+          print(asset['browser_download_url'])
+          PY
+          wget -q -O /tmp/sd.zip "$(cat /tmp/sd.url)"
+          rm -rf /tmp/sd-extract image-tool
+          mkdir -p /tmp/sd-extract image-tool
+          unzip -q /tmp/sd.zip -d /tmp/sd-extract
+          SD_CLI_PATH=$(find /tmp/sd-extract -name 'sd-cli' -type f | head -1)
+          SD_DIR=$(dirname "$SD_CLI_PATH")
+          cp -a "$SD_DIR"/. image-tool/
+          find /tmp/sd-extract -type f \( -name '*.so*' -o -name '*.dylib*' \) -print0 | while IFS= read -r -d '' f; do
+            b=$(basename "$f")
+            [ -e "image-tool/$b" ] || cp -a "$f" "image-tool/$b"
+          done
+          chmod +x image-tool/sd-cli
+          test -x image-tool/sd-cli
       - name: Build Linux tarball
         run: |
           chmod +x build-linux-x64.sh
-          # Node is provided by setup-node; point the script at it.
-          export TOTN_NODE_DIR="$(dirname $(dirname $(which node)))"
-          # llama.cpp and sd-cli must be supplied; skip if absent (best effort).
-          if [ -d llama.cpp ] && [ -d image-tool ]; then
-            ./build-linux-x64.sh
-          else
-            echo "llama.cpp/image-tool not present; building source-only tarball is not supported by this script."
-            exit 1
-          fi
+          export TOTN_NODE_DIR="$(dirname "$(dirname "$(which node)")")"
+          ./build-linux-x64.sh
       - name: Upload tarball
         uses: actions/upload-artifact@v4
         with:
           name: linux-tarball
+          path: TOTN-Study-App/*.tar.gz
+
+  build-macos:
+    needs: test
+    runs-on: macos-latest
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: TOTN-Study-App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Download llama.cpp (macOS arm64)
+        run: |
+          set -e
+          python3 - <<'PY' > /tmp/llama.url
+          import json, urllib.request
+          releases = json.load(urllib.request.urlopen('https://api.github.com/repos/ggml-org/llama.cpp/releases'))
+          rel = next(r for r in releases if any(a['name'].endswith('bin-macos-arm64.tar.gz') for a in r['assets']))
+          asset = next(a for a in rel['assets'] if a['name'].endswith('bin-macos-arm64.tar.gz'))
+          print(asset['browser_download_url'])
+          PY
+          curl -sL -o /tmp/llama.tar.gz "$(cat /tmp/llama.url)"
+          mkdir -p llama.cpp
+          tar -xzf /tmp/llama.tar.gz -C llama.cpp --strip-components=1
+          test -x llama.cpp/llama-server
+      - name: Download stable-diffusion.cpp (macOS arm64)
+        run: |
+          set -e
+          python3 - <<'PY' > /tmp/sd.url
+          import json, urllib.request
+          rel = json.load(urllib.request.urlopen('https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest'))
+          asset = next(a for a in rel['assets'] if 'Darwin' in a['name'] and 'arm64' in a['name'] and a['name'].endswith('.zip'))
+          print(asset['browser_download_url'])
+          PY
+          curl -sL -o /tmp/sd.zip "$(cat /tmp/sd.url)"
+          rm -rf /tmp/sd-extract image-tool
+          mkdir -p /tmp/sd-extract image-tool
+          unzip -q /tmp/sd.zip -d /tmp/sd-extract
+          SD_CLI_PATH=$(find /tmp/sd-extract -name 'sd-cli' -type f | head -1)
+          SD_DIR=$(dirname "$SD_CLI_PATH")
+          cp -a "$SD_DIR"/. image-tool/
+          find /tmp/sd-extract -type f \( -name '*.dylib*' -o -name '*.so*' \) -print0 | while IFS= read -r -d '' f; do
+            b=$(basename "$f")
+            [ -e "image-tool/$b" ] || cp -a "$f" "image-tool/$b"
+          done
+          chmod +x image-tool/sd-cli
+          test -x image-tool/sd-cli
+      - name: Build macOS tarball
+        run: |
+          chmod +x build-macos.sh
+          export TOTN_NODE_DIR="$(dirname "$(dirname "$(which node)")")"
+          ./build-macos.sh
+      - name: Upload tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-tarball
           path: TOTN-Study-App/*.tar.gz
 
   release:

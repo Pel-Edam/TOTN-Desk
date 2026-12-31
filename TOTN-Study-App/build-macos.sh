@@ -86,7 +86,7 @@ find . -mindepth 1 \
   -name 'integration-verification.json' -prune -o \
   -name '*.tar.gz' -prune -o \
   -type f -print > "$STAGE_PARENT/filelist.txt"
-sed -i 's|^\./||' "$STAGE_PARENT/filelist.txt"
+sed -i '' 's|^\./||' "$STAGE_PARENT/filelist.txt"
 grep -v '^$' "$STAGE_PARENT/filelist.txt" > "$STAGE_PARENT/filelist.clean.txt" && mv "$STAGE_PARENT/filelist.clean.txt" "$STAGE_PARENT/filelist.txt"
 tar -czf "$STAGE_PARENT/base.tar.gz" -C "$DIR" -T "$STAGE_PARENT/filelist.txt"
 tar -xzf "$STAGE_PARENT/base.tar.gz" -C "$STAGE"
