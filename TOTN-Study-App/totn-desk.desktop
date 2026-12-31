@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=TOTN Desk
+Comment=Local study studio with Ink chat and reading guides
+Exec=sh -c 'cd "$(dirname "%k")" && ./start-totn.sh'
+Type=Application
+Terminal=true
+Icon=utilities-terminal
+Categories=Education;Office;
+StartupNotify=true

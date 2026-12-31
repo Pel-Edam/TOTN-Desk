@@ -1,8 +1,8 @@
 # TOTN Desk
 
-TOTN Desk is an offline study studio for Windows 10/11 (64-bit). Linux and
-macOS support is in progress. It runs on
-your own PC and uses local GGUF models. Notes, files, and questions stay on
+TOTN Desk is an offline study studio. It runs on Windows 10/11 (64-bit).
+Linux and macOS are supported by running from source. It uses local GGUF
+models. Notes, files, and questions stay on
 this computer. Internet is used only for Library search and model download.
 
 ![TOTN Desk Ink chat with a local model](TOTN-Study-App/site/images/screenshot-chat.png)
@@ -54,10 +54,11 @@ The app needs Windows 10/11 x64, 8 GB RAM or more, and Google Chrome (Microsoft
 Edge is used when Chrome is not installed). See `TOTN-Study-App/README.md` for
 install details and model options.
 
-## Linux and macOS (in progress)
+## Linux and macOS
 
-TOTN Desk is built and tested on Windows first. Linux and macOS support is
-in progress. Parts of the app already work on those systems:
+TOTN Desk runs on Linux and macOS from source. The app, model runtime,
+image tool, and PDF export are cross-platform. The Inno Setup installers and
+bundled runtimes are Windows-only. Parts that already work on Linux and macOS:
 
 - **Start script** – `TOTN-Study-App/start-totn.sh` starts the app and the
   local model on Linux and macOS.
@@ -71,12 +72,9 @@ in progress. Parts of the app already work on those systems:
 - **PDF export** – `study-pdf.mjs` renders PDFs with Chrome, Chromium, or
   Edge in headless mode on Linux and macOS.
 
-Some parts are still Windows-only:
+Installers are still Windows-only. On Linux or macOS you run from source:
 
-- **Installers** – the Inno Setup installers and the bundled runtimes are
-  Windows-only. On Linux or macOS you run from source.
-
-### How to try it on Linux or macOS
+### How to run on Linux or macOS
 
 1. Install Node.js 20 or newer. Use your system package manager or the
    official installer. Make sure `node` is on your PATH.
@@ -95,7 +93,7 @@ Some parts are still Windows-only:
 4. If the browser does not open, go to http://127.0.0.1:4317/study.
 5. Open Library and load a local GGUF model.
 
-This path is for testing only. It is not an accepted or supported release.
+This path runs the app from source. It is not an installer build.
 
 ## Folders
 
