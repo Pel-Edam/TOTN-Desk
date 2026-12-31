@@ -12,8 +12,8 @@ Landing page: [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `66,804,957` bytes (about 64 MB)
-- SHA-256: `4e17bdf3f8deb34e1c80c54a3c24769bf7e8acbc2c7a9c7ffa7ee149479fa6a9`
+- Size: `68,463,742` bytes (about 65 MB)
+- SHA-256: `67edd94cf7f4abc90e35cd65999c1f0693e9814359935e4fcac59a150659dace`
 
 This installer is app only and does not include a model. After install, open
 Library to download or import a GGUF model (for example Qwen3 4B).
@@ -51,6 +51,10 @@ installer again.
 
 ## What is new
 
+- **GPU settings:** the Library active AI engine card has a **GPU settings**
+  screen. Choose automatic GPU use or CPU only, and set GPU layers (automatic
+  or 0 to 999). The settings are saved on this PC. Select **Save and restart
+  TOTN** to apply them.
 - **New visual identity:** warm paper-and-ink theme with forest and terracotta
   accents, serif reading headings, a new logo, and a new favicon.
 - **Theme and fonts:** the Theme dialog offers Light, Dark, or Custom colours and

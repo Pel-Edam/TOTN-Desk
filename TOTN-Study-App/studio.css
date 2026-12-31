@@ -464,7 +464,7 @@ img.studio-brand-mark { background: transparent; box-shadow: none; transform: no
 .studio-settings-panel { display: grid; gap: 12px; }
 .studio-settings-panel h2 { margin: 0 0 4px; font-size: 16px; }
 .studio-settings-field { display: grid; gap: 4px; font-size: 12px; }
-.studio-settings-field select, .studio-settings-field textarea { padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--text); font-size: 12px; font-family: inherit; }
+.studio-settings-field select, .studio-settings-field input[type="text"], .studio-settings-field textarea { padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--text); font-size: 12px; font-family: inherit; }
 .studio-compare-dialog { max-width: 760px; width: 94vw; }
 .studio-compare-result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
 .studio-compare-result:empty { display: none; }

@@ -13,7 +13,8 @@ import { createPptx } from './pptx.mjs';
 import { validateStudyGuide } from './study-data.mjs';
 import { createStudyAi } from './study-ai.mjs';
 import { DEFAULT_MODEL, STABLE_DIFFUSION_MODEL, ModelError } from './model-library.mjs';
-import { createDefaultModelRuntime } from './model-runtime.mjs';
+import { createDefaultModelRuntime, hasVulkanRuntime } from './model-runtime.mjs';
+import { DEFAULT_GPU_SETTINGS, applyGpuSettingsToEnv, readGpuSettings, validateGpuSettings, writeGpuSettings } from './gpu-settings.mjs';
 import { checkForUpdate } from './update-check.mjs';
 import { createErrorLog, ERROR_LOG_NAME } from './error-log.mjs';
 
@@ -308,19 +309,21 @@ async function extractDocumentText(filename, buffer) {
   throw new Error('Unsupported file type. Use PDF, DOCX, or a text file.');
 }
 
-export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = null, modelRuntime = null, visionRuntime = null, modelLibrary = null, renderPdf = null, receiptStore = createGenerationReceiptStore(), spawnImpl = null, exitImpl = null, errorLog = null } = {}) {
-  const appRoot = dirname(fileURLToPath(import.meta.url));
+export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = null, modelRuntime = null, visionRuntime = null, modelLibrary = null, renderPdf = null, receiptStore = createGenerationReceiptStore(), spawnImpl = null, exitImpl = null, errorLog = null, appRoot = dirname(fileURLToPath(import.meta.url)) } = {}) {
+  const gpuSettingsDir = resolve(appRoot, 'models');
+  const gpuBackendAvailable = () => process.platform === 'win32' && existsSync(resolve(appRoot, 'llama.cpp-vulkan', 'llama-server.exe')) && hasVulkanRuntime();
   function findImageToolDir() {
     const envPath = process.env.TOTN_SD_DIR || '';
     const candidates = [envPath, join(appRoot, 'image-tool')].filter(Boolean);
     for (const dir of candidates) {
-      if (existsSync(join(dir, 'sd-cli.exe'))) return dir;
+      if (existsSync(join(dir, imageToolBinary))) return dir;
     }
     return null;
   }
   // The Stable Diffusion 1.5 GGUF file is bundled in the full installer. Look in the image-tool folder, a few model folders,
   // and an optional TOTN_SD_MODEL path; the first Stable Diffusion named file wins.
   const SD_NAME = /(?:stable[-_ ]?diffusion|sd[-_ ]?1\.?5|sd15)/i;
+  const imageToolBinary = process.platform === 'win32' ? 'sd-cli.exe' : 'sd-cli';
   const IMAGE_OUTPUT_DIR = join(appRoot, 'image-output');
   let imageToolBusy = false;
   function ggufFilesIn(dir) {
@@ -551,6 +554,40 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
         }
         if (typeof child.unref === 'function') child.unref();
         json(response, 200, { lanMode: enabled, restarted: true });
+        setTimeout(() => (exitImpl || process.exit)(0), 500);
+        return;
+      }
+      if (request.method === 'GET' && pathname === '/api/runtime/gpu-settings') {
+        if (!managementAllowed()) return;
+        const saved = await readGpuSettings(gpuSettingsDir);
+        return json(response, 200, { settings: saved || { ...DEFAULT_GPU_SETTINGS }, gpuAvailable: gpuBackendAvailable(), platform: process.platform });
+      }
+      if (request.method === 'POST' && pathname === '/api/runtime/gpu-settings') {
+        if (!managementAllowed()) return;
+        if (!jsonBodyAllowed()) return;
+        const body = await readJson(request);
+        let settings;
+        try { settings = validateGpuSettings(body); }
+        catch (error) { return json(response, 400, { error: errorMessage(error, 'Choose GPU acceleration and GPU layers.') }); }
+        try { await writeGpuSettings(gpuSettingsDir, settings); }
+        catch { return json(response, 500, { error: 'The GPU settings could not be saved.' }); }
+        return json(response, 200, { settings, gpuAvailable: gpuBackendAvailable(), platform: process.platform, restartRequired: true });
+      }
+      if (request.method === 'POST' && pathname === '/api/runtime/restart') {
+        if (!managementAllowed()) return;
+        const serverDir = dirname(fileURLToPath(import.meta.url));
+        const spawn = spawnImpl || (await import('node:child_process')).spawn;
+        const child = spawn(process.execPath, [resolve(serverDir, 'lan-restart.cjs'), '2000', process.env.TOTN_LAN === '1' ? '1' : '0'], { detached: true, stdio: 'ignore' });
+        const spawned = await new Promise(done => {
+          child.once('spawn', () => done(true));
+          child.once('error', () => done(false));
+        });
+        if (!spawned) {
+          try { child.kill(); } catch {}
+          return json(response, 500, { error: 'Could not restart TOTN. Close and open TOTN to apply the settings.', restarted: false });
+        }
+        if (typeof child.unref === 'function') child.unref();
+        json(response, 200, { restarted: true });
         setTimeout(() => (exitImpl || process.exit)(0), 500);
         return;
       }
@@ -861,7 +898,7 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
         if (steps < 1 || steps > 30) return json(response, 400, { error: 'Steps must be between 1 and 30.' });
         const seed = Number.isInteger(body?.seed) && body.seed >= 0 && body.seed <= 2147483647 ? body.seed : -1;
         const toolDir = findImageToolDir();
-        if (!toolDir) return json(response, 503, { error: 'The image tool is missing from the image-tool folder. Reinstall TOTN Desk to restore sd-cli.exe.' });
+        if (!toolDir) return json(response, 503, { error: 'The image tool is missing from the image-tool folder. Reinstall TOTN Desk to restore the image tool.' });
         const model = findImageModel();
         if (!model) return json(response, 503, { error: 'Add a Stable Diffusion 1.5 GGUF model file, then try again.', needsModel: true, modelUrl: SD_MODEL_URL });
         if (imageToolBusy) return json(response, 409, { error: 'An image is already being made. Wait for it to finish.' });
@@ -876,7 +913,7 @@ export function createAppServer({ studyAi = createStudyAi(), visionStudyAi = nul
           const outcome = await new Promise(resolvePromise => {
             let tail = '';
             let child;
-            try { child = runner(join(toolDir, 'sd-cli.exe'), args, { cwd: toolDir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); }
+            try { child = runner(join(toolDir, imageToolBinary), args, { cwd: toolDir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); }
             catch (error) { resolvePromise({ error: `The image tool could not start: ${error.message}` }); return; }
             const collect = chunk => { tail = (tail + String(chunk)).slice(-1500); };
             child.stdout?.on?.('data', collect);
@@ -934,25 +971,43 @@ const APP_WINDOW_BROWSERS = [
   { executable: 'chrome.exe', folder: ['Google', 'Chrome', 'Application'], profile: '.chrome-app-profile' },
   { executable: 'msedge.exe', folder: ['Microsoft', 'Edge', 'Application'], profile: '.edge-app-profile' },
 ];
+const DARWIN_APP_BROWSERS = [
+  { executable: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', profile: '.chrome-app-profile' },
+  { executable: '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', profile: '.edge-app-profile' },
+  { executable: '/Applications/Chromium.app/Contents/MacOS/Chromium', profile: '.chrome-app-profile' },
+];
+const LINUX_APP_BROWSERS = [
+  { executable: '/usr/bin/google-chrome', profile: '.chrome-app-profile' },
+  { executable: '/usr/bin/google-chrome-stable', profile: '.chrome-app-profile' },
+  { executable: '/usr/bin/chromium', profile: '.chrome-app-profile' },
+  { executable: '/usr/bin/chromium-browser', profile: '.chrome-app-profile' },
+  { executable: '/usr/bin/microsoft-edge', profile: '.edge-app-profile' },
+  { executable: '/usr/bin/microsoft-edge-stable', profile: '.edge-app-profile' },
+];
 
-function findAppBrowsers() {
-  if (process.platform !== 'win32') return [];
-  const roots = [
-    process.env['ProgramFiles(x86)'],
-    process.env.ProgramFiles,
-    process.env.ProgramW6432,
-    process.env.LOCALAPPDATA,
-    'C:\\Program Files (x86)',
-    'C:\\Program Files',
-  ].filter(Boolean);
-  const found = [];
-  for (const browser of APP_WINDOW_BROWSERS) {
-    for (const root of roots) {
-      const executable = join(root, ...browser.folder, browser.executable);
-      if (existsSync(executable)) { found.push({ executable, profile: browser.profile }); break; }
+export function findAppBrowsers({ platform = process.platform, env = process.env } = {}) {
+  const custom = env.TOTN_APP_BROWSER;
+  if (custom && existsSync(custom)) return [{ executable: custom, profile: '.custom-app-profile' }];
+  if (platform === 'win32') {
+    const roots = [
+      env['ProgramFiles(x86)'],
+      env.ProgramFiles,
+      env.ProgramW6432,
+      env.LOCALAPPDATA,
+      'C:\\Program Files (x86)',
+      'C:\\Program Files',
+    ].filter(Boolean);
+    const found = [];
+    for (const browser of APP_WINDOW_BROWSERS) {
+      for (const root of roots) {
+        const executable = join(root, ...browser.folder, browser.executable);
+        if (existsSync(executable)) { found.push({ executable, profile: browser.profile }); break; }
+      }
     }
+    return found;
   }
-  return found;
+  const list = platform === 'darwin' ? DARWIN_APP_BROWSERS : platform === 'linux' ? LINUX_APP_BROWSERS : [];
+  return list.filter(browser => existsSync(browser.executable)).map(browser => ({ ...browser }));
 }
 
 // Chromium derives an installed web app's 32-character id from the manifest id URL:
@@ -970,12 +1025,16 @@ export function chromiumWebAppId(manifestId) {
 // Once TOTN is installed as a web app in that browser profile, the window opens with the web app's
 // own identity (--app-id), so Windows pins it with the TOTN icon instead of the browser icon.
 // The default browser tab is used only when no app-window browser can start.
-export function openBrowser({ spawnImpl = spawn, port = PORT, appRoot = dirname(fileURLToPath(import.meta.url)), browsers = findAppBrowsers() } = {}) {
+export function openBrowser({ spawnImpl = spawn, port = PORT, appRoot = dirname(fileURLToPath(import.meta.url)), platform = process.platform, browsers = findAppBrowsers({ platform }) } = {}) {
   const url = `http://127.0.0.1:${port}/study`;
   const appId = chromiumWebAppId(url);
   const openDefault = () => {
-    const child = spawnImpl('cmd.exe', ['/d', '/c', 'start', '', url], { windowsHide: true, stdio: 'ignore' });
-    if (child && typeof child.on === 'function') child.on('error', () => {}); // The launcher always prints the manual URL as a fallback.
+    // The launcher always prints the manual URL as a fallback.
+    const [command, args] = platform === 'darwin' ? ['open', [url]]
+      : platform === 'win32' ? ['cmd.exe', ['/d', '/c', 'start', '', url]]
+        : ['xdg-open', [url]];
+    const child = spawnImpl(command, args, { windowsHide: platform === 'win32', stdio: 'ignore' });
+    if (child && typeof child.on === 'function') child.on('error', () => {});
     return child;
   };
   const tryOpen = (index) => {
@@ -1012,12 +1071,16 @@ export async function main() {
     console.error(`TOTN had an unexpected failed task: ${reason?.message ?? reason}`);
     logFailure('TOTN had an unexpected failed task', reason);
   });
+  let savedGpuSettings = null;
+  try { savedGpuSettings = await readGpuSettings(resolve(appRoot, 'models')); }
+  catch (error) { console.error(`TOTN could not read GPU settings: ${error.message}`); }
+  const runtimeEnv = applyGpuSettingsToEnv(savedGpuSettings, process.env);
   let library;
   let runtime;
   let visionLibrary = null;
   let visionRuntime = null;
   try {
-    ({ library, runtime } = await createDefaultModelRuntime({ appRoot }));
+    ({ library, runtime } = await createDefaultModelRuntime({ appRoot, env: runtimeEnv }));
   } catch (error) {
     console.error(`TOTN could not open its local model library: ${error.message}`);
     logFailure('TOTN could not open its local model library', error);
@@ -1026,7 +1089,7 @@ export async function main() {
     return;
   }
   try {
-    const visionResult = await createDefaultModelRuntime({ appRoot, port: 4319, statePath: resolve(appRoot, 'models', 'vision-runtime.json') });
+    const visionResult = await createDefaultModelRuntime({ appRoot, env: runtimeEnv, port: 4319, statePath: resolve(appRoot, 'models', 'vision-runtime.json') });
     visionLibrary = visionResult.library;
     visionRuntime = visionResult.runtime;
   } catch (error) {

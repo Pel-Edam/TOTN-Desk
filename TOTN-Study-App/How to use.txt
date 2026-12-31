@@ -100,6 +100,15 @@ is installed as an app in that browser profile:
 3. Right-click the TOTN taskbar button and choose "Pin to taskbar". The
    pinned button keeps the TOTN icon.
 
+GPU settings
+------------
+Open Library and select "GPU settings" on the active AI engine card.
+Choose "Automatic" to use a Vulkan GPU when one is found, or "Off" for CPU
+only. Leave GPU layers empty for automatic, or type a whole number from 0 to
+999. Select "Save and restart TOTN" to apply the change. Your running model
+loads again after the restart. The saved settings are in
+models\gpu-settings.json.
+
 Context window, threads, and memory
 -----------------------------------
 The first context choice is 16384 tokens, with at most eight runtime threads.

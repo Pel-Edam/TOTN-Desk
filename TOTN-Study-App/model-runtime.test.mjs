@@ -6,7 +6,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_MODEL, ModelError } from './model-library.mjs';
-import { createModelRuntime, createDefaultModelRuntime, hasVulkanRuntime } from './model-runtime.mjs';
+import { createModelRuntime, createDefaultModelRuntime, hasVulkanRuntime, selectLlamaRuntime } from './model-runtime.mjs';
 
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -372,6 +372,24 @@ test('shutdown during file preflight cancels before any replacement process spaw
   assert.equal(fixture.runtime.status().state, 'stopped');
 });
 
+test('selectLlamaRuntime uses llama-server for Linux and macOS and respects TOTN_LLAMA_DIR', async (t) => {
+  const appRoot = await mkdtemp(join(tmpdir(), 'totn-llama-select-'));
+  t.after(() => rm(appRoot, { recursive: true, force: true }));
+  const linux = selectLlamaRuntime({ appRoot, env: {}, platform: 'linux' });
+  assert.equal(linux.serverPath, join(appRoot, 'llama.cpp', 'llama-server'));
+  assert.equal(linux.cwd, join(appRoot, 'llama.cpp'));
+  assert.equal(linux.useGpu, false);
+  const mac = selectLlamaRuntime({ appRoot, env: {}, platform: 'darwin' });
+  assert.equal(mac.serverPath, join(appRoot, 'llama.cpp', 'llama-server'));
+  assert.equal(mac.useGpu, false);
+  const customDir = join(appRoot, 'custom-llama');
+  await (await import('node:fs/promises')).mkdir(customDir, { recursive: true });
+  await writeFile(join(customDir, 'llama-server'), 'fixture');
+  const custom = selectLlamaRuntime({ appRoot, env: { TOTN_LLAMA_DIR: customDir }, platform: 'linux' });
+  assert.equal(custom.serverPath, join(customDir, 'llama-server'));
+  assert.equal(custom.cwd, customDir);
+});
+
 test('hasVulkanRuntime returns true when vulkan-1.dll exists on this PC', () => {
   // On this Windows PC the Vulkan runtime is installed.
   assert.equal(hasVulkanRuntime(), true);
@@ -390,7 +408,7 @@ test('createDefaultModelRuntime selects the Vulkan build when available', async 
 test('createDefaultModelRuntime falls back to CPU build when TOTN_USE_GPU=0', async (t) => {
   const { resolve } = await import('node:path');
   const appRoot = resolve('.');
-  const { runtime } = await createDefaultModelRuntime({ appRoot, env: { ...process.env, TOTN_USE_GPU: '0' } });
+  const { runtime } = await createDefaultModelRuntime({ appRoot, env: { ...process.env, TOTN_USE_GPU: '0', TOTN_GPU_LAYERS: '20' } });
   t.after(() => runtime.shutdown());
   const status = runtime.status();
   assert.equal(status.gpuLayers, 0);

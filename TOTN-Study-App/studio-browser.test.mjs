@@ -1260,3 +1260,46 @@ test('reportError sends minimal payload only when enabled', async (t) => {
   assert.equal(reports.length, 1, 'one report when enabled');
   assert.deepEqual(reports[0].body, { title: 'Boom', name: 'Error' }, 'minimal payload');
 });
+
+test('GPU settings screen loads saved values, saves, and restarts on request', async t => {
+  const { document, calls } = await harness(t, {
+    onFetch: call => {
+      if (call.path === '/api/runtime/gpu-settings' && call.method === 'GET') {
+        return json({ settings: { useGpu: 'auto', gpuLayers: 20 }, gpuAvailable: true, platform: 'win32' });
+      }
+      if (call.path === '/api/runtime/gpu-settings' && call.method === 'POST') {
+        return json({ settings: call.body, gpuAvailable: true, platform: 'win32', restartRequired: true });
+      }
+      if (call.path === '/api/runtime/restart' && call.method === 'POST') return json({ restarted: true });
+      return null;
+    },
+  });
+  const open = document.getElementById('hub-gpu-settings');
+  assert.ok(open, 'GPU settings button exists in the Library runtime card');
+  open.click();
+  await waitFor(() => document.getElementById('studio-gpu-use').value === 'auto', 'GPU settings load');
+  assert.equal(document.getElementById('studio-gpu-use').value, 'auto');
+  assert.equal(document.getElementById('studio-gpu-layers').value, '20');
+  assert.match(document.getElementById('studio-gpu-note').textContent, /Vulkan GPU is available/);
+  document.getElementById('studio-gpu-use').value = 'off';
+  document.getElementById('studio-gpu-layers').value = '';
+  document.getElementById('studio-gpu-save').click();
+  await waitFor(() => calls.some(call => call.path === '/api/runtime/restart' && call.method === 'POST'), 'GPU settings restart');
+  const saved = calls.find(call => call.path === '/api/runtime/gpu-settings' && call.method === 'POST');
+  assert.deepEqual(saved.body, { useGpu: 'off', gpuLayers: 'auto' });
+  assert.equal(saved.options.headers['X-TOTN-Local'], '1');
+  assert.match(document.getElementById('studio-gpu-status').textContent, /restarting.*Reload/i);
+  const before = calls.filter(call => call.path === '/api/runtime/gpu-settings' && call.method === 'POST').length;
+  document.getElementById('studio-gpu-layers').value = '1000';
+  document.getElementById('studio-gpu-save-only').click();
+  assert.match(document.getElementById('studio-gpu-status').textContent, /0 to 999/);
+  assert.equal(calls.filter(call => call.path === '/api/runtime/gpu-settings' && call.method === 'POST').length, before);
+  document.getElementById('studio-gpu-layers').value = '';
+  document.getElementById('studio-gpu-use').value = 'auto';
+  document.getElementById('studio-gpu-save-only').click();
+  await waitFor(() => /Saved\. Restart TOTN/.test(document.getElementById('studio-gpu-status').textContent), 'save-only message');
+  const savedOnly = calls.filter(call => call.path === '/api/runtime/gpu-settings' && call.method === 'POST').at(-1);
+  assert.deepEqual(savedOnly.body, { useGpu: 'auto', gpuLayers: 'auto' });
+  assert.equal(calls.filter(call => call.path === '/api/runtime/restart').length, 1);
+  document.getElementById('studio-gpu-close').click();
+});

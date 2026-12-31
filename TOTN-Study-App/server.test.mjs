@@ -5,7 +5,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createAppServer, openBrowser, chromiumWebAppId } from './server.mjs';
+import { createAppServer, openBrowser, chromiumWebAppId, findAppBrowsers } from './server.mjs';
 import { generateDeck, EXAMPLES } from './slides.mjs';
 import { createStudyAi } from './study-ai.mjs';
 
@@ -94,6 +94,26 @@ test('the launcher opens an installed web app with its own identity and serves t
     assert.ok(calls[1].includes(`--app-id=${appId}`), 'an installed app opens with the web app id so Windows pins the TOTN icon');
     assert.ok(calls[1].includes('--profile-directory=Default'));
     assert.ok(!calls[1].some(arg => arg.startsWith('--app=')));
+  } finally {
+    await rm(appRoot, { recursive: true, force: true });
+  }
+});
+
+test('openBrowser opens app windows on Linux and macOS and falls back to the system opener', async t => {
+  const appRoot = await mkdtemp(join(tmpdir(), 'totn-launcher-unix-'));
+  try {
+    const calls = [];
+    const spawnImpl = (executable, args, options) => { calls.push({ executable, args, options }); const child = new EventEmitter(); child.unref = () => {}; return child; };
+    const url = 'http://127.0.0.1:4317/study';
+    openBrowser({ spawnImpl, port: 4317, appRoot, platform: 'linux', browsers: [] });
+    assert.deepEqual([calls[0].executable, calls[0].args[0]], ['xdg-open', url]);
+    openBrowser({ spawnImpl, port: 4317, appRoot, platform: 'darwin', browsers: [] });
+    assert.deepEqual([calls[1].executable, calls[1].args[0]], ['open', url]);
+    openBrowser({ spawnImpl, port: 4317, appRoot, platform: 'linux', browsers: [{ executable: '/usr/bin/chromium', profile: '.chrome-app-profile' }] });
+    assert.equal(calls[2].executable, '/usr/bin/chromium');
+    assert.ok(calls[2].args.includes(`--app=${url}`));
+    assert.ok(calls[2].args.some(arg => arg.startsWith('--user-data-dir=')));
+    assert.deepEqual(findAppBrowsers({ platform: 'linux', env: {} }), []);
   } finally {
     await rm(appRoot, { recursive: true, force: true });
   }

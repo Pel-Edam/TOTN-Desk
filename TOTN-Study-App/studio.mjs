@@ -903,6 +903,62 @@ export function createStudioController({
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
   }
+  async function openGpuSettings() {
+    const dialog = $('studio-gpu-dialog');
+    if (!dialog) return;
+    $('studio-gpu-status').textContent = '';
+    const runtime = status.runtime || {};
+    $('studio-gpu-current').textContent = runtime.runtime
+      ? `Active engine: ${runtime.runtime} · Memory: ${runtime.contextSize || 'unknown'} tokens · GPU layers: ${runtime.gpuLayers ?? 0}`
+      : 'Active engine information is not available yet.';
+    if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
+    else dialog.setAttribute('open', '');
+    try {
+      const response = await fetchImpl('/api/runtime/gpu-settings', { headers: managementHeaders() });
+      const data = await responseData(response, 'The GPU settings could not be loaded.');
+      const settings = data.settings || {};
+      $('studio-gpu-use').value = settings.useGpu === 'off' ? 'off' : 'auto';
+      $('studio-gpu-layers').value = settings.gpuLayers === 'auto' || settings.gpuLayers === undefined ? '' : String(settings.gpuLayers);
+      $('studio-gpu-note').textContent = data.gpuAvailable === false
+        ? 'No Vulkan GPU was found for the bundled Windows engine. Automatic uses the CPU on this computer.'
+        : 'A Vulkan GPU is available for the bundled engine.';
+    } catch (error) {
+      $('studio-gpu-status').textContent = error.message || 'The GPU settings could not be loaded.';
+    }
+  }
+  function closeGpuSettings() {
+    const dialog = $('studio-gpu-dialog');
+    if (!dialog) return;
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+  async function saveGpuSettings(restart) {
+    const useGpu = $('studio-gpu-use').value === 'off' ? 'off' : 'auto';
+    const rawLayers = $('studio-gpu-layers').value.trim();
+    let gpuLayers = 'auto';
+    if (rawLayers !== '') {
+      if (!/^[0-9]{1,3}$/.test(rawLayers) || Number(rawLayers) > 999) {
+        $('studio-gpu-status').textContent = 'GPU layers must be empty for automatic, or a whole number from 0 to 999.';
+        return;
+      }
+      gpuLayers = Number(rawLayers);
+    }
+    $('studio-gpu-status').textContent = 'Saving…';
+    try {
+      const response = await fetchImpl('/api/runtime/gpu-settings', { method: 'POST', headers: managementHeaders(true), body: JSON.stringify({ useGpu, gpuLayers }) });
+      await responseData(response, 'The GPU settings could not be saved.');
+      if (!restart) {
+        $('studio-gpu-status').textContent = 'Saved. Restart TOTN to apply the new GPU settings.';
+        return;
+      }
+      $('studio-gpu-status').textContent = 'Restarting TOTN…';
+      const restartResponse = await fetchImpl('/api/runtime/restart', { method: 'POST', headers: managementHeaders() });
+      await responseData(restartResponse, 'TOTN could not restart. Close and open TOTN to apply the settings.');
+      $('studio-gpu-status').textContent = 'TOTN is restarting. Reload this page in a few seconds.';
+    } catch (error) {
+      $('studio-gpu-status').textContent = error.message || 'The GPU settings could not be saved.';
+    }
+  }
 
   function moveRecent(conversation) {
     conversations = [conversation, ...conversations.filter(item => item.id !== conversation.id)].slice(0, MAX_CONVERSATIONS);
@@ -2986,6 +3042,10 @@ export function createStudioController({
       const select = $('hub-vision-model');
       if (select && select.value) void activateVisionModel(select.value);
     });
+    bind('hub-gpu-settings', 'click', () => { void openGpuSettings(); });
+    bind('studio-gpu-close', 'click', closeGpuSettings);
+    bind('studio-gpu-save', 'click', () => { void saveGpuSettings(true); });
+    bind('studio-gpu-save-only', 'click', () => { void saveGpuSettings(false); });
     bind('hub-retry-model', 'click', () => { if (status.activeId) void activateModel(status.activeId); });
     bind('hub-search-form', 'submit', searchHub);
     bind('hub-files-back', 'click', () => { show('hub-files-panel', false); show('hub-search-results', true); });

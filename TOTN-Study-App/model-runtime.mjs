@@ -93,6 +93,7 @@ export function createModelRuntime({
   spawnImpl = spawn,
   env = process.env,
   port = 4318,
+  platform: optionsPlatform = process.platform,
   startupTimeoutMs = 180000,
   stopTimeoutMs = 10000,
   killTimeoutMs = 2000,
@@ -108,6 +109,9 @@ export function createModelRuntime({
     if (!Number.isSafeInteger(value) || value < 1) throw new TypeError(`${name} must be a positive integer.`);
   }
   const { contextSize, contextSource } = contextConfiguration(env);
+  const platform = optionsPlatform;
+  const platformLabel = platform === 'win32' ? 'Windows' : platform === 'darwin' ? 'macOS' : 'Linux';
+  const arch = process.arch === 'x64' ? 'x64' : process.arch;
   const requestedGpuLayers = Number(env.TOTN_GPU_LAYERS ?? 0);
   if (!Number.isSafeInteger(requestedGpuLayers) || requestedGpuLayers < 0) throw new TypeError('TOTN_GPU_LAYERS must be a non-negative integer.');
   const gpuLayers = requestedGpuLayers;
@@ -146,7 +150,7 @@ export function createModelRuntime({
       state, transitioning, activeId: active?.id || activeId, activeModel: active?.alias || '',
       activeName: active?.name || '', contextSize, contextSource, port, threads, gpuLayers,
       vision: Boolean(activeProjector), visionProjector: activeProjector ? activeProjector.split(/[\\/]/).pop() : '',
-      runtime: gpuLayers > 0 ? 'llama.cpp b13728 Windows Vulkan x64 (GPU)' : 'llama.cpp b13728 Windows CPU x64', localOnly: true, message,
+      runtime: gpuLayers > 0 ? `llama.cpp b13728 ${platformLabel} Vulkan ${arch} (GPU)` : `llama.cpp b13728 ${platformLabel} CPU ${arch}`, localOnly: true, message,
       error: lastError, diagnostic: state === 'error' ? logTail.slice(-2000) : '',
     };
   }
@@ -390,6 +394,7 @@ export function createModelRuntime({
 }
 
 export function hasVulkanRuntime() {
+  if (process.platform !== 'win32') return false;
   const systemRoot = process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows';
   const candidates = [
     join(systemRoot, 'System32', 'vulkan-1.dll'),
@@ -400,30 +405,43 @@ export function hasVulkanRuntime() {
   });
 }
 
-export async function createDefaultModelRuntime({ appRoot, env = process.env, ...options } = {}) {
+// Pick the llama.cpp server for this platform. Windows uses the bundled Vulkan build when available;
+// Linux and macOS use llama-server from llama.cpp/ (or TOTN_LLAMA_DIR) once its runtime is installed.
+export function selectLlamaRuntime({ appRoot, env = process.env, platform = process.platform, hasVulkan = hasVulkanRuntime } = {}) {
+  if (!appRoot) throw new TypeError('appRoot is required.');
+  const root = resolve(appRoot);
+  const executable = platform === 'win32' ? 'llama-server.exe' : 'llama-server';
+  const overrideDir = env.TOTN_LLAMA_DIR ? resolve(root, env.TOTN_LLAMA_DIR) : '';
+  const overrideServer = overrideDir ? resolve(overrideDir, executable) : '';
+  const custom = overrideServer && existsSync(overrideServer) ? overrideServer : '';
+  const vulkanDir = resolve(root, 'llama.cpp-vulkan');
+  const vulkanServer = resolve(vulkanDir, executable);
+  const cpuDir = resolve(root, 'llama.cpp');
+  const cpuServer = resolve(cpuDir, executable);
+  const vulkanAvailable = platform === 'win32' && existsSync(vulkanServer) && hasVulkan();
+  const useGpu = vulkanAvailable && env.TOTN_USE_GPU !== '0';
+  const serverPath = useGpu ? vulkanServer : custom || cpuServer;
+  const cwd = useGpu ? vulkanDir : custom ? dirname(custom) : platform === 'win32' ? root : cpuDir;
+  return { serverPath, cwd, useGpu };
+}
+
+export async function createDefaultModelRuntime({ appRoot, env = process.env, platform = process.platform, ...options } = {}) {
   if (!appRoot) throw new TypeError('appRoot is required.');
   const root = resolve(appRoot);
   const modelsDir = resolve(root, 'models');
   const library = createModelLibrary({ modelsDir, ...options });
-
-  // Prefer the Vulkan build when a Vulkan-capable GPU and the Vulkan build are both available.
-  // Fall back to the CPU build otherwise.
-  const vulkanServerPath = resolve(root, 'llama.cpp-vulkan', 'llama-server.exe');
-  const cpuServerPath = resolve(root, 'llama.cpp', 'llama-server.exe');
-  const vulkanAvailable = existsSync(vulkanServerPath) && hasVulkanRuntime();
-  const useGpu = vulkanAvailable && env.TOTN_USE_GPU !== '0';
-  const serverPath = useGpu ? vulkanServerPath : cpuServerPath;
-  const cwd = useGpu ? resolve(root, 'llama.cpp-vulkan') : root;
+  const selected = selectLlamaRuntime({ appRoot: root, env, platform });
 
   // Default to offloading all layers when GPU is available and TOTN_GPU_LAYERS is not explicitly set.
   const runtimeEnv = { ...env };
-  if (useGpu && (env.TOTN_GPU_LAYERS === undefined || env.TOTN_GPU_LAYERS === '')) {
+  if (selected.useGpu && (env.TOTN_GPU_LAYERS === undefined || env.TOTN_GPU_LAYERS === '')) {
     runtimeEnv.TOTN_GPU_LAYERS = '99';
   }
+  if (!selected.useGpu) runtimeEnv.TOTN_GPU_LAYERS = '0';
 
   const runtime = createModelRuntime({
-    library, modelsDir, cwd, serverPath,
-    statePath: resolve(modelsDir, 'runtime.json'), env: runtimeEnv, ...options,
+    library, modelsDir, cwd: selected.cwd, serverPath: selected.serverPath,
+    statePath: resolve(modelsDir, 'runtime.json'), env: runtimeEnv, platform, ...options,
   });
   await runtime.initialize();
   return { library, runtime };

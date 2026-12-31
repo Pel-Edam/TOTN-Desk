@@ -437,3 +437,53 @@ test('image tool status and model download are local-only and use the fixed Stab
   const after = await (await fetch(origin + '/api/image-tool/status', { headers: management() })).json();
   assert.equal(after.download.id, 'job-sd');
 });
+
+test('GPU settings require local access, save validated values, and restart on request', async t => {
+  const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { EventEmitter } = await import('node:events');
+  const appRoot = await mkdtemp(join(tmpdir(), 'totn-gpu-settings-'));
+  t.after(() => rm(appRoot, { recursive: true, force: true }));
+  const spawns = [];
+  const spawnImpl = (executable, args) => {
+    spawns.push({ executable, args });
+    const child = new EventEmitter();
+    child.unref = () => {};
+    child.kill = () => {};
+    queueMicrotask(() => child.emit('spawn'));
+    return child;
+  };
+  const { origin, management } = await fixture(t, { appRoot, spawnImpl, exitImpl: () => {} });
+  assert.equal((await fetch(origin + '/api/runtime/gpu-settings')).status, 403);
+  let response = await fetch(origin + '/api/runtime/gpu-settings', { headers: management() });
+  assert.equal(response.status, 200);
+  let data = await response.json();
+  assert.deepEqual(data.settings, { useGpu: 'auto', gpuLayers: 'auto' });
+  assert.equal(typeof data.gpuAvailable, 'boolean');
+  assert.equal(data.platform, process.platform);
+  const bad = await fetch(origin + '/api/runtime/gpu-settings', {
+    method: 'POST', headers: management(true), body: JSON.stringify({ useGpu: 'off', gpuLayers: 1000 }),
+  });
+  assert.equal(bad.status, 400);
+  const extra = await fetch(origin + '/api/runtime/gpu-settings', {
+    method: 'POST', headers: management(true), body: JSON.stringify({ useGpu: 'off', gpuLayers: 'auto', extra: true }),
+  });
+  assert.equal(extra.status, 400);
+  response = await fetch(origin + '/api/runtime/gpu-settings', {
+    method: 'POST', headers: management(true), body: JSON.stringify({ useGpu: 'off', gpuLayers: 'auto' }),
+  });
+  assert.equal(response.status, 200);
+  data = await response.json();
+  assert.deepEqual(data.settings, { useGpu: 'off', gpuLayers: 'auto' });
+  assert.equal(data.restartRequired, true);
+  const saved = JSON.parse(await readFile(join(appRoot, 'models', 'gpu-settings.json'), 'utf8'));
+  assert.equal(saved.useGpu, 'off');
+  assert.equal((await fetch(origin + '/api/runtime/gpu-settings', { headers: management() })).status, 200);
+  assert.equal((await fetch(origin + '/api/runtime/restart', { method: 'POST', headers: { Origin: origin } })).status, 403);
+  response = await fetch(origin + '/api/runtime/restart', { method: 'POST', headers: management() });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).restarted, true);
+  assert.equal(spawns.length, 1);
+  assert.match(spawns[0].args[0], /lan-restart\.cjs$/);
+});

@@ -29,6 +29,8 @@ the model Library or download a model.
   your own `.gguf` file (up to 64 GiB), switch models, and remove models you
   added. Active downloads show speed and time left. Search results and file
   lists you open are saved for 30 days so you can browse them offline.
+  **GPU settings** on the active AI engine card turns GPU acceleration on or
+  off and sets GPU layers. Select **Save and restart TOTN** to apply it.
 - **Settings** – reply length, temperature, study preset or custom assistant
   instructions, use of saved notes, simple tools, two-model pictures, and an
   opt-in anonymous error report toggle.
@@ -41,8 +43,8 @@ the model Library or download a model.
 ## Installer
 
 - File: `TOTN-Desk-Setup-1.0.0.exe`
-- Size: `66,804,957` bytes (about 64 MB)
-- SHA-256: `4e17bdf3f8deb34e1c80c54a3c24769bf7e8acbc2c7a9c7ffa7ee149479fa6a9`
+- Size: `68,463,742` bytes (about 65 MB)
+- SHA-256: `67edd94cf7f4abc90e35cd65999c1f0693e9814359935e4fcac59a150659dace`
 
 The installer installs for the current user in `%LOCALAPPDATA%\TOTN Desk`. It
 does not need administrator rights. This installer is app only and does not
@@ -89,7 +91,7 @@ Get-FileHash .\TOTN-Desk-Setup-1.0.0.exe -Algorithm SHA256
 The result must match this hash exactly:
 
 ```
-4e17bdf3f8deb34e1c80c54a3c24769bf7e8acbc2c7a9c7ffa7ee149479fa6a9
+67edd94cf7f4abc90e35cd65999c1f0693e9814359935e4fcac59a150659dace
 ```
 
 If it does not match, do not run the installer. Download it again.
