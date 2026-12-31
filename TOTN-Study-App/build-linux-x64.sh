@@ -7,7 +7,9 @@ DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$DIR" || exit 1
 
 OUT_NAME="TOTN-Desk-linux-x64.tar.gz"
-STAGE="TOTN-Desk-linux-x64"
+STAGE_NAME="TOTN-Desk-linux-x64"
+STAGE_PARENT="$(mktemp -d)"
+STAGE="$STAGE_PARENT/$STAGE_NAME"
 NODE_DIR="${TOTN_NODE_DIR:-$DIR/node}"
 LLAMA_DIR="${TOTN_LLAMA_DIR:-$DIR/llama.cpp}"
 SD_DIR="${TOTN_SD_DIR:-$DIR/image-tool}"
@@ -55,44 +57,62 @@ fi
 
 echo "All runtime files found. Packaging..."
 
-rm -rf "$STAGE"
+rm -f "$OUT_NAME"
 mkdir -p "$STAGE"
 
-# Copy app source (exclude dev/test artifacts and large folders handled below).
-# We copy the whole folder then remove what should not ship.
-cp -a "$DIR/." "$STAGE/"
-# Remove VCS, test output, logs, and any nested node/llama/image folders we will replace.
-rm -rf "$STAGE/.git" "$STAGE/.test-output" "$STAGE/.freebuff" "$STAGE/.netlify"
-rm -f "$STAGE"/*.log "$STAGE"/TOTN-Desk-errors*.log
+# Copy app source, excluding local state, profiles, and runtime folders that are replaced below.
+# Use find with -prune so heavy folders are not traversed (tar --exclude is unreliable here).
+find . -mindepth 1 \
+  -path ./.git -prune -o \
+  -path ./.chrome-app-profile -prune -o \
+  -path ./.edge-app-profile -prune -o \
+  -path ./.netlify -prune -o \
+  -path ./.test-output -prune -o \
+  -path ./.freebuff -prune -o \
+  -path ./node -prune -o \
+  -path ./llama.cpp -prune -o \
+  -path ./llama.cpp-vulkan -prune -o \
+  -path ./image-tool -prune -o \
+  -path ./release -prune -o \
+  -path ./release-apponly -prune -o \
+  -path ./site-dist -prune -o \
+  -path ./image-output -prune -o \
+  -path './models/hub' -prune -o \
+  -path './models/imported' -prune -o \
+  -name '*.gguf' -prune -o \
+  -name '*.log' -prune -o \
+  -name 'TOTN-Desk-errors*.log' -prune -o \
+  -name 'integration-verification.json' -prune -o \
+  -type f -print > "$STAGE_PARENT/filelist.txt"
+# Strip leading ./ so tar stores clean relative paths.
+sed -i 's|^\./||' "$STAGE_PARENT/filelist.txt"
+grep -v '^$' "$STAGE_PARENT/filelist.txt" > "$STAGE_PARENT/filelist.clean.txt" && mv "$STAGE_PARENT/filelist.clean.txt" "$STAGE_PARENT/filelist.txt"
+tar -czf "$STAGE_PARENT/base.tar.gz" -C "$DIR" -T "$STAGE_PARENT/filelist.txt"
+tar -xzf "$STAGE_PARENT/base.tar.gz" -C "$STAGE"
+rm -f "$STAGE_PARENT/filelist.txt" "$STAGE_PARENT/base.tar.gz"
 
 # Ensure a clean node/ copy from the chosen Node dir.
 rm -rf "$STAGE/node"
-if [ "$NODE_DIR" != "$DIR/node" ]; then
-  mkdir -p "$STAGE/node"
-  cp -a "$NODE_DIR/." "$STAGE/node/"
-fi
+mkdir -p "$STAGE/node"
+cp -a "$NODE_DIR/." "$STAGE/node/"
 
 # Ensure llama.cpp/ copy from chosen dir.
 rm -rf "$STAGE/llama.cpp"
-if [ "$LLAMA_DIR" != "$DIR/llama.cpp" ]; then
-  mkdir -p "$STAGE/llama.cpp"
-  cp -a "$LLAMA_DIR/." "$STAGE/llama.cpp/"
-fi
+mkdir -p "$STAGE/llama.cpp"
+cp -a "$LLAMA_DIR/." "$STAGE/llama.cpp/"
 
 # Ensure image-tool/ copy from chosen dir.
 rm -rf "$STAGE/image-tool"
-if [ "$SD_DIR" != "$DIR/image-tool" ]; then
-  mkdir -p "$STAGE/image-tool"
-  cp -a "$SD_DIR/." "$STAGE/image-tool/"
-fi
+mkdir -p "$STAGE/image-tool"
+cp -a "$SD_DIR/." "$STAGE/image-tool/"
 
 # Make start script executable.
 chmod +x "$STAGE/start-totn.sh"
 
 # Create tar.gz.
 rm -f "$OUT_NAME"
-tar -czf "$OUT_NAME" "$STAGE"
-rm -rf "$STAGE"
+tar -czf "$OUT_NAME" -C "$STAGE_PARENT" "$STAGE_NAME"
+rm -rf "$STAGE_PARENT"
 
 echo "Created $OUT_NAME"
 echo "To run on a Linux x64 machine: extract, then run ./start-totn.sh"
