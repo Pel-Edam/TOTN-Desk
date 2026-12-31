@@ -91,10 +91,12 @@ tar -czf "$STAGE_PARENT/base.tar.gz" -C "$DIR" -T "$STAGE_PARENT/filelist.txt"
 tar -xzf "$STAGE_PARENT/base.tar.gz" -C "$STAGE"
 rm -f "$STAGE_PARENT/filelist.txt" "$STAGE_PARENT/base.tar.gz"
 
-# Ensure a clean node/ copy from the chosen Node dir.
+# Ensure a clean node/ copy from the chosen Node dir, if one is bundled.
 rm -rf "$STAGE/node"
-mkdir -p "$STAGE/node"
-cp -a "$NODE_DIR/." "$STAGE/node/"
+if [ -d "$NODE_DIR" ]; then
+  mkdir -p "$STAGE/node"
+  cp -a "$NODE_DIR/." "$STAGE/node/"
+fi
 
 # Ensure llama.cpp/ copy from chosen dir.
 rm -rf "$STAGE/llama.cpp"
