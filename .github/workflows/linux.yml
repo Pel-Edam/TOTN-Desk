@@ -1,0 +1,62 @@
+name: Linux
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TOTN-Study-App
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Chromium (for PDF export tests)
+        run: sudo apt-get update && sudo apt-get install -y chromium-browser
+      - name: Download llama.cpp (CPU, Ubuntu x64)
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, urllib.request
+          releases = json.load(urllib.request.urlopen('https://api.github.com/repos/ggml-org/llama.cpp/releases'))
+          rel = next(r for r in releases if r['tag_name'].startswith('b'))
+          asset = next(a for a in rel['assets'] if a['name'].endswith('bin-ubuntu-x64.tar.gz'))
+          print(asset['browser_download_url'])
+          PY > /tmp/llama.url
+          wget -q -O /tmp/llama.tar.gz "$(cat /tmp/llama.url)"
+          mkdir -p llama.cpp
+          tar -xzf /tmp/llama.tar.gz -C llama.cpp --strip-components=1
+          ls llama.cpp/llama-server
+      - name: Download stable-diffusion.cpp (CPU, Ubuntu x64)
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, urllib.request
+          rel = json.load(urllib.request.urlopen('https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest'))
+          asset = next(a for a in rel['assets'] if a['name'].endswith('x86_64.zip') and 'cuda' not in a['name'] and 'rocm' not in a['name'] and 'vulkan' not in a['name'])
+          print(asset['browser_download_url'])
+          PY > /tmp/sd.url
+          wget -q -O /tmp/sd.zip "$(cat /tmp/sd.url)"
+          mkdir -p image-tool
+          unzip -q /tmp/sd.zip -d image-tool
+          find image-tool -name 'sd-cli' -type f | head -1
+      - name: Build Linux tarball
+        run: |
+          chmod +x build-linux-x64.sh
+          ./build-linux-x64.sh
+      - name: Verify tarball contents
+        run: |
+          set -e
+          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'start-totn.sh'
+          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'node/bin/node'
+          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'llama.cpp/llama-server'
+          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'image-tool/sd-cli'
+          echo "Tarball contents verified."
+      - name: Run test suite
+        run: node --test *.test.mjs
