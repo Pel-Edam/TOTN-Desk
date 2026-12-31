@@ -329,17 +329,35 @@ test('all 100 validated sections appear in original order, including the last co
   assert.doesNotMatch(html, /TOPIC_\d+_TITLE|POINT_1_TEXT|NOTES_100_TEXT|The membrane surrounds the cell\.|PRESENTER_ONLY|Hidden slide|No explanation/);
 });
 
-test('unavailable Edge produces a friendly error and never starts another browser', async (t) => {
+test('unavailable browser produces a friendly error and never starts another browser', { skip: process.platform !== 'win32' }, async (t) => {
   restoreBuiltinsAfter(t);
   t.mock.method(fs, 'stat', async (path, ...args) => {
     if (edgePathPattern.test(String(path))) throw Object.assign(new Error('missing test executable'), { code: 'ENOENT' });
     return actualStat(path, ...args);
   });
-  t.mock.method(childProcess, 'spawn', () => assert.fail('No browser should start without Edge.'));
+  t.mock.method(childProcess, 'spawn', () => assert.fail('No browser should start without a browser.'));
   syncBuiltinESMExports();
   await assert.rejects(renderStudyPdf(guideFixture()), (error) => {
-    assert.equal(error.code, 'STUDY_PDF_EDGE_UNAVAILABLE');
+    assert.equal(error.code, 'STUDY_PDF_BROWSER_UNAVAILABLE');
     assert.match(error.message, /Microsoft Edge on Windows/);
+    assert.ok(error.cause instanceof Error);
+    assert.doesNotMatch(error.message, /missing test executable|ENOENT/);
+    return true;
+  });
+});
+
+test('unavailable browser produces a friendly error on non-Windows', { skip: process.platform === 'win32' }, async (t) => {
+  restoreBuiltinsAfter(t);
+  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome)$/i;
+  t.mock.method(fs, 'stat', async (path, ...args) => {
+    if (browserPathPattern.test(String(path))) throw Object.assign(new Error('missing test executable'), { code: 'ENOENT' });
+    return actualStat(path, ...args);
+  });
+  t.mock.method(childProcess, 'spawn', () => assert.fail('No browser should start without a browser.'));
+  syncBuiltinESMExports();
+  await assert.rejects(renderStudyPdf(guideFixture()), (error) => {
+    assert.equal(error.code, 'STUDY_PDF_BROWSER_UNAVAILABLE');
+    assert.match(error.message, /Chrome, Chromium, or Microsoft Edge/);
     assert.ok(error.cause instanceof Error);
     assert.doesNotMatch(error.message, /missing test executable|ENOENT/);
     return true;
@@ -353,6 +371,40 @@ test('unexpected input errors are wrapped and never return pretend PDF content',
     assert.ok(error.cause instanceof TypeError);
     return true;
   });
+});
+
+test('browser launch and exit failures retain bounded diagnostics and remove owned files on non-Windows', { skip: process.platform === 'win32' }, async (t) => {
+  restoreBuiltinsAfter(t);
+  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome)$/i;
+  t.mock.method(fs, 'stat', async (path, ...args) => {
+    if (browserPathPattern.test(String(path))) return { isFile: () => true };
+    return actualStat(path, ...args);
+  });
+  const directories = [];
+  let emitLaunchError = true;
+  t.mock.method(childProcess, 'spawn', (_file, _args, options) => {
+    directories.push(options.cwd);
+    const child = fakeChild();
+    queueMicrotask(() => {
+      child.stderr.write(Buffer.alloc(100000, 'x'));
+      if (emitLaunchError) child.emit('error', new Error('PRIVATE_LAUNCH_FAILURE'));
+      child.exitCode = 1;
+      child.emit('close', 1, null);
+    });
+    return child;
+  });
+  syncBuiltinESMExports();
+  for (const launchError of [true, false]) {
+    emitLaunchError = launchError;
+    await assert.rejects(renderStudyPdf(guideFixture()), (error) => {
+      assert.equal(error.code, 'STUDY_PDF_EXPORT_FAILED');
+      assert.ok(error.cause instanceof Error);
+      assert.equal(Buffer.byteLength(error.cause.diagnostics), 64 * 1024);
+      assert.doesNotMatch(error.message, /PRIVATE_LAUNCH_FAILURE|xxxx/);
+      return true;
+    });
+  }
+  for (const directory of directories) await assert.rejects(actualStat(directory), { code: 'ENOENT' });
 });
 
 test('browser launch and exit failures retain bounded diagnostics and remove owned files', { skip: process.platform !== 'win32' }, async (t) => {

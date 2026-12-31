@@ -2342,7 +2342,13 @@ export function createStudioController({
     conversation.messages = trimMessages(conversation.messages);
     conversation.updatedAt = now();
     moveRecent(conversation);
-    if (inkSettings.useTools) message = `${message}\n\nYou may use tools. To call one, reply with JSON only: {"tool":"calculate","args":{"expression":"..."}}. Tools: calculate(expression), current_date(), word_count(text), days_between(start_date, end_date).`;
+    if (inkSettings.useTools) {
+      const toolHint = 'You may use tools if needed. To call one, reply with JSON only: {"tool":"calculate","args":{"expression":"..."}}. Tools: calculate(expression), current_date(), word_count(text), days_between(start_date, end_date). If no tool is needed, answer the question normally and follow the assistant instructions.';
+      const instructions = assistantInstructions();
+      message = instructions
+        ? `Assistant instructions: ${instructions}\n\nQuestion: ${message}\n\n${toolHint}`
+        : `${message}\n\n${toolHint}`;
+    }
     input.value = '';
     chatError();
     const controller = new AbortController();

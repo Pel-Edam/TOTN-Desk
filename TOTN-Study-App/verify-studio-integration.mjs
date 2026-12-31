@@ -127,7 +127,7 @@ check('Configuration preserves full deck count with at most eight samples', brow
 check('Ink has bounded persistent pages', studio.includes("const STORAGE_KEY = 'totn-conversations-v1'")
   && studio.includes('export function boundedHistory') && studio.includes('store.setItem(STORAGE_KEY, JSON.stringify(conversations))'));
 check('Ink restores the latest saved page when currentId is null', studio.includes('if (!conversations.some(item => item.id === currentId)) currentId = conversations[0]?.id || null;'));
-check('Primary chat sends only model, message, and bounded history', studio.includes('body: JSON.stringify({ model, message, history })'));
+check('Primary chat sends only model, message, and bounded history', studio.includes('body: JSON.stringify(generalChatBody(model, message, history))'));
 check('Older answers retain model attribution after switching', studio.includes('model: result.model'));
 check('Library operations carry the local custom header', studio.includes("'X-TOTN-Local': '1'"));
 check('Download and import cancellation remain wired', studio.includes('async function cancelDownload') && studio.includes('async function importFile'));

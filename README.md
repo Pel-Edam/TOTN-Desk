@@ -1,6 +1,7 @@
 # TOTN Desk
 
-TOTN Desk is an offline study studio for Windows 10/11 (64-bit). It runs on
+TOTN Desk is an offline study studio for Windows 10/11 (64-bit). Linux and
+macOS support is in progress. It runs on
 your own PC and uses local GGUF models. Notes, files, and questions stay on
 this computer. Internet is used only for Library search and model download.
 
@@ -52,6 +53,49 @@ GitHub Releases, because GitHub limits each release file to 2 GiB. See
 The app needs Windows 10/11 x64, 8 GB RAM or more, and Google Chrome (Microsoft
 Edge is used when Chrome is not installed). See `TOTN-Study-App/README.md` for
 install details and model options.
+
+## Linux and macOS (in progress)
+
+TOTN Desk is built and tested on Windows first. Linux and macOS support is
+in progress. Parts of the app already work on those systems:
+
+- **Start script** – `TOTN-Study-App/start-totn.sh` starts the app and the
+  local model on Linux and macOS.
+- **llama-server lookup** – `model-runtime.mjs` picks `llama-server` (not
+  `llama-server.exe`) on non-Windows systems, from `llama.cpp/` or the folder
+  named by `TOTN_LLAMA_DIR`.
+- **sd-cli name** – the image tool uses `sd-cli` instead of `sd-cli.exe` on
+  non-Windows systems.
+- **Browser open** – the launcher opens the default browser with `xdg-open`
+  on Linux and `open` on macOS when no app-window browser is found.
+- **PDF export** – `study-pdf.mjs` renders PDFs with Chrome, Chromium, or
+  Edge in headless mode on Linux and macOS.
+
+Some parts are still Windows-only:
+
+- **Installers** – the Inno Setup installers and the bundled runtimes are
+  Windows-only. On Linux or macOS you run from source.
+
+### How to try it on Linux or macOS
+
+1. Install Node.js 20 or newer. Use your system package manager or the
+   official installer. Make sure `node` is on your PATH.
+2. Install a Linux or macOS build of `llama.cpp` and put its `llama-server`
+   binary in `TOTN-Study-App/llama.cpp/`. Or set `TOTN_LLAMA_DIR` to the folder
+   that holds it.
+3. Open a terminal in `TOTN-Study-App/` and run:
+
+   ```
+   chmod +x start-totn.sh
+   ./start-totn.sh
+   ```
+
+   The script uses system Node when no bundled `node/` folder is present.
+   You can also point it at a specific Node binary with `TOTN_NODE`.
+4. If the browser does not open, go to http://127.0.0.1:4317/study.
+5. Open Library and load a local GGUF model.
+
+This path is for testing only. It is not an accepted or supported release.
 
 ## Folders
 

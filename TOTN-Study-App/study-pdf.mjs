@@ -291,7 +291,7 @@ ${explanations.map((section) => {
 </html>`;
 }
 
-async function findEdge() {
+async function findBrowser() {
   const failures = [];
   if (process.platform === 'win32') {
     const roots = [
@@ -310,11 +310,35 @@ async function findEdge() {
         failures.push(error);
       }
     }
+  } else {
+    const names = process.platform === 'darwin'
+      ? ['Google Chrome', 'Chromium', 'Microsoft Edge']
+      : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable', 'msedge', 'chrome'];
+    const dirs = process.platform === 'darwin'
+      ? ['/Applications/Google Chrome.app/Contents/MacOS', '/Applications/Chromium.app/Contents/MacOS', '/Applications/Microsoft Edge.app/Contents/MacOS']
+      : (process.env.PATH || '').split(':').filter(Boolean).concat(['/usr/bin', '/usr/local/bin', '/opt/google/chrome']);
+    const candidates = new Set();
+    if (process.platform === 'darwin') {
+      for (let i = 0; i < names.length; i++) candidates.add(join(dirs[i], names[i]));
+    } else {
+      for (const dir of dirs) for (const name of names) candidates.add(join(dir, name));
+    }
+    for (const executable of candidates) {
+      try {
+        const info = await stat(executable);
+        if (info.isFile()) return executable;
+      } catch (error) {
+        failures.push(error);
+      }
+    }
   }
-  const error = new Error('No installed Windows Edge executable was found.', {
-    cause: new AggregateError(failures, 'Edge installation checks'),
+  const message = process.platform === 'win32'
+    ? 'No installed Windows Edge executable was found.'
+    : 'No installed Chrome, Chromium, or Edge executable was found.';
+  const error = new Error(message, {
+    cause: new AggregateError(failures, 'Browser installation checks'),
   });
-  error.code = 'EDGE_NOT_FOUND';
+  error.code = 'BROWSER_NOT_FOUND';
   throw error;
 }
 
@@ -324,28 +348,36 @@ function isRunning(child) {
 
 async function terminateOwnedTree(child) {
   if (!isRunning(child)) return;
-  // Only this invocation's PID tree is addressed; never kill by image name.
-  const taskkill = win32.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'taskkill.exe');
-  await new Promise((resolve, reject) => {
-    execFile(taskkill, ['/PID', String(child.pid), '/T', '/F'], {
-      shell: false,
-      windowsHide: true,
-      timeout: 5_000,
-      maxBuffer: 16 * 1024,
-    }, (error) => {
-      if (error && isRunning(child)) {
-        try {
-          child.kill();
-        } catch (killError) {
-          reject(new AggregateError([error, killError], 'Could not stop the PDF browser.'));
-          return;
+  if (process.platform === 'win32') {
+    // Only this invocation's PID tree is addressed; never kill by image name.
+    const taskkill = win32.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'taskkill.exe');
+    await new Promise((resolve, reject) => {
+      execFile(taskkill, ['/PID', String(child.pid), '/T', '/F'], {
+        shell: false,
+        windowsHide: true,
+        timeout: 5_000,
+        maxBuffer: 16 * 1024,
+      }, (error) => {
+        if (error && isRunning(child)) {
+          try {
+            child.kill();
+          } catch (killError) {
+            reject(new AggregateError([error, killError], 'Could not stop the PDF browser.'));
+            return;
+          }
+          reject(error);
+        } else {
+          resolve();
         }
-        reject(error);
-      } else {
-        resolve();
-      }
+      });
     });
-  });
+    return;
+  }
+  // Non-Windows: terminate the owned process directly.
+  try { child.kill('SIGTERM'); } catch {}
+  if (isRunning(child)) {
+    try { child.kill('SIGKILL'); } catch {}
+  }
 }
 
 async function pdfFileComplete(pdfPath) {
@@ -446,7 +478,7 @@ function printWithEdge(executable, directory, htmlPath, pdfPath) {
       child.stderr.destroy();
       if (!failure && code === 0) await awaitDetachedOutput(directory, pdfPath, startedAt + EDGE_TIMEOUT_MS);
       if (!failure && code !== 0) {
-        failure = new Error(`Edge exited with code ${code} and signal ${signal || 'none'}.`);
+        failure = new Error(`The browser exited with code ${code} and signal ${signal || 'none'}.`);
       }
       if (failure) {
         failure.diagnostics = Buffer.concat(diagnostics).toString('utf8');
@@ -472,14 +504,16 @@ function printWithEdge(executable, directory, htmlPath, pdfPath) {
 }
 
 function exportError(cause) {
-  const unavailable = cause.code === 'EDGE_NOT_FOUND';
+  const unavailable = cause.code === 'BROWSER_NOT_FOUND' || cause.code === 'EDGE_NOT_FOUND';
   const message = unavailable
-    ? 'Guide PDF export requires Microsoft Edge on Windows. Edge was not found in its usual installation folders.'
+    ? (process.platform === 'win32'
+      ? 'Guide PDF export requires Microsoft Edge on Windows. Edge was not found in its usual installation folders.'
+      : 'Guide PDF export requires Chrome, Chromium, or Microsoft Edge. None was found in the usual installation folders.')
     : cause.code === 'EDGE_TIMEOUT'
       ? 'Guide PDF export took too long. Try exporting fewer sections and try again.'
       : 'The study PDF could not be exported. Close any stuck export, then try again. Your original slides have not been changed.';
   const error = new Error(message, { cause });
-  error.code = unavailable ? 'STUDY_PDF_EDGE_UNAVAILABLE' : 'STUDY_PDF_EXPORT_FAILED';
+  error.code = unavailable ? 'STUDY_PDF_BROWSER_UNAVAILABLE' : 'STUDY_PDF_EXPORT_FAILED';
   return error;
 }
 
@@ -489,7 +523,7 @@ export async function renderStudyPdf(guide) {
   let failure;
   try {
     const html = studyHtml(guide);
-    const edge = await findEdge();
+    const edge = await findBrowser();
     directory = await mkdtemp(join(tmpdir(), 'totn-study-pdf-'));
     const htmlPath = join(directory, 'study.html');
     const pdfPath = join(directory, 'study.pdf');
@@ -497,12 +531,12 @@ export async function renderStudyPdf(guide) {
     await printWithEdge(edge, directory, htmlPath, pdfPath);
     const file = await stat(pdfPath);
     if (!file.isFile() || file.size < 8 || file.size > MAX_PDF_BYTES) {
-      throw new Error('Edge did not produce a PDF within the 128 MiB output limit.');
+      throw new Error('The browser did not produce a PDF within the 128 MiB output limit.');
     }
     result = await readFile(pdfPath);
     if (!/^%PDF-\d\.\d/.test(result.subarray(0, 8).toString('ascii')) ||
         !/%%EOF\s*$/.test(result.subarray(-1024).toString('ascii'))) {
-      throw new Error('Edge produced an incomplete or invalid PDF.');
+      throw new Error('The browser produced an incomplete or invalid PDF.');
     }
   } catch (cause) {
     failure = exportError(cause);
