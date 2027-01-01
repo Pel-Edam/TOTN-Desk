@@ -61,6 +61,7 @@ jobs:
       - name: Build Linux tarball
         run: |
           chmod +x build-linux-x64.sh
+          export TOTN_NODE_DIR="$(dirname "$(dirname "$(which node)")")"
           ./build-linux-x64.sh
       - name: Verify tarball contents
         run: |
