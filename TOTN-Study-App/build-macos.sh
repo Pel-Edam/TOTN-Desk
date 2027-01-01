@@ -94,13 +94,10 @@ rm -f "$STAGE_PARENT/filelist.txt" "$STAGE_PARENT/base.tar.gz"
 
 rm -rf "$STAGE/node"
 if [ -d "$NODE_DIR" ]; then
-  echo "  Copying Node from $NODE_DIR"
-  ls -la "$NODE_DIR" >&2
   mkdir -p "$STAGE/node"
   cp -a "$NODE_DIR/." "$STAGE/node/"
   if [ ! -x "$STAGE/node/bin/node" ] && [ ! -x "$STAGE/node/node" ]; then
     echo "ERROR: node binary was not copied from $NODE_DIR" >&2
-    find "$STAGE/node" -maxdepth 3 -type f -o -type l >&2 | head -20
     exit 1
   fi
 fi
