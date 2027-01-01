@@ -150,6 +150,10 @@ let edgeExecutable = edgeCandidates[0];
 for (const candidate of edgeCandidates) {
   try { if ((await stat(candidate)).isFile()) { edgeExecutable = candidate; break; } } catch {}
 }
+if (!edgeExecutable) {
+  console.log('SKIP studio UI: Microsoft Edge was not found');
+  process.exit(0);
+}
 const browser = spawn(edgeExecutable, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--disable-background-networking', '--disable-component-update', '--disable-sync', '--metrics-recording-only',

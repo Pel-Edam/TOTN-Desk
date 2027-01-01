@@ -66,6 +66,10 @@ let edgeExecutable = null;
 for (const candidate of edgeCandidates) {
   try { if ((await stat(candidate)).isFile()) { edgeExecutable = candidate; break; } } catch {}
 }
+if (!edgeExecutable) {
+  console.log('SKIP service worker takeover: Microsoft Edge was not found');
+  process.exit(0);
+}
 
 async function launchEdge(profileDir) {
   const portFile = join(profileDir, 'DevToolsActivePort');

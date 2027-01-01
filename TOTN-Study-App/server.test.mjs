@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { EventEmitter } from 'node:events';
 import { mkdtemp, mkdir, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createAppServer, openBrowser, chromiumWebAppId, findAppBrowsers } from './server.mjs';
@@ -113,7 +114,13 @@ test('openBrowser opens app windows on Linux and macOS and falls back to the sys
     assert.equal(calls[2].executable, '/usr/bin/chromium');
     assert.ok(calls[2].args.includes(`--app=${url}`));
     assert.ok(calls[2].args.some(arg => arg.startsWith('--user-data-dir=')));
-    assert.deepEqual(findAppBrowsers({ platform: 'linux', env: {} }), []);
+    const discoveredLinuxBrowsers = findAppBrowsers({ platform: 'linux', env: {} });
+    const linuxBrowserPaths = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge', '/usr/bin/microsoft-edge-stable'];
+    if (linuxBrowserPaths.every(path => !existsSync(path))) {
+      assert.deepEqual(discoveredLinuxBrowsers, []);
+    } else {
+      assert.ok(discoveredLinuxBrowsers.every(browser => linuxBrowserPaths.includes(browser.executable)));
+    }
   } finally {
     await rm(appRoot, { recursive: true, force: true });
   }
