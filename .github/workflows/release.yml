@@ -46,8 +46,9 @@ jobs:
           Rename-Item "node-v$v-win-x64" "node"
           Remove-Item node.zip
       - name: Build app-only installer
+        shell: pwsh
         run: |
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" TOTN-Desk-AppOnly.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" TOTN-Desk-AppOnly.iss
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
