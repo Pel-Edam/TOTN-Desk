@@ -116,7 +116,6 @@ jobs:
   build-macos:
     needs: test
     runs-on: macos-latest
-    continue-on-error: true
     defaults:
       run:
         working-directory: TOTN-Study-App
@@ -174,7 +173,6 @@ jobs:
 
   release:
     needs: [build-windows, build-linux, build-macos]
-    if: ${{ !cancelled() && needs.build-windows.result == 'success' && needs.build-linux.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
