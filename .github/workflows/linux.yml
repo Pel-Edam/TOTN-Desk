@@ -22,13 +22,13 @@ jobs:
       - name: Download llama.cpp (CPU, Ubuntu x64)
         run: |
           set -e
-          python3 - <<'PY'
+          python3 - <<'PY' > /tmp/llama.url
           import json, urllib.request
           releases = json.load(urllib.request.urlopen('https://api.github.com/repos/ggml-org/llama.cpp/releases'))
-          rel = next(r for r in releases if r['tag_name'].startswith('b'))
+          rel = next(r for r in releases if any(a['name'].endswith('bin-ubuntu-x64.tar.gz') for a in r['assets']))
           asset = next(a for a in rel['assets'] if a['name'].endswith('bin-ubuntu-x64.tar.gz'))
           print(asset['browser_download_url'])
-          PY > /tmp/llama.url
+          PY
           wget -q -O /tmp/llama.tar.gz "$(cat /tmp/llama.url)"
           mkdir -p llama.cpp
           tar -xzf /tmp/llama.tar.gz -C llama.cpp --strip-components=1
@@ -36,12 +36,12 @@ jobs:
       - name: Download stable-diffusion.cpp (CPU, Ubuntu x64)
         run: |
           set -e
-          python3 - <<'PY'
+          python3 - <<'PY' > /tmp/sd.url
           import json, urllib.request
           rel = json.load(urllib.request.urlopen('https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest'))
           asset = next(a for a in rel['assets'] if a['name'].endswith('x86_64.zip') and 'cuda' not in a['name'] and 'rocm' not in a['name'] and 'vulkan' not in a['name'])
           print(asset['browser_download_url'])
-          PY > /tmp/sd.url
+          PY
           wget -q -O /tmp/sd.zip "$(cat /tmp/sd.url)"
           rm -rf /tmp/sd-extract image-tool
           mkdir -p /tmp/sd-extract image-tool

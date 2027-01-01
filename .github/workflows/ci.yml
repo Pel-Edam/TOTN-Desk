@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: '20'
       - name: Run test suite
+        shell: bash
         run: node --test *.test.mjs
       - name: Syntax check
+        shell: bash
         run: node --check studio.mjs && node --check server.mjs && node --check study.mjs && node --check study-pdf.mjs

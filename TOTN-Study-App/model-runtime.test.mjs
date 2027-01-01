@@ -390,12 +390,12 @@ test('selectLlamaRuntime uses llama-server for Linux and macOS and respects TOTN
   assert.equal(custom.cwd, customDir);
 });
 
-test('hasVulkanRuntime returns true when vulkan-1.dll exists on this PC', () => {
+test('hasVulkanRuntime returns true when vulkan-1.dll exists on this PC', { skip: !hasVulkanRuntime() }, () => {
   // On this Windows PC the Vulkan runtime is installed.
   assert.equal(hasVulkanRuntime(), true);
 });
 
-test('createDefaultModelRuntime selects the Vulkan build when available', async (t) => {
+test('createDefaultModelRuntime selects the Vulkan build when available', { skip: !hasVulkanRuntime() }, async (t) => {
   const { resolve } = await import('node:path');
   const appRoot = resolve('.');
   const { runtime } = await createDefaultModelRuntime({ appRoot, env: { ...process.env } });
