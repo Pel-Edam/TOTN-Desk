@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
   linux:
     runs-on: ubuntu-latest
@@ -23,8 +26,8 @@ jobs:
         run: |
           set -e
           python3 - <<'PY' > /tmp/llama.url
-          import json, urllib.request
-          releases = json.load(urllib.request.urlopen('https://api.github.com/repos/ggml-org/llama.cpp/releases'))
+          import json, os, urllib.request
+          releases = json.load(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/ggml-org/llama.cpp/releases', headers={'Authorization': 'Bearer ' + os.environ.get('GITHUB_TOKEN', '')} if os.environ.get('GITHUB_TOKEN') else {})))
           rel = next(r for r in releases if any(a['name'].endswith('bin-ubuntu-x64.tar.gz') for a in r['assets']))
           asset = next(a for a in rel['assets'] if a['name'].endswith('bin-ubuntu-x64.tar.gz'))
           print(asset['browser_download_url'])
@@ -37,8 +40,8 @@ jobs:
         run: |
           set -e
           python3 - <<'PY' > /tmp/sd.url
-          import json, urllib.request
-          rel = json.load(urllib.request.urlopen('https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest'))
+          import json, os, urllib.request
+          rel = json.load(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/leejet/stable-diffusion.cpp/releases/latest', headers={'Authorization': 'Bearer ' + os.environ.get('GITHUB_TOKEN', '')} if os.environ.get('GITHUB_TOKEN') else {})))
           asset = next(a for a in rel['assets'] if a['name'].endswith('x86_64.zip') and 'cuda' not in a['name'] and 'rocm' not in a['name'] and 'vulkan' not in a['name'])
           print(asset['browser_download_url'])
           PY
