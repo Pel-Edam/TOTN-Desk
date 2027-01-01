@@ -111,6 +111,49 @@ script:
 
 Then run `build-linux-x64.sh` on Linux or `build-macos.sh` on macOS.
 
+### Triggering a release
+
+Push a tag that starts with `v`:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The tag starts `.github/workflows/release.yml`. It runs the tests, builds all
+three packages, and creates a GitHub Release. All three builds must pass before
+the release is created.
+
+Each release has three files:
+
+- `TOTN-Desk-Setup-1.0.0.exe` – Windows app-only installer. It contains the
+  app, Node, the llama.cpp CPU and Vulkan builds, and `sd-cli.exe`. It does
+  not include model files.
+- `TOTN-Desk-linux-x64.tar.gz` – Linux x64 tarball. It contains the app, Node,
+  `llama-server`, `sd-cli`, `start-totn.sh`, and the desktop entry.
+- `TOTN-Desk-macos.tar.gz` – macOS tarball. It contains the app, Node,
+  `llama-server`, `sd-cli`, `start-totn.sh`, and `Start TOTN.command`.
+
+### Verifying release assets
+
+1. Download the three files from the GitHub Release page.
+2. Compare their SHA-256 hashes with the values in the release notes:
+
+   ```bash
+   sha256sum TOTN-Desk-*
+   ```
+
+   On macOS, use `shasum -a 256 TOTN-Desk-*`. On PowerShell, use
+   `Get-FileHash TOTN-Desk-* -Algorithm SHA256`.
+3. List the tarball contents to confirm the runtime files are present:
+
+   ```bash
+   tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -E 'node/bin/node$|llama.cpp/llama-server$|image-tool/sd-cli$'
+   tar -tzf TOTN-Desk-macos.tar.gz | grep -E 'node/bin/node$|llama.cpp/llama-server$|image-tool/sd-cli$'
+   ```
+
+4. Confirm the Windows file starts on a Windows PC.
+
 ## Folders
 
 - `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the
