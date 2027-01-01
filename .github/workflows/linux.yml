@@ -66,6 +66,7 @@ jobs:
         run: |
           set -e
           tar -tzf TOTN-Desk-linux-x64.tar.gz > /tmp/tarball-list.txt
+          echo "Node entries in tarball:"; grep -i 'node' /tmp/tarball-list.txt | head -20
           for needle in 'start-totn.sh' 'node/bin/node' 'llama.cpp/llama-server' 'image-tool/sd-cli'; do
             if ! grep -q "$needle" /tmp/tarball-list.txt; then
               echo "Missing in tarball: $needle" >&2
