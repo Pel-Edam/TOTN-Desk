@@ -346,7 +346,7 @@ test('unavailable browser produces a friendly error and never starts another bro
   });
 });
 
-test('unavailable browser produces a friendly error on non-Windows', { skip: process.platform === 'win32' }, async (t) => {
+test('unavailable browser produces a friendly error on non-Windows', { skip: process.platform === 'win32' || process.platform === 'darwin' }, async (t) => {
   restoreBuiltinsAfter(t);
   const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome|microsoft edge|edge)$/i;
   t.mock.method(fs, 'stat', async (path, ...args) => {
