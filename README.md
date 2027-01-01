@@ -156,6 +156,12 @@ Each release has three files:
 
 4. Confirm the Windows file starts on a Windows PC.
 
+On a clean Windows VM or fresh Windows profile, run
+`TOTN-Study-App/verify-windows-install.ps1` to check the Windows installer.
+Pass the installer path with `-InstallerPath`. The script installs the app,
+starts it, checks the bundled Node, `llama-server`, and `sd-cli` paths, then
+stops the app.
+
 ## Folders
 
 - `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the
