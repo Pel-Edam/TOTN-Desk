@@ -146,7 +146,7 @@ const edgeRoots = [
   'C:\\Program Files (x86)', 'C:\\Program Files',
 ].filter(Boolean);
 const edgeCandidates = [...new Set(edgeRoots.map(root => win32.join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe')))];
-let edgeExecutable = edgeCandidates[0];
+let edgeExecutable = null;
 for (const candidate of edgeCandidates) {
   try { if ((await stat(candidate)).isFile()) { edgeExecutable = candidate; break; } } catch {}
 }
