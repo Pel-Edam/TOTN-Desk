@@ -348,7 +348,7 @@ test('unavailable browser produces a friendly error and never starts another bro
 
 test('unavailable browser produces a friendly error on non-Windows', { skip: process.platform === 'win32' }, async (t) => {
   restoreBuiltinsAfter(t);
-  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome)$/i;
+  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome|microsoft edge|edge)$/i;
   t.mock.method(fs, 'stat', async (path, ...args) => {
     if (browserPathPattern.test(String(path))) throw Object.assign(new Error('missing test executable'), { code: 'ENOENT' });
     return actualStat(path, ...args);
@@ -375,7 +375,7 @@ test('unexpected input errors are wrapped and never return pretend PDF content',
 
 test('browser launch and exit failures retain bounded diagnostics and remove owned files on non-Windows', { skip: process.platform === 'win32' }, async (t) => {
   restoreBuiltinsAfter(t);
-  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome)$/i;
+  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome|microsoft edge|edge)$/i;
   t.mock.method(fs, 'stat', async (path, ...args) => {
     if (browserPathPattern.test(String(path))) return { isFile: () => true };
     return actualStat(path, ...args);

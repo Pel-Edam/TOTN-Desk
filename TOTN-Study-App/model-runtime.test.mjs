@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_MODEL, ModelError } from './model-library.mjs';
@@ -395,7 +396,7 @@ test('hasVulkanRuntime returns true when vulkan-1.dll exists on this PC', { skip
   assert.equal(hasVulkanRuntime(), true);
 });
 
-test('createDefaultModelRuntime selects the Vulkan build when available', { skip: !hasVulkanRuntime() }, async (t) => {
+test('createDefaultModelRuntime selects the Vulkan build when available', { skip: !hasVulkanRuntime() || !existsSync('llama.cpp-vulkan/llama-server.exe') }, async (t) => {
   const { resolve } = await import('node:path');
   const appRoot = resolve('.');
   const { runtime } = await createDefaultModelRuntime({ appRoot, env: { ...process.env } });
