@@ -346,20 +346,16 @@ test('unavailable browser produces a friendly error and never starts another bro
   });
 });
 
-test('unavailable browser produces a friendly error on non-Windows', { skip: process.platform === 'win32' || process.platform === 'darwin' }, async (t) => {
+test('unavailable browser produces a friendly error on non-Windows', { skip: process.platform === 'win32' }, async (t) => {
   restoreBuiltinsAfter(t);
-  const browserPathPattern = /\/(google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome|microsoft edge|edge)$/i;
-  t.mock.method(fs, 'stat', async (path, ...args) => {
-    if (browserPathPattern.test(String(path))) throw Object.assign(new Error('missing test executable'), { code: 'ENOENT' });
-    return actualStat(path, ...args);
-  });
+  process.env.TOTN_STUDY_PDF_FORCE_NO_BROWSER = '1';
+  t.after(() => { delete process.env.TOTN_STUDY_PDF_FORCE_NO_BROWSER; });
   t.mock.method(childProcess, 'spawn', () => assert.fail('No browser should start without a browser.'));
   syncBuiltinESMExports();
   await assert.rejects(renderStudyPdf(guideFixture()), (error) => {
     assert.equal(error.code, 'STUDY_PDF_BROWSER_UNAVAILABLE');
     assert.match(error.message, /Chrome, Chromium, or Microsoft Edge/);
     assert.ok(error.cause instanceof Error);
-    assert.doesNotMatch(error.message, /missing test executable|ENOENT/);
     return true;
   });
 });

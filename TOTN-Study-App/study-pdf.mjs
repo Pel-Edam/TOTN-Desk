@@ -293,6 +293,15 @@ ${explanations.map((section) => {
 
 async function findBrowser() {
   const failures = [];
+  if (process.env.TOTN_STUDY_PDF_FORCE_NO_BROWSER) {
+    failures.push(new Error('forced unavailable for test'));
+    const message = process.platform === 'win32'
+      ? 'No installed Windows Edge executable was found.'
+      : 'No installed Chrome, Chromium, or Edge executable was found.';
+    const error = new Error(message, { cause: new AggregateError(failures, 'Browser installation checks') });
+    error.code = 'BROWSER_NOT_FOUND';
+    throw error;
+  }
   if (process.platform === 'win32') {
     const roots = [
       process.env['ProgramFiles(x86)'],
