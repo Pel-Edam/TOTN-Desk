@@ -62,10 +62,13 @@ jobs:
       - name: Verify tarball contents
         run: |
           set -e
-          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'start-totn.sh'
-          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'node/bin/node'
-          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'llama.cpp/llama-server'
-          tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -q 'image-tool/sd-cli'
+          tar -tzf TOTN-Desk-linux-x64.tar.gz > /tmp/tarball-list.txt
+          for needle in 'start-totn.sh' 'node/bin/node' 'llama.cpp/llama-server' 'image-tool/sd-cli'; do
+            if ! grep -q "$needle" /tmp/tarball-list.txt; then
+              echo "Missing in tarball: $needle" >&2
+              exit 1
+            fi
+          done
           echo "Tarball contents verified."
       - name: Run test suite
         run: node --test *.test.mjs
