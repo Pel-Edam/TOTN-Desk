@@ -136,15 +136,17 @@ Each release has three files:
 
 ### Verifying release assets
 
-1. Download the three files from the GitHub Release page.
-2. Compare their SHA-256 hashes with the values in the release notes:
+1. Download the three files and `SHA256SUMS.txt` from the GitHub Release
+   page.
+2. Compare their SHA-256 hashes with the values in `SHA256SUMS.txt`:
 
    ```bash
-   sha256sum TOTN-Desk-*
+   sha256sum -c SHA256SUMS.txt
    ```
 
-   On macOS, use `shasum -a 256 TOTN-Desk-*`. On PowerShell, use
-   `Get-FileHash TOTN-Desk-* -Algorithm SHA256`.
+   On macOS, use `shasum -a 256 -c SHA256SUMS.txt`. On PowerShell, compare the
+   output of `Get-FileHash TOTN-Desk-* -Algorithm SHA256` with the values in
+   `SHA256SUMS.txt`.
 3. List the tarball contents to confirm the runtime files are present:
 
    ```bash

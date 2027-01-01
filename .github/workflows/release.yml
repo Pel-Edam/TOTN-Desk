@@ -178,6 +178,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - name: Create SHA-256 checksum file
+        run: |
+          cd artifacts
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | while IFS= read -r -d '' file; do
+            name=$(basename "$file")
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            printf '%s  %s\n' "$hash" "$name"
+          done > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
