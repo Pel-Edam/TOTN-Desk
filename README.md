@@ -99,8 +99,9 @@ This path runs the app from source. It is not an installer build.
 
 The release workflow (`.github/workflows/release.yml`) builds Linux and
 macOS tarballs in CI. It downloads Node, llama.cpp, and stable-diffusion.cpp
-automatically. macOS is best-effort: if a download fails, the release still
-ships Windows and Linux artifacts.
+automatically. macOS is best-effort: a successful macOS build is attached to
+the release, and if macOS fails, the release still ships Windows and Linux
+artifacts.
 
 To build locally, set these environment variables before running the build
 script:
