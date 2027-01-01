@@ -10,49 +10,147 @@ this computer. Internet is used only for Library search and model download.
 This repository holds source only. Models, runtimes, and installers are large,
 so they are not tracked. The installer is shared on the
 [Releases](https://github.com/Pel-Edam/TOTN-Desk/releases) page. The landing
-page is at [totn-desk-gmnrmd.freebuff.site](https://totn-desk-gmnrmd.freebuff.site/).
+page is at [totn-desk.netlify.app](https://totn-desk.netlify.app/).
 
-## Download
+## Install on Windows
 
-- [TOTN-Desk-Setup-1.0.0.exe](https://github.com/Pel-Edam/TOTN-Desk/releases/download/v1.0.0/TOTN-Desk-Setup-1.0.0.exe)
-  (app only, about 64 MB)
-- Size: `68,463,742` bytes
-- SHA-256: `67edd94cf7f4abc90e35cd65999c1f0693e9814359935e4fcac59a150659dace`
+### 1. Check the requirements
 
-This installer has the app but no model. After install, open Library to
-download or import a GGUF model (Qwen3 4B is the default). Check the SHA-256
-before you run the file:
+- Windows 10 or Windows 11, 64-bit (x64).
+- 8 GB RAM or more.
+- Google Chrome for the app window. Microsoft Edge is used if Chrome is not
+  installed. Edge is also needed to export PDF files.
+- Free disk space for the app and each model you download. Qwen3 4B needs
+  about 2.4 GB.
+- Internet is optional. It is needed only for Library search and model
+  download.
+
+### 2. Download the installer
+
+Download [TOTN-Desk-Setup-1.0.0.exe](https://github.com/Pel-Edam/TOTN-Desk/releases/download/v1.0.0/TOTN-Desk-Setup-1.0.0.exe)
+(app only, about 64 MB) from the
+[Releases](https://github.com/Pel-Edam/TOTN-Desk/releases) page.
+This installer has the app but no model.
+
+### 3. Verify the file
+
+Compare the SHA-256 of the file with the value in `SHA256SUMS.txt` on the
+release page. Open Command Prompt in the download folder and run:
 
 ```
 certutil -hashfile TOTN-Desk-Setup-1.0.0.exe SHA256
 ```
 
-The installer is not code-signed. Windows SmartScreen may show a warning. If it
-does, select **More info > Run anyway** only after the hash matches.
+If the hash does not match, do not run the file. Download it again.
+
+### 4. Run the installer
+
+1. Double-click `TOTN-Desk-Setup-1.0.0.exe`.
+2. The installer is not code-signed. Windows SmartScreen may show a warning.
+   If it does, select **More info > Run anyway** only after the hash matches.
+3. Follow the setup steps. The installer installs for the current user in
+   `%LOCALAPPDATA%\TOTN Desk`. It does not need administrator rights.
+4. Open **TOTN Desk** from the Start menu, or from the desktop shortcut if you
+   asked for one.
+
+To start the app again later, use the Start menu shortcut or `Start TOTN.bat`
+in the install folder. To stop the app and the model, close the TOTN window.
+
+### 5. Get a model
+
+The app-only installer has no model. On first start, the welcome tour ends
+with a model choice:
+
+- **Download the default model** starts the Qwen3 4B download in Library.
+- **Import my own file** opens Library and the `.gguf` file picker.
+- **Later** skips the download. You can add a model in Library at any time.
+
+Wait until Library shows the model as ready before you use Ink or Guide.
+
+You can also download or import a model later in **Library**:
+
+1. Open **Library**.
+2. Find a model, such as the default **Qwen3 4B**.
+3. Select **Download**. To use your own file, select **Import** and pick a
+   `.gguf` file.
+4. Wait for the download and check to finish. Then choose **Load** beside the
+   model. Wait until the model shows as ready.
+
+Downloads check the file size and SHA-256. If Hugging Face is slow, switch the
+**Download source** to the ModelScope mirror.
 
 The full installer with the bundled Qwen3 4B, Qwen2-VL 2B OCR, and Stable
-Diffusion 1.5 models (about 6.2 GB) is not on
-GitHub Releases, because GitHub limits each release file to 2 GiB. See
-`TOTN-Study-App/RELEASE-NOTES.md` for details.
+Diffusion 1.5 models (about 6.2 GB) is not on GitHub Releases, because GitHub
+limits each release file to 2 GiB. See `TOTN-Study-App/RELEASE-NOTES.md` for
+details.
 
-## What it does
+## How to use TOTN Desk
 
-- **Ink** – chat with a local model. Send text, images, PDFs, DOCX, or text
-  files. Pages are saved in the browser. Compare two installed models side by
-  side. A vision model can read images for a text-only model.
-- **Guide** – open a `.pptx`, `.md`, `.txt`, or `.pdf` and get a reading guide
-  from the local model. Edit the sections, export a PDF with Edge, and make
-  flashcards.
-- **Library** – download, import, and switch local GGUF models. Downloads check
-  size and SHA-256. You can download from Hugging Face or the ModelScope
-  mirror. The default model is Qwen3 4B. Search results are saved for 30 days
-  so you can browse them offline.
-- **Settings** – reply length, theme and fonts, and an opt-in anonymous error
-  report.
+The first start shows a short welcome tour. It explains Ink, Guide, and
+Library. After that, use the tabs at the top of the app:
 
-The app needs Windows 10/11 x64, 8 GB RAM or more, and Google Chrome (Microsoft
-Edge is used when Chrome is not installed). See `TOTN-Study-App/README.md` for
-install details and model options.
+### Ink – chat with your model
+
+1. Open **Ink**.
+2. Type a question in the message box, or attach text, an image, a PDF, a
+   DOCX file, or a text file.
+3. Select **Send** and wait for the reply.
+
+Pages are saved in the browser so you can return to them. You can search saved
+pages, copy a page, or export all pages. Ink settings include study presets,
+reply length, and a Custom assistant preset for your own instructions. You can
+compare two installed models side by side. For pictures, a vision model can
+read the image and your text model writes the answer.
+
+### Guide – make a reading guide
+
+1. Open **Guide**.
+2. Select a `.pptx`, `.md`, `.txt`, or `.pdf` file. The limit is 25 MB and 100
+   sections.
+3. Wait for the local model to write the guide.
+4. Edit the sections as needed.
+5. Export the guide as a PDF with Edge, save a backup, or make flashcards.
+
+Guide reads text in slides. It does not read images, charts, equations, or
+SmartArt. Old `.ppt`, encrypted, and macro-enabled files are not supported.
+
+### Flashcards
+
+Open the flashcard tool from Guide or from an Ink reply. The cards use spaced
+repetition and show a **Due** count. In the flashcard dialog, the arrow keys
+move between cards, Space or Enter flips a card, 1 rates **Again**, and 2
+rates **Good**.
+
+### Library – manage models
+
+Open **Library** to download, import, switch, or remove models. The default
+model is Qwen3 4B. You can search Hugging Face, use the ModelScope mirror, or
+import your own `.gguf` file up to 64 GiB. Search results are saved for 30
+days so you can browse them offline. **GPU settings** on the active AI engine
+card turns GPU acceleration on or off. Select **Save and restart TOTN** to
+apply it.
+
+### Image tool
+
+The Image tool uses stable-diffusion.cpp to make images on your PC. It needs a
+Stable Diffusion 1.5 model file. The app-only installer can download that
+model. To make an image:
+
+1. Select **Image tool** at the top of Ink, or **Open image studio** in
+   Library.
+2. If the model is missing, select **Download model** and wait for the check
+   to finish.
+3. Write a prompt and select **Generate image**. The picture is saved in the
+   `image-output` folder next to TOTN.
+
+### Settings
+
+Open **Settings** to change reply length, temperature, theme, fonts, and the
+study preset. You can also turn on an opt-in anonymous error report. Error
+reports are off by default.
+
+See `TOTN-Study-App/README.md` and `How to use.txt` in the install folder for
+more details.
 
 ## Linux and macOS
 
@@ -97,11 +195,6 @@ This path runs the app from source. It is not an installer build.
 
 ### Building packages (Linux / macOS)
 
-The release workflow (`.github/workflows/release.yml`) builds Linux and
-macOS tarballs in CI. It downloads Node, llama.cpp, and stable-diffusion.cpp
-automatically. All three builds (Windows, Linux, and macOS) must pass before
-the release is created.
-
 To build locally, set these environment variables before running the build
 script:
 
@@ -111,103 +204,25 @@ script:
 
 Then run `build-linux-x64.sh` on Linux or `build-macos.sh` on macOS.
 
-### Triggering a release
-
-Push a tag that starts with `v`:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The tag starts `.github/workflows/release.yml`. It runs the tests, builds all
-three packages, and creates a GitHub Release. All three builds must pass before
-the release is created.
-
-Each release has three files:
-
-- `TOTN-Desk-Setup-1.0.0.exe` – Windows app-only installer. It contains the
-  app, Node, the llama.cpp CPU and Vulkan builds, and `sd-cli.exe`. It does
-  not include model files.
-- `TOTN-Desk-linux-x64.tar.gz` – Linux x64 tarball. It contains the app, Node,
-  `llama-server`, `sd-cli`, `start-totn.sh`, and the desktop entry.
-- `TOTN-Desk-macos.tar.gz` – macOS tarball. It contains the app, Node,
-  `llama-server`, `sd-cli`, `start-totn.sh`, and `Start TOTN.command`.
-
-### Verifying release assets
-
-1. Download the three files and `SHA256SUMS.txt` from the GitHub Release
-   page.
-2. Compare their SHA-256 hashes with the values in `SHA256SUMS.txt`:
-
-   ```bash
-   sha256sum -c SHA256SUMS.txt
-   ```
-
-   On macOS, use `shasum -a 256 -c SHA256SUMS.txt`. On PowerShell, compare the
-   output of `Get-FileHash TOTN-Desk-* -Algorithm SHA256` with the values in
-   `SHA256SUMS.txt`.
-3. List the tarball contents to confirm the runtime files are present:
-
-   ```bash
-   tar -tzf TOTN-Desk-linux-x64.tar.gz | grep -E 'node/bin/node$|llama.cpp/llama-server$|image-tool/sd-cli$'
-   tar -tzf TOTN-Desk-macos.tar.gz | grep -E 'node/bin/node$|llama.cpp/llama-server$|image-tool/sd-cli$'
-   ```
-
-4. Confirm the Windows file starts on a Windows PC.
-
-On a clean Windows VM or fresh Windows profile, run
-`TOTN-Study-App/verify-windows-install.ps1` to check the Windows installer.
-Pass the installer path with `-InstallerPath`. The script installs the app,
-starts it, checks the bundled Node, `llama-server`, and `sd-cli` paths, then
-stops the app.
-
 ## Folders
 
-- `TOTN-Study-App/` – the Windows app source, tests, installer scripts, and the
-  landing page in `site/`. The landing page is published at
-  <https://totn-desk-gmnrmd.freebuff.site/> with Freebuff Sites. To update it,
-  run `node TOTN-Study-App/build-site.mjs`, then deploy the manifest
-  `deploy.json`. The local `.exe` in `site/` is not published. See
-  `TOTN-Study-App/README.md`.
-- `ACCEPTANCE.md` – the clean-PC acceptance checklist.
-- `TOTN-Study-App/INTEGRATION-STATUS.md` – local validation results and the
-  current source record.
-- `TOTN-Study-App/RUNTIME-SOURCES.md` – runtime versions, model sources, and
-  licences.
-
-`INTEGRATION-STATUS.md` and `RUNTIME-SOURCES.md` are build records with test
-history and evidence. They are not a short guide for new users.
+- `TOTN-Study-App/` – the app source, tests, installer scripts, and the
+  landing page in `site/`. See `TOTN-Study-App/README.md`.
 
 ## Development
 
 - Use Node 20 or newer. The app has no `package.json` and no external npm
   packages. It uses the Node standard library only.
 - From `TOTN-Study-App/`, run `node verify-studio-integration.mjs` for the
-  static integration and file-integrity checks. The latest run passed 117 of
-  117 checks. The script writes `integration-verification.json`, which is
-  local-only and not tracked.
+  static integration and file-integrity checks.
 - Test files are `*.test.mjs` in `TOTN-Study-App/`. Run one with
   `node --test <name>.test.mjs`. Some browser tests need Microsoft Edge.
-- `TOTN-Study-App/build-release.bat` runs the release test suite and builds the
-  installers with Inno Setup 6. It needs the local `node/`, `llama.cpp*/`, and
-  `image-tool/` folders, which are not tracked.
 
 ## Not tracked
 
 The `.gitignore` excludes large items and local state: runtimes (`node/`,
 `llama.cpp*/`, `image-tool/`), models (`*.gguf`), installers (`release*/`,
-`*.exe`, `*.bin`), browser profiles, logs, Netlify cache, the old source
-backup, and files the app writes on each PC (`models/runtime.json`,
-`models/vision-runtime.json`, `models/library.json`) plus the local
-`integration-verification.json` report.
-
-## Release status
-
-`releaseAccepted` stays false until a person completes `ACCEPTANCE.md` on a
-clean Windows 10/11 PC. Local checks on the build PC are done and listed in
-`TOTN-Study-App/INTEGRATION-STATUS.md`. They do not replace the clean-PC
-acceptance pass.
+`*.exe`, `*.bin`), browser profiles, and log files.
 
 ## License
 
