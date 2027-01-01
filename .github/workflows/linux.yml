@@ -44,7 +44,10 @@ jobs:
 
       - name: Install Chromium (for PDF export tests)
 
-        run: sudo apt-get update && (sudo apt-get install -y chromium || sudo apt-get install -y chromium-browser)
+        run: |
+  curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb
+  sudo apt-get update
+  sudo apt-get install -y /tmp/chrome.deb
 
       - name: Download llama.cpp (CPU, Ubuntu x64)
 
