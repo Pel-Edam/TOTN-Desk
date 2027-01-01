@@ -25,9 +25,9 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-  curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb
-  sudo apt-get update
-  sudo apt-get install -y /tmp/chrome.deb
+          curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb
+          sudo apt-get update
+          sudo apt-get install -y /tmp/chrome.deb
       - name: Run test suite
         shell: bash
         run: node --test *.test.mjs

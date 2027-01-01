@@ -1,7 +1,5 @@
 name: Linux
 
-
-
 on:
 
   push:
@@ -12,13 +10,9 @@ on:
 
   workflow_dispatch:
 
-
-
 env:
 
   GITHUB_TOKEN: ${{ github.token }}
-
-
 
 jobs:
 
@@ -45,9 +39,9 @@ jobs:
       - name: Install Chromium (for PDF export tests)
 
         run: |
-  curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb
-  sudo apt-get update
-  sudo apt-get install -y /tmp/chrome.deb
+          curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/chrome.deb
+          sudo apt-get update
+          sudo apt-get install -y /tmp/chrome.deb
 
       - name: Download llama.cpp (CPU, Ubuntu x64)
 
