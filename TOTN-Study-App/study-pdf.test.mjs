@@ -403,6 +403,52 @@ test('browser launch and exit failures retain bounded diagnostics and remove own
   for (const directory of directories) await assert.rejects(actualStat(directory), { code: 'ENOENT' });
 });
 
+test('on Linux, a failed first run retries once with --single-process and a fresh profile', async (t) => {
+  restoreBuiltinsAfter(t);
+  const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
+  t.after(() => Object.defineProperty(process, 'platform', originalPlatform));
+  const browserPathPattern = /[\\/](google-chrome|google-chrome-stable|chromium|chromium-browser|microsoft-edge|microsoft-edge-stable|msedge|chrome|microsoft edge|edge)$/i;
+  t.mock.method(fs, 'stat', async (path, ...args) => {
+    if (browserPathPattern.test(String(path))) return { isFile: () => true };
+    return actualStat(path, ...args);
+  });
+  const launches = [];
+  const directories = [];
+  t.mock.method(childProcess, 'spawn', (_file, args, options) => {
+    directories.push(options.cwd);
+    launches.push(args);
+    const attempt = launches.length;
+    const child = fakeChild();
+    setImmediate(async () => {
+      try {
+        if (attempt === 1) {
+          child.exitCode = 1;
+          child.emit('close', 1, null);
+          return;
+        }
+        const profile = args.find((arg) => arg.startsWith('--user-data-dir=')).slice('--user-data-dir='.length);
+        await assert.rejects(actualStat(profile), { code: 'ENOENT' }, 'the retry uses a fresh profile');
+        const pdfPath = args.find((arg) => arg.startsWith('--print-to-pdf=')).slice('--print-to-pdf='.length);
+        await fs.writeFile(pdfPath, '%PDF-1.4\nretry output\n%%EOF\n');
+        child.exitCode = 0;
+        child.emit('close', 0, null);
+      } catch (error) {
+        child.emit('error', error);
+        child.emit('close', 1, null);
+      }
+    });
+    return child;
+  });
+  syncBuiltinESMExports();
+  const pdf = await renderStudyPdf(guideFixture());
+  assert.match(pdf.toString('latin1'), /^%PDF-1\.4/);
+  assert.equal(launches.length, 2, 'one normal run and one retry');
+  assert.ok(!launches[0].includes('--single-process'));
+  assert.ok(launches[1].includes('--single-process'));
+  for (const directory of new Set(directories)) await assert.rejects(actualStat(directory), { code: 'ENOENT' });
+});
+
 test('browser launch and exit failures retain bounded diagnostics and remove owned files', { skip: process.platform !== 'win32' }, async (t) => {
   restoreBuiltinsAfter(t);
   pretendEdgeExists(t);

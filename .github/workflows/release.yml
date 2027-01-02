@@ -45,6 +45,49 @@ jobs:
           if (Test-Path node) { Remove-Item node -Recurse -Force }
           Rename-Item "node-v$v-win-x64" "node"
           Remove-Item node.zip
+      - name: Stage llama.cpp runtime
+        shell: pwsh
+        run: |
+          $base = "https://github.com/ggml-org/llama.cpp/releases/download/b13728"
+          foreach ($item in @(
+            @{ Zip = "llama-b13728-bin-win-cpu-x64.zip"; Dir = "llama.cpp" },
+            @{ Zip = "llama-b13728-bin-win-vulkan-x64.zip"; Dir = "llama.cpp-vulkan" }
+          )) {
+            $zip = Join-Path $env:RUNNER_TEMP $item.Zip
+            $tmp = Join-Path $env:RUNNER_TEMP ("totn-" + $item.Dir)
+            Remove-Item $zip -Force -ErrorAction SilentlyContinue
+            Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+            Invoke-WebRequest "$base/$($item.Zip)" -OutFile $zip
+            Expand-Archive $zip -DestinationPath $tmp -Force
+            $exe = Get-ChildItem $tmp -Recurse -Filter "llama-server.exe" -File | Select-Object -First 1
+            if (-not $exe) { throw "llama-server.exe was not found in $($item.Zip)" }
+            if (Test-Path $item.Dir) { Remove-Item $item.Dir -Recurse -Force }
+            New-Item -ItemType Directory -Path $item.Dir | Out-Null
+            Copy-Item (Join-Path $exe.Directory.FullName "*") $item.Dir -Recurse -Force
+            if (-not (Test-Path (Join-Path $item.Dir "llama-server.exe"))) { throw "llama-server.exe was not staged in $($item.Dir)" }
+          }
+      - name: Stage stable-diffusion.cpp runtime
+        shell: pwsh
+        run: |
+          $url = "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1307-0a45f1e/sd-master-0a45f1e-bin-win-cpu-x64.zip"
+          $zip = Join-Path $env:RUNNER_TEMP "sd-win-cpu-x64.zip"
+          $tmp = Join-Path $env:RUNNER_TEMP "totn-sd"
+          Remove-Item $zip -Force -ErrorAction SilentlyContinue
+          Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+          Invoke-WebRequest $url -OutFile $zip
+          Expand-Archive $zip -DestinationPath $tmp -Force
+          $exe = Get-ChildItem $tmp -Recurse -Filter "sd-cli.exe" -File | Select-Object -First 1
+          if (-not $exe) { throw "sd-cli.exe was not found in the stable-diffusion.cpp archive" }
+          if (Test-Path image-tool) { Remove-Item image-tool -Recurse -Force }
+          New-Item -ItemType Directory -Path image-tool | Out-Null
+          Copy-Item (Join-Path $exe.Directory.FullName "*") image-tool -Recurse -Force
+          if (-not (Test-Path "image-tool\sd-cli.exe")) { throw "sd-cli.exe was not staged in image-tool" }
+      - name: Check bundled runtimes
+        shell: pwsh
+        run: |
+          foreach ($path in @("node\node.exe", "llama.cpp\llama-server.exe", "llama.cpp-vulkan\llama-server.exe", "image-tool\sd-cli.exe")) {
+            if (-not (Test-Path $path)) { throw "Required runtime is missing: $path" }
+          }
       - name: Build app-only installer
         shell: pwsh
         run: |
@@ -178,17 +221,24 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - name: Collect release assets
+        run: |
+          mkdir -p release-assets
+          find artifacts -type f ! -name SHA256SUMS.txt -print0 | while IFS= read -r -d '' file; do
+            cp "$file" "release-assets/$(basename "$file")"
+          done
+          ls -la release-assets
       - name: Create SHA-256 checksum file
         run: |
-          cd artifacts
-          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | while IFS= read -r -d '' file; do
-            name=$(basename "$file")
-            hash=$(sha256sum "$file" | cut -d' ' -f1)
+          cd release-assets
+          find . -maxdepth 1 -type f -printf '%f\n' | sort | while IFS= read -r name; do
+            hash=$(sha256sum "$name" | cut -d' ' -f1)
             printf '%s  %s\n' "$hash" "$name"
           done > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/**/*
+          files: |
+            release-assets/*
           generate_release_notes: true

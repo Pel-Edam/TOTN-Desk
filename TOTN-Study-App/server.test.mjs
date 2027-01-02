@@ -660,8 +660,16 @@ test('POST /api/lan-mode reports no restart when the requested mode is already a
   assert.equal(data.lanMode, false);
 });
 
-test('POST /api/study/pdf returns a PDF for a complete AI-generated guide', async () => {
+test('POST /api/study/pdf returns a PDF for a complete AI-generated guide', async (t) => {
   const response = await fetch(origin + '/api/study/pdf', { method: 'POST', headers: headers(), body: JSON.stringify(pdfGuide()) });
+  if (response.status === 503) {
+    const result = await response.json();
+    if (/^Guide PDF export requires (Microsoft Edge on Windows|Chrome, Chromium, or Microsoft Edge)\./.test(result.error || '')) {
+      t.skip('No Chrome, Chromium, or Edge browser is installed.');
+      return;
+    }
+    assert.fail(`Unexpected 503: ${result.error}`);
+  }
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /application\/pdf/);
   const bytes = Buffer.from(await response.arrayBuffer());

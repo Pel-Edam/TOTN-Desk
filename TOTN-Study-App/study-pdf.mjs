@@ -420,7 +420,7 @@ async function awaitDetachedOutput(directory, pdfPath, deadline) {
   }
 }
 
-function printWithEdge(executable, directory, htmlPath, pdfPath) {
+function printWithEdge(executable, directory, htmlPath, pdfPath, { singleProcess = false } = {}) {
   const startedAt = Date.now();
   const args = [
     '--headless=new',
@@ -435,6 +435,7 @@ function printWithEdge(executable, directory, htmlPath, pdfPath) {
     '--disable-domain-reliability',
     '--disable-client-side-phishing-detection',
     '--disable-breakpad',
+    ...(singleProcess ? ['--single-process'] : []),
     '--disable-crash-reporter',
     '--safebrowsing-disable-auto-update',
     '--metrics-recording-only',
@@ -532,20 +533,36 @@ export async function renderStudyPdf(guide) {
   let failure;
   try {
     const html = studyHtml(guide);
-    const edge = await findBrowser();
+    const browser = await findBrowser();
     directory = await mkdtemp(join(tmpdir(), 'totn-study-pdf-'));
     const htmlPath = join(directory, 'study.html');
     const pdfPath = join(directory, 'study.pdf');
     await writeFile(htmlPath, html, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-    await printWithEdge(edge, directory, htmlPath, pdfPath);
-    const file = await stat(pdfPath);
-    if (!file.isFile() || file.size < 8 || file.size > MAX_PDF_BYTES) {
-      throw new Error('The browser did not produce a PDF within the 128 MiB output limit.');
-    }
-    result = await readFile(pdfPath);
-    if (!/^%PDF-\d\.\d/.test(result.subarray(0, 8).toString('ascii')) ||
-        !/%%EOF\s*$/.test(result.subarray(-1024).toString('ascii'))) {
-      throw new Error('The browser produced an incomplete or invalid PDF.');
+    // WSL1 on kernel 4.4 crashes the normal headless renderer. On Linux, retry once
+    // with --single-process when the first run fails, using a fresh browser profile.
+    const attempts = process.platform === 'linux' ? [false, true] : [false];
+    for (let index = 0; index < attempts.length; index++) {
+      try {
+        if (index > 0) {
+          for (const name of ['profile', 'cache', 'crashes']) {
+            await rm(join(directory, name), { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });
+          }
+          await rm(pdfPath, { force: true });
+        }
+        await printWithEdge(browser, directory, htmlPath, pdfPath, { singleProcess: attempts[index] });
+        const file = await stat(pdfPath);
+        if (!file.isFile() || file.size < 8 || file.size > MAX_PDF_BYTES) {
+          throw new Error('The browser did not produce a PDF within the 128 MiB output limit.');
+        }
+        result = await readFile(pdfPath);
+        if (!/^%PDF-\d\.\d/.test(result.subarray(0, 8).toString('ascii')) ||
+            !/%%EOF\s*$/.test(result.subarray(-1024).toString('ascii'))) {
+          throw new Error('The browser produced an incomplete or invalid PDF.');
+        }
+        break;
+      } catch (cause) {
+        if (index === attempts.length - 1) throw cause;
+      }
     }
   } catch (cause) {
     failure = exportError(cause);

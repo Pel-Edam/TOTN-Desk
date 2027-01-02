@@ -7,8 +7,7 @@ this computer. Internet is used only for Library search and model download.
 
 ![TOTN Desk Ink chat with a local model](TOTN-Study-App/site/images/screenshot-chat.png)
 
-This repository holds source only. Models, runtimes, and installers are large,
-so they are not tracked. The installer is shared on the
+The installer is shared on the
 [Releases](https://github.com/Pel-Edam/TOTN-Desk/releases) page. The landing
 page is at [totn-desk.netlify.app](https://totn-desk.netlify.app/).
 
@@ -168,7 +167,10 @@ bundled runtimes are Windows-only. Parts that already work on Linux and macOS:
 - **Browser open** – the launcher opens the default browser with `xdg-open`
   on Linux and `open` on macOS when no app-window browser is found.
 - **PDF export** – `study-pdf.mjs` renders PDFs with Chrome, Chromium, or
-  Edge in headless mode on Linux and macOS.
+  Edge in headless mode on Linux and macOS. On Linux, if the first run fails,
+  it retries once with `--single-process` and a fresh browser profile.
+- **PDF export on WSL1** – On WSL1 with kernel 4.4, full Chrome 159 crashes
+  during PDF export. The Chrome headless shell works with `--single-process`.
 
 Installers are still Windows-only. On Linux or macOS you run from source:
 
@@ -217,12 +219,6 @@ Then run `build-linux-x64.sh` on Linux or `build-macos.sh` on macOS.
   static integration and file-integrity checks.
 - Test files are `*.test.mjs` in `TOTN-Study-App/`. Run one with
   `node --test <name>.test.mjs`. Some browser tests need Microsoft Edge.
-
-## Not tracked
-
-The `.gitignore` excludes large items and local state: runtimes (`node/`,
-`llama.cpp*/`, `image-tool/`), models (`*.gguf`), installers (`release*/`,
-`*.exe`, `*.bin`), browser profiles, and log files.
 
 ## License
 
